@@ -110,6 +110,13 @@ installer/           Inno Setup script
 
 Settings and profiles: `%AppData%\GPTuner\settings.json`. Logs (when on): `Documents\GPTuner Logs`.
 
+## Contributors
+
+| | Role |
+|---|---|
+| [RedrixTTV](https://github.com/RedrixTTV) | Creator and maintainer: design, development, testing, releases |
+| [Claude](https://claude.ai) (Anthropic) | Co-author: code, bug fixes and documentation |
+
 ## Licence and credits
 
 Free software under the [GNU General Public License v3.0](LICENSE). Credits and third-party components: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
