@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPTuner – Free GPU Overclocking, Undervolting &amp; FPS Overlay Tool for NVIDIA (MSI Afterburner Alternative)</title>
+<meta name="description" content="GPTuner is a free, open-source GPU tuner for Windows: overclock and undervolt NVIDIA GeForce RTX cards with a per-point V/F curve editor, control fans, monitor sensors, show an in-game FPS overlay and test VRAM stability. A compact MSI Afterburner + RivaTuner alternative.">
+<meta name="keywords" content="GPU overclocking tool, undervolt GPU, NVIDIA overclock, RTX undervolt, MSI Afterburner alternative, RivaTuner alternative, FPS overlay, FPS counter, V/F curve editor, GPU fan control, VRAM test, GPU memory test, GPU monitor, Windows, open source">
+<meta name="author" content="RedrixTTV">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://redrixttv.github.io/GPTuner/">
+<meta name="theme-color" content="#181818">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GPTuner">
+<meta property="og:title" content="GPTuner – Free GPU tuner, monitor and FPS overlay for Windows">
+<meta property="og:description" content="Overclock and undervolt NVIDIA GPUs, edit the V/F curve, control fans, show an in-game overlay and test VRAM. Free and open source.">
+<meta property="og:url" content="https://redrixttv.github.io/GPTuner/">
+<meta property="og:image" content="https://redrixttv.github.io/GPTuner/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="GPTuner's Tune page with clocks, power limit, fan curve and profiles">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GPTuner – Free GPU tuner, monitor and FPS overlay for Windows">
+<meta name="twitter:description" content="Overclock and undervolt NVIDIA GPUs, edit the V/F curve, control fans, show an in-game overlay and test VRAM. Free and open source.">
+<meta name="twitter:image" content="https://redrixttv.github.io/GPTuner/social-preview.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "GPTuner",
+  "applicationCategory": "UtilitiesApplication",
+  "applicationSubCategory": "GPU overclocking and monitoring",
+  "operatingSystem": "Windows 10, Windows 11 (64-bit)",
+  "softwareVersion": "1.5.0",
+  "description": "Free, open-source GPU tuner for Windows: overclocking, undervolting with a per-point V/F curve editor, fan control, sensor monitoring, an in-game FPS overlay, VRAM stability testing and benchmark comparison. Tuning for NVIDIA GeForce; AMD, Intel and integrated GPUs are monitor-only.",
+  "url": "https://redrixttv.github.io/GPTuner/",
+  "downloadUrl": "https://github.com/RedrixTTV/GPTuner/releases/latest",
+  "screenshot": "https://redrixttv.github.io/GPTuner/images/tune.png",
+  "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" },
+  "author": { "@type": "Person", "name": "RedrixTTV", "url": "https://github.com/RedrixTTV" },
+  "codeRepository": "https://github.com/RedrixTTV/GPTuner"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "Is GPTuner free?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. GPTuner is free and open source under the GNU GPL v3.0 licence." } },
+    { "@type": "Question", "name": "Which GPUs does GPTuner support?",
+      "acceptedAnswer": { "@type": "Answer", "text": "NVIDIA GeForce cards can be tuned and monitored. AMD, Intel and integrated GPUs can be monitored only." } },
+    { "@type": "Question", "name": "Can GPTuner replace MSI Afterburner and RivaTuner?",
+      "acceptedAnswer": { "@type": "Answer", "text": "For most users, yes: it covers overclocking, the V/F curve editor, fan curves, profiles and an in-game FPS overlay in one app, and adds a VRAM stability test and benchmark comparison. It can import your Afterburner profiles." } },
+    { "@type": "Question", "name": "Does the overlay trigger anti-cheat?",
+      "acceptedAnswer": { "@type": "Answer", "text": "GPTuner injects nothing into games. Frame rates are read from the same Windows events PresentMon uses, and the overlay is a separate window." } },
+    { "@type": "Question", "name": "How do I undervolt my RTX GPU with GPTuner?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Open the curve editor (Ctrl + F), select the voltage point you want to cap at and press F to flatten every point above it, or use the undervolt helper on the Offset and limits tab. Press Apply, then test for stability." } }
+  ]
+}
+</script>
+
+<style>
+  :root { --bg:#181818; --surface:#232323; --surface2:#2b2b2b; --stroke:rgba(255,255,255,.09); --text:#fff; --text2:#c9c9c9; --text3:#8f8f8f; --accent:#76b900; --accent2:#8fd400; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif; }
+  a { color:var(--accent2); }
+  img { max-width:100%; height:auto; display:block; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+  header.top { border-bottom:1px solid var(--stroke); }
+  header.top .wrap { display:flex; align-items:center; justify-content:space-between; height:60px; }
+  .logo { font-weight:700; font-size:20px; color:var(--text); text-decoration:none; letter-spacing:-.01em; }
+  nav a { color:var(--text2); text-decoration:none; margin-left:22px; font-size:15px; }
+  nav a:hover { color:var(--text); }
+  .hero { padding:72px 0 48px; background:radial-gradient(900px 420px at 15% -10%, rgba(118,185,0,.22), transparent 70%); }
+  .hero h1 { font-size:clamp(34px,5vw,54px); line-height:1.1; margin:0 0 18px; letter-spacing:-.02em; }
+  .hero h1 span { color:var(--accent2); }
+  .hero p.lead { font-size:clamp(17px,2vw,20px); color:var(--text2); max-width:720px; margin:0 0 28px; }
+  .cta { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:14px; }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 22px; border-radius:8px; font-weight:600; text-decoration:none; font-size:16px; }
+  .btn.primary { background:var(--accent); color:#111; }
+  .btn.primary:hover { background:var(--accent2); }
+  .btn.ghost { border:1px solid var(--stroke); color:var(--text); background:var(--surface); }
+  .btn.ghost:hover { background:var(--surface2); }
+  .meta { color:var(--text3); font-size:14px; }
+  .shot { margin-top:44px; border-radius:12px; border:1px solid var(--stroke); box-shadow:0 30px 80px rgba(0,0,0,.55); overflow:hidden; }
+  section { padding:56px 0; }
+  section h2 { font-size:30px; margin:0 0 10px; letter-spacing:-.01em; }
+  section p.sub { color:var(--text2); margin:0 0 32px; max-width:720px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; }
+  .card { background:var(--surface); border:1px solid var(--stroke); border-radius:10px; padding:20px; }
+  .card h3 { margin:0 0 6px; font-size:17px; }
+  .card p { margin:0; color:var(--text2); font-size:15px; }
+  .gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:20px; }
+  figure { margin:0; background:var(--surface); border:1px solid var(--stroke); border-radius:10px; overflow:hidden; }
+  figure img { width:100%; }
+  figcaption { padding:12px 16px; color:var(--text2); font-size:14px; }
+  figcaption strong { color:var(--text); display:block; font-size:15px; }
+  table { width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--stroke); border-radius:10px; overflow:hidden; }
+  th, td { text-align:left; padding:12px 16px; border-bottom:1px solid var(--stroke); }
+  th { color:var(--text3); font-weight:600; font-size:14px; }
+  tr:last-child td { border-bottom:0; }
+  .yes { color:var(--accent2); font-weight:600; }
+  details { background:var(--surface); border:1px solid var(--stroke); border-radius:10px; padding:16px 20px; margin-bottom:10px; }
+  summary { cursor:pointer; font-weight:600; }
+  details p { color:var(--text2); margin:10px 0 0; }
+  footer { border-top:1px solid var(--stroke); padding:28px 0 40px; color:var(--text3); font-size:14px; }
+  footer a { color:var(--text2); }
+  @media (max-width:640px) { nav a:not(.keep) { display:none; } .hero { padding-top:44px; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./">GPTuner</a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#faq">FAQ</a>
+      <a href="GUIDE.html">Guide</a>
+      <a class="keep" href="https://github.com/RedrixTTV/GPTuner">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <h1>Free GPU tuner, monitor and <span>FPS overlay</span> for Windows</h1>
+      <p class="lead">GPTuner overclocks and undervolts NVIDIA GeForce graphics cards, edits the voltage/frequency curve point by point, controls fans and shows an in-game overlay. It's one compact, open-source app that does the job of MSI Afterburner and RivaTuner, with a VRAM stability test and benchmark comparison built in.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/RedrixTTV/GPTuner/releases/latest">Download for Windows</a>
+        <a class="btn ghost" href="GUIDE.html">Read the guide</a>
+        <a class="btn ghost" href="https://buymeacoffee.com/redrixgt">Buy me a coffee</a>
+      </div>
+      <div class="meta">Version 1.5.0 · Windows 10 &amp; 11 (64-bit) · Free and open source (GPL-3.0)</div>
+      <img class="shot" src="images/tune.png" width="1400" height="920" alt="GPTuner Tune page: core and memory clock offsets, power limit, temperature limit, fan curve and profiles on an RTX 4080 SUPER">
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>Everything you need to tune a GPU</h2>
+      <p class="sub">Every setting is read back from the driver after it's applied, so you always know what your card is actually running.</p>
+      <div class="grid">
+        <div class="card"><h3>Overclocking</h3><p>Core and memory clock offsets, power limit in exact watts, temperature limit, core voltage and a one-click boost lock.</p></div>
+        <div class="card"><h3>Undervolting &amp; V/F curve</h3><p>A per-point curve editor (Ctrl + F) with tilt, straighten, flatten and voltage-ceiling tools for clean undervolts.</p></div>
+        <div class="card"><h3>Fan control</h3><p>Auto, fixed speed or your own fan curve with hysteresis, per fan channel. Fans return to auto when GPTuner closes.</p></div>
+        <div class="card"><h3>In-game FPS overlay</h3><p>FPS, 1% and 0.1% lows, frame time graph, temperatures, clocks and HWiNFO sensors. Nothing is injected into games.</p></div>
+        <div class="card"><h3>VRAM stability test</h3><p>Test a memory overclock for errors, or let GPTuner find the highest stable memory offset automatically.</p></div>
+        <div class="card"><h3>Benchmark compare</h3><p>Record two runs and compare FPS, lows, clocks, power and temperatures side by side.</p></div>
+        <div class="card"><h3>Monitoring &amp; logging</h3><p>Live graphs, every GPU sensor, CPU and RAM, plus HWiNFO sensors, with CSV logging.</p></div>
+        <div class="card"><h3>Profiles &amp; safety</h3><p>Five profiles with hotkeys, apply at startup, crash guard that reverts unstable settings, and Afterburner profile import.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenshots">
+    <div class="wrap">
+      <h2>Screenshots</h2>
+      <p class="sub">Shown on a GeForce RTX 4080 SUPER.</p>
+      <div class="gallery">
+        <figure><img src="images/curve-editor.png" loading="lazy" width="900" height="872" alt="GPTuner V/F curve editor for GPU undervolting"><figcaption><strong>V/F curve editor</strong>Drag points, tilt, straighten or flatten the curve to undervolt.</figcaption></figure>
+        <figure><img src="images/overlay.png" loading="lazy" width="1400" height="920" alt="GPTuner in-game FPS overlay settings with live preview"><figcaption><strong>In-game overlay</strong>Pick readings, position, size and colours with a live preview.</figcaption></figure>
+        <figure><img src="images/memory.png" loading="lazy" width="1400" height="920" alt="GPTuner VRAM memory overclock stability test passing"><figcaption><strong>VRAM test</strong>Checks a memory overclock for errors and falling bandwidth.</figcaption></figure>
+        <figure><img src="images/compare.png" loading="lazy" width="1400" height="920" alt="GPTuner benchmark comparison of two recorded runs"><figcaption><strong>Benchmark compare</strong>See exactly what a settings change did to FPS and temperatures.</figcaption></figure>
+        <figure><img src="images/fan.png" loading="lazy" width="1400" height="920" alt="GPTuner custom GPU fan curve editor"><figcaption><strong>Fan curve</strong>Your own fan speed curve with hysteresis.</figcaption></figure>
+        <figure><img src="images/monitor.png" loading="lazy" width="1400" height="920" alt="GPTuner GPU monitoring graphs"><figcaption><strong>Monitor</strong>Five minutes of history for any sensor, with CSV logging.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="gpus">
+    <div class="wrap">
+      <h2>Supported GPUs</h2>
+      <p class="sub">GPTuner talks only to the GPU. It never changes driver profiles, game settings or Windows settings.</p>
+      <table>
+        <thead><tr><th>GPU</th><th>Tuning</th><th>Monitoring</th></tr></thead>
+        <tbody>
+          <tr><td>NVIDIA GeForce</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+          <tr><td>AMD Radeon</td><td>No</td><td class="yes">Yes</td></tr>
+          <tr><td>Intel Arc and integrated graphics</td><td>No</td><td class="yes">Yes</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2>FAQ</h2>
+      <details><summary>Is GPTuner free?</summary><p>Yes. GPTuner is free and open source under the GNU GPL v3.0 licence. If it's useful to you, you can <a href="https://buymeacoffee.com/redrixgt">buy me a coffee</a>.</p></details>
+      <details><summary>Can GPTuner replace MSI Afterburner and RivaTuner?</summary><p>For most users, yes. It covers overclocking, the V/F curve editor, fan curves, profiles and an in-game FPS overlay in one app, and adds a VRAM stability test and benchmark comparison. It can import your Afterburner profiles, curve and fan curve.</p></details>
+      <details><summary>How do I undervolt my RTX GPU with GPTuner?</summary><p>Open the curve editor (Ctrl + F), select the voltage point you want to cap at and press F to flatten every point above it, or use the undervolt helper on the Offset and limits tab. Press Apply, then test for stability. The <a href="GUIDE.html">guide</a> explains every tool.</p></details>
+      <details><summary>Does the overlay trigger anti-cheat?</summary><p>GPTuner injects nothing into games. Frame rates come from the same Windows events PresentMon uses, and the overlay is a separate window.</p></details>
+      <details><summary>Is it safe?</summary><p>Values stay inside the range the driver reports, every write is read back, curve editing only turns on after a self-test, and a crash guard returns to your previous settings if the display driver crashes after applying. Overclocking always carries some risk; GPTuner comes with no warranty.</p></details>
+      <details><summary>Does GPTuner collect any data?</summary><p>No. It sends nothing over the network. Settings and logs stay on your PC.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="https://github.com/RedrixTTV/GPTuner">Source code on GitHub</a> · <a href="https://github.com/RedrixTTV/GPTuner/releases/latest">Download</a> · <a href="GUIDE.html">Guide</a> · <a href="https://github.com/RedrixTTV/GPTuner/blob/main/CODE_SIGNING_POLICY.md#privacy">Privacy</a> · <a href="https://buymeacoffee.com/redrixgt">Buy me a coffee</a></p>
+    <p>GPTuner is free software under the GNU GPL v3.0. It is not affiliated with or endorsed by NVIDIA, MSI, Guru3D/RivaTuner or HWiNFO; product names are used only to describe compatibility.</p>
+  </div>
+</footer>
+
+</body>
+</html>

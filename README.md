@@ -4,11 +4,11 @@
 [![Latest release](https://img.shields.io/github/v/release/RedrixTTV/GPTuner?label=download)](https://github.com/RedrixTTV/GPTuner/releases/latest)
 [![Licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-blue)](LICENSE)
 
-A compact GPU tuner, monitor and in-game overlay for Windows: what you'd normally use MSI Afterburner plus RivaTuner for, in one smaller app with a simpler interface, plus a VRAM stability test and benchmark comparison.
+**Free, open-source GPU overclocking, undervolting and monitoring tool for Windows**, with an in-game FPS overlay. GPTuner does what you'd normally use MSI Afterburner plus RivaTuner for, in one smaller app with a simpler interface: tune NVIDIA GeForce cards, edit the V/F curve point by point, set custom fan curves, and test VRAM overclocks for stability.
 
 ![GPTuner's Tune page](docs/images/tune.png)
 
-**[Download](https://github.com/RedrixTTV/GPTuner/releases/latest)** · **[Full guide](docs/GUIDE.md)** · **[Buy me a coffee](https://buymeacoffee.com/redrixgt)**
+**[Download](https://github.com/RedrixTTV/GPTuner/releases/latest)** · **[Website](https://redrixttv.github.io/GPTuner/)** · **[Full guide](docs/GUIDE.md)** · **[Buy me a coffee](https://buymeacoffee.com/redrixgt)**
 
 ## Features
 

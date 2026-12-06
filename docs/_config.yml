@@ -1,0 +1,22 @@
+# GitHub Pages site for GPTuner: https://redrixttv.github.io/GPTuner/
+# index.html is the landing page; GUIDE.md is published as GUIDE.html.
+title: GPTuner
+description: Free, open-source GPU tuner for Windows - overclock and undervolt NVIDIA GPUs, V/F curve editor, fan control, in-game FPS overlay and VRAM test. An MSI Afterburner alternative.
+url: https://redrixttv.github.io
+baseurl: /GPTuner
+author: RedrixTTV
+lang: en
+theme: jekyll-theme-primer
+plugins:
+  - jekyll-sitemap
+  - jekyll-seo-tag
+  - jekyll-optional-front-matter
+  - jekyll-relative-links
+defaults:
+  - scope: { path: "GUIDE.md" }
+    values:
+      title: "GPTuner Guide - GPU overclocking, undervolting, fan control and FPS overlay"
+      description: "Complete guide to GPTuner: tuning, V/F curve editor, fan curves, monitoring, VRAM test, overlay, benchmark compare, settings and troubleshooting."
+      image: /social-preview.png
+exclude:
+  - architecture.drawio
