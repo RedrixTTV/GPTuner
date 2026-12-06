@@ -45,7 +45,7 @@ Function signatures and structure layouts of public Windows and NVIDIA APIs (D3D
 
 ## Original work
 
-Everything else in this repository was written for GPTuner: the C# code, the XAML theme and control templates, the HTML, CSS and JavaScript, every icon (hand-drawn SVG and XAML paths), the app icon and the installer script. No code was copied from MSI Afterburner, RivaTuner, mVolt, HWiNFO, NVIDIA SDKs or any other closed-source product, and no application was decompiled or disassembled to make it. Fonts are the Windows system fonts (Segoe UI); none are bundled.
+Everything else in this repository was written for GPTuner: the C# code, the XAML theme and control templates, the HTML, CSS and JavaScript, every icon (hand-drawn SVG and XAML paths), the app icon and the installer script. No code was copied from MSI Afterburner, RivaTuner, HWiNFO, NVIDIA SDKs or any other closed-source product, and no application was decompiled or disassembled to make it. Fonts are the Windows system fonts (Segoe UI); none are bundled.
 
 ## Trademarks
 
