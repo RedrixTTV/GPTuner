@@ -18,8 +18,8 @@ defaults:
       title: "GPTuner Guide - GPU overclocking, undervolting, fan control and FPS overlay"
       description: "Complete guide to GPTuner: tuning, V/F curve editor, fan curves, monitoring, VRAM test, overlay, benchmark compare, settings and troubleshooting."
       image: /social-preview.png
-exclude:
-  - architecture.drawio
   - scope: { path: "googleb42c13587769a7fe.html" }
     values:
       sitemap: false
+exclude:
+  - architecture.drawio
