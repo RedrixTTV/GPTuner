@@ -7,12 +7,12 @@ GPTuner is licensed under the GNU General Public License v3.0 (see [LICENSE](LIC
 | Component | Author | Licence | Used for |
 |---|---|---|---|
 | .NET 8 runtime (self-contained publish) | .NET Foundation and contributors | MIT | Runs the app without a separate .NET install |
-| Microsoft.Web.WebView2 (SDK) | Microsoft | Microsoft's WebView2 SDK licence, which permits redistribution; see the package's `LICENSE.txt` | Hosting the web-drawn pages |
+| Microsoft.Web.WebView2 (SDK) | Microsoft | BSD 3-Clause | Hosting the web-drawn pages |
 | Microsoft.Diagnostics.Tracing.TraceEvent | Microsoft | MIT | Frame-rate capture through Event Tracing for Windows |
 | System.Diagnostics.EventLog | .NET Foundation | MIT | Crash guard (display-driver events) |
 | Microsoft.Win32.SystemEvents | .NET Foundation | MIT | Sleep and resume notifications |
 
-The licence text of each package ships inside its NuGet package. The TraceEvent package also carries Microsoft's native helper DLLs (KernelTraceControl.dll, msdia140.dll), which Microsoft distributes in that package for use by applications; GPTuner's frame capture does not call them. The WebView2 package adds Microsoft's redistributable WebView2Loader.dll.
+The licence text of each package ships inside its NuGet package. The WebView2 SDK, including its redistributable `WebView2Loader.dll`, is under a BSD 3-Clause licence. The TraceEvent package also contains two closed-source Microsoft helper DLLs (`KernelTraceControl.dll`, `msdia140.dll`); GPTuner's frame capture never uses them, so the build leaves them out and the CI build checks that they are absent. Every file bundled in GPTuner is therefore under an open-source licence.
 
 ## Not bundled, called at run time
 

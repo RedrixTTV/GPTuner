@@ -2,23 +2,26 @@
 
 Signing puts a verified publisher name on `GPTuner.exe`, the installer and the uninstaller, so Windows shows that name instead of "Unknown publisher". SmartScreen warnings fade as signed downloads build reputation.
 
-The build is ready for either route below. Without a certificate it builds unsigned, exactly as before.
+GPTuner uses SignPath Foundation; your own certificate is the alternative. Without a certificate it builds unsigned, exactly as before.
 
-## Option A: free, through SignPath Foundation (open-source programme)
+## Chosen route: SignPath Foundation (free, open source)
 
-SignPath Foundation signs open-source projects for free. The certificate is issued to SignPath Foundation, so Windows shows **"SignPath Foundation"** as the publisher, not your name.
+SignPath Foundation signs open-source projects for free. The certificate is issued to SignPath Foundation, so Windows shows **"SignPath Foundation"** as the publisher.
 
-What GPTuner needs first:
+GPTuner already meets the technical rules: GPL-3.0 for the project, open-source licences for every bundled file (two closed-source TraceEvent helper DLLs are left out of the build, and CI checks this), no network use, documented system changes, an uninstaller, and an automated GitHub Actions build that SignPath can sign.
 
-1. The repository public, under its GPL-3.0 licence (already in place).
-2. At least one published release, with what the app does described on the download page (the README and guide cover this).
-3. Signed files built automatically from this repository: `.github/workflows/build.yml` already does that on GitHub Actions.
-4. Multi-factor authentication on your GitHub and SignPath accounts.
-5. A code signing policy linked from the project's home page: `CODE_SIGNING_POLICY.md` is a draft to finish and link from the README.
+Steps for the maintainer:
 
-Then apply through <https://signpath.org> ("Apply"). If accepted, SignPath gives you a signing step to add to `build.yml`, and each release is approved by hand before it is signed. SignPath checks a project's reputation first, and its rules forbid changing system configuration without warning, so the README's risk section and the installer's uninstaller matter here.
+1. Turn on two-factor authentication on GitHub.
+2. Publish a GitHub release for the current version (SignPath only takes projects that are already released). Use the installer from the latest Actions build.
+3. Apply at <https://signpath.org/apply>. Project page: this repository. Code signing policy: [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
+4. Once accepted, set up the project in SignPath: project slug `GPTuner`, signing policy `release-signing`, and two artifact configurations, `exe` (signs `GPTuner.exe` in the zip) and `setup` (signs `GPTuner-Setup-*.exe`). Install SignPath's GitHub app on the repository and turn on two-factor authentication in SignPath.
+5. In the repository's Settings → Secrets and variables → Actions, add the variable `SIGNPATH_ORGANIZATION_ID` and the secret `SIGNPATH_API_TOKEN`. If your slugs differ, also add the variables `SIGNPATH_PROJECT_SLUG`, `SIGNPATH_POLICY_SLUG`, `SIGNPATH_EXE_CONFIG` and `SIGNPATH_SETUP_CONFIG`.
+6. Push a version tag (for example `v1.5.1`). The build signs `GPTuner.exe`, builds the installer around it, then signs the installer. Approve each request in SignPath when it asks. The signed files are in the run's `GPTuner-<version>` artifact; attach them to the release.
 
-## Option B: your own certificate (your name as publisher)
+Until step 5 is done, the same workflow keeps building unsigned files.
+
+## Alternative: your own certificate (your name as publisher)
 
 A certificate in your own name shows "Open Source Developer, Your Name" (Certum) or your name (other authorities) as publisher, and you sign on your own PC.
 

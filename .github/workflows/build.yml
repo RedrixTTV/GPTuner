@@ -1,7 +1,10 @@
 # Builds GPTuner.exe and the installer on GitHub's Windows runners, from the source in this repository.
-# Runs for version tags (v1.5.0 …) and on demand. The result is uploaded as a workflow artifact, unsigned.
-# This is the automated build SignPath Foundation's free open-source signing requires (see SIGNING.md);
-# its signing step is added here once the project is accepted.
+# Runs for version tags (v1.5.0 …) and on demand.
+#
+# Signing (SignPath Foundation, free for open source; see SIGNING.md) switches on by itself once these are set in
+# the repository settings: variable SIGNPATH_ORGANIZATION_ID and secret SIGNPATH_API_TOKEN. Until then the build
+# is uploaded unsigned. GPTuner.exe is signed first, so the installer carries the signed exe; then the installer.
+# Every signing request still waits for manual approval in SignPath.
 name: Build
 
 on:
@@ -11,6 +14,10 @@ on:
 
 permissions:
   contents: read
+  actions: read
+
+env:
+  SIGN: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
 
 jobs:
   build:
@@ -39,6 +46,43 @@ jobs:
           -p:EnableCompressionInSingleFile=true -p:DebugType=none
           -p:Version=${{ steps.version.outputs.version }} -o publish
 
+      # Same file list as the single exe, unpacked, to prove no closed-source DLL is bundled.
+      - name: Check bundled files are all open source
+        shell: pwsh
+        run: |
+          dotnet publish GPTuner.csproj -c Release -r win-x64 --self-contained true -p:DebugType=none -o check
+          $bad = Get-ChildItem check -Recurse -Include KernelTraceControl.dll, msdia140.dll
+          if ($bad) { $bad | ForEach-Object { Write-Error "Closed-source file in the build: $($_.FullName)" }; exit 1 }
+          "Bundled native and managed files: $((Get-ChildItem check -Recurse -File -Include *.dll).Count) DLLs, none closed-source."
+
+      - name: Upload unsigned exe for signing
+        id: upload-exe
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-exe
+          path: publish/GPTuner.exe
+          if-no-files-found: error
+
+      - name: Sign GPTuner.exe (SignPath)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'GPTuner' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_EXE_CONFIG || 'exe' }}
+          github-artifact-id: ${{ steps.upload-exe.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 86400
+          output-artifact-directory: signed-exe
+
+      - name: Use signed exe
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: Copy-Item signed-exe\GPTuner.exe publish\GPTuner.exe -Force
+
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup --no-progress -y
@@ -48,6 +92,34 @@ jobs:
         run: >
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q
           "/DAppVersion=${{ steps.version.outputs.version }}" installer\GPTuner.iss
+
+      - name: Upload unsigned installer for signing
+        id: upload-setup
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-setup
+          path: dist/GPTuner-Setup-*.exe
+          if-no-files-found: error
+
+      - name: Sign installer (SignPath)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'GPTuner' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_SETUP_CONFIG || 'setup' }}
+          github-artifact-id: ${{ steps.upload-setup.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 86400
+          output-artifact-directory: signed-setup
+
+      - name: Use signed installer
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: Copy-Item signed-setup\*.exe dist\ -Force
 
       - uses: actions/upload-artifact@v4
         with:

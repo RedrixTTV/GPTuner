@@ -4,7 +4,8 @@
 - Removed: Additional clock domains (processor and video clock offsets on the Tune page). They didn't work reliably, so the sliders, their read-back check and their part in profiles are gone. Core and memory offsets, including their NVAPI P-state fallback, are unchanged. An offset already set on one of those domains stays on the card until the next restart.
 - A small "Buy me a coffee" link at the top right of Settings opens the project's support page in your browser (handed to Explorer, so the browser doesn't run as administrator).
 - Optional code signing: with `sign.local.bat` (copied from `sign.example.bat`), build.bat signs GPTuner.exe and Inno Setup signs the installer and uninstaller. Without it the build is unsigned, as before. See SIGNING.md.
-- GitHub Actions workflow that builds GPTuner.exe and the installer from the repository (needed for SignPath Foundation's free open-source signing), and a draft code signing policy.
+- GitHub Actions workflow that builds GPTuner.exe and the installer from the repository (needed for SignPath Foundation's free open-source signing), and a code signing policy. Once SignPath is set up (see SIGNING.md) the workflow signs GPTuner.exe and the installer.
+- Every bundled file is now under an open-source licence: two closed-source helper DLLs from the TraceEvent package, which GPTuner never used, are left out of the build.
 - Licence: GPL-3.0, with third-party notices and credits.
 
 ## 1.4.0

@@ -44,6 +44,22 @@
     <PackageReference Include="Microsoft.Win32.SystemEvents" Version="8.0.*" />
   </ItemGroup>
 
+  <!-- The TraceEvent package carries two closed-source Microsoft helper DLLs (KernelTraceControl.dll for kernel
+       trace merging, msdia140.dll for symbol lookup). GPTuner's frame capture is a real-time user-mode session
+       and never loads them, so they are kept out of the build and the published exe: every bundled file is
+       then under an open-source licence. The CI build checks this. -->
+  <Target Name="DropClosedSourceTraceEventDlls" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'KernelTraceControl.dll' Or '%(Filename)%(Extension)' == 'msdia140.dll'" />
+    </ItemGroup>
+  </Target>
+  <Target Name="DropClosedSourceTraceEventDllsFromBuild" AfterTargets="Build">
+    <ItemGroup>
+      <_ClosedSourceDll Include="$(OutDir)**\KernelTraceControl.dll;$(OutDir)**\msdia140.dll" />
+    </ItemGroup>
+    <Delete Files="@(_ClosedSourceDll)" />
+  </Target>
+
   <ItemGroup>
     <Content Include="wwwroot\**" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\app.ico" CopyToOutputDirectory="PreserveNewest" />

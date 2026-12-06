@@ -1,6 +1,6 @@
 # Code signing policy
 
-> Draft for the SignPath Foundation open-source programme. Until GPTuner is accepted, releases are unsigned.
+> GPTuner has applied to the SignPath Foundation open-source programme. Releases are unsigned until it is accepted.
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
@@ -9,9 +9,9 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
 Only files built by this repository's GitHub Actions workflow (`.github/workflows/build.yml`) from the public source in [RedrixTTV/GPTuner](https://github.com/RedrixTTV/GPTuner):
 
 - `GPTuner.exe`
-- `GPTuner-Setup-<version>.exe` and its uninstaller
+- `GPTuner-Setup-<version>.exe`
 
-Nothing built elsewhere, and no third-party file, is signed with the project's certificate.
+Every signing request is approved by hand. Nothing built elsewhere, and no third-party file, is signed with the project's certificate.
 
 ## Team roles
 
