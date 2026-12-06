@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <AssemblyName>GPTuner</AssemblyName>
+    <RootNamespace>GPTuner</RootNamespace>
+    <Product>GPTuner</Product>
+    <Description>GPU tuner, monitor and on-screen display</Description>
+    <!-- The one place the version lives: version.txt (bump it with bump.bat). The installer reads it too. -->
+    <Version>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)version.txt').Trim())</Version>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <!-- Runs as administrator: the driver only accepts clock, power and fan changes from an elevated app. -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <!-- Lower memory use: no background GC thread, no culture data (UI is English; numbers use '.'),
+         English-only satellite assemblies. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Ask the GC to compact more eagerly rather than grow the heap (0 = default, 9 = most). -->
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2210.55" />
+    <!-- Microsoft's ETW library, used to count each game's Present calls for FPS and frame times. -->
+    <PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="3.1.*" />
+    <!-- Performance counters (CPU, disk, network, AMD/Intel GPU load and VRAM) are read through PDH directly:
+         Monitoring/Pdh.cs. The System.Diagnostics.PerformanceCounter package is no longer needed. -->
+    <!-- Display-driver crash events (crash guard) and sleep/resume notifications. -->
+    <PackageReference Include="System.Diagnostics.EventLog" Version="8.0.*" />
+    <PackageReference Include="Microsoft.Win32.SystemEvents" Version="8.0.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="wwwroot\**" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\app.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

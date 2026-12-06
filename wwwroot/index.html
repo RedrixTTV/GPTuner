@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GPTuner</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body data-page="tune">
+<div class="shell">
+
+  <nav class="nav">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path d="M6.2 21.5a10 10 0 1 1 19.6 0"/>
+          <path d="M16 18.6l5.4-6.2"/>
+          <circle cx="16" cy="19" r="2.1" fill="currentColor" stroke="none"/>
+          <path d="M9 13.2l1.4 1M23 13.2l-1.4 1M16 9v1.6" stroke-width="1.5"/>
+          <path d="M8 26h16" stroke-width="2.2"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">GPTuner</div>
+        <div class="brand-sub" id="brandSub">GPU tuner &amp; overlay</div>
+      </div>
+    </div>
+
+    <button class="nav-item active" data-page="tune">
+      <svg viewBox="0 0 20 20"><path d="M3.5 14.5a7 7 0 1 1 13 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M10 12.5l3.4-3.9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="10" cy="12.8" r="1.3" fill="currentColor"/></svg>
+      Tune
+    </button>
+    <button class="nav-item" data-page="fan">
+      <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="1.6" fill="currentColor"/><path d="M10 8.4C9 5.6 9.6 3 11.6 3c1.8 0 2 2.4.1 4.3M11.6 10c2.8-1 5.4-.4 5.4 1.6 0 1.8-2.4 2-4.3.1M10 11.6c1 2.8.4 5.4-1.6 5.4-1.8 0-2-2.4-.1-4.3M8.4 10C5.6 11 3 10.4 3 8.4 3 6.6 5.4 6.4 7.3 8.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+      Fan curve
+    </button>
+    <button class="nav-item" data-page="monitor">
+      <svg viewBox="0 0 20 20"><path d="M2.5 13.5l3.5-4 3 2.5 4-6 4.5 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 17h15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      Monitor
+    </button>
+    <button class="nav-item" data-page="sensors">
+      <svg viewBox="0 0 20 20"><path d="M8 3.5a2 2 0 0 1 4 0v8a3.6 3.6 0 1 1-4 0z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="14.6" r="1.5" fill="currentColor"/><path d="M10 13V8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      Sensors
+    </button>
+    <button class="nav-item" data-page="memory">
+      <svg viewBox="0 0 20 20"><rect x="3" y="5.5" width="14" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 8.5v3M9 8.5v3M12 8.5v3M15 8.5v3M5.5 14.5v2M9 14.5v2M12.5 14.5v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Memory
+    </button>
+    <button class="nav-item" data-page="osd">
+      <svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="10.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5 7h3.5M5 9.4h2.5M5 11.8h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M7 17h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      Overlay
+    </button>
+    <button class="nav-item" data-page="compare" id="navCompare" hidden>
+      <svg viewBox="0 0 20 20"><path d="M3 16V9M8 16V4M13 16v-5M17 16V7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Benchmark compare
+    </button>
+    <button class="nav-item" data-page="settings">
+      <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      Settings
+    </button>
+
+    <div class="nav-foot">
+      <div class="nav-stats">
+        <div class="nav-stat"><span>Temp</span><b id="navTemp">–</b></div>
+        <div class="nav-stat"><span>Load</span><b id="navLoad">–</b></div>
+        <div class="nav-stat"><span>FPS</span><b id="navFps">–</b></div>
+      </div>
+      <div class="perf" id="perfBox" hidden>
+        <div class="perf-head"><span>Performance recording</span><span class="perf-time" id="perfTime"></span></div>
+        <div class="perf-ctl">
+          <button class="perf-btn play" id="perfPlay" title="Start recording (Ctrl+Alt+R)"><svg viewBox="0 0 20 20"><path d="M6 4.5v11l9-5.5z" fill="currentColor"/></svg></button>
+          <button class="perf-btn stop" id="perfStop" title="Stop and save (Ctrl+Alt+R)" disabled><svg viewBox="0 0 20 20"><rect x="5" y="5" width="10" height="10" rx="1.5" fill="currentColor"/></svg></button>
+          <div class="perf-runs"><span class="perf-run" id="perfRunA">A</span><span class="perf-run" id="perfRunB">B</span></div>
+        </div>
+        <small class="perf-hint" id="perfHint"></small>
+      </div>
+      <div class="verify" id="verifyBox" hidden>
+        <button class="verify-pill" id="verifyPill" aria-haspopup="dialog" aria-expanded="false" title="Read-back check of the applied settings">
+          <span class="vdot"></span><span class="verify-text" id="verifyText">Not checked</span>
+          <span class="verify-time" id="verifyTime"></span>
+        </button>
+        <div class="verify-pop" id="verifyPop" role="dialog" aria-label="Applied settings check" hidden>
+          <div class="verify-pop-head">
+            <span class="card-title">Applied settings</span>
+            <span class="hint" id="verifyPopSub"></span>
+          </div>
+          <div class="verify-list" id="verifyList"></div>
+          <div class="verify-pop-foot">
+            <button class="ghost-btn small" id="verifyCheck">Check again</button>
+            <button class="primary-btn small" id="verifyReapply">Re-apply</button>
+          </div>
+        </div>
+      </div>
+      <div class="gpu-switch">
+        <div class="gpu-menu" id="gpuMenu" role="listbox" aria-label="GPUs" hidden></div>
+        <button class="gpu-current" id="gpuCurrent" aria-haspopup="listbox" aria-expanded="false" title="Switch GPU">
+          <span class="vendor-chip" id="gpuCurVendor">–</span>
+          <span class="gpu-cur-text">
+            <span class="gpu-cur-name" id="gpuCurName">No GPU</span>
+            <span class="gpu-cur-sub" id="gpuCurSub">&nbsp;</span>
+          </span>
+          <svg class="chev" viewBox="0 0 12 12"><path d="M3 7.5l3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="nav-version"><span>GPTuner</span><span class="version" id="navVersion"></span></div>
+    </div>
+  </nav>
+
+  <div class="main-col">
+  <main class="content">
+
+    <!-- ================= Tune ================= -->
+    <section class="page active" id="page-tune">
+      <header class="page-head">
+        <h1>Tune</h1>
+        <p>Clock offsets, power and temperature limits, and fan control for your GPU.</p>
+      </header>
+
+      <div class="card hero">
+        <div class="hero-text">
+          <div class="pill" id="tunePill"><span class="dot"></span><span id="tunePillText">Default settings</span></div>
+          <h2 id="gpuName">Looking for your GPU…</h2>
+          <p id="gpuSub">&nbsp;</p>
+        </div>
+        <div class="tiles" id="heroTiles">
+          <div class="tile"><span class="tile-label">Temperature</span><span class="tile-value"><b id="tTemp">–</b><i>°C</i></span></div>
+          <div class="tile"><span class="tile-label">Load</span><span class="tile-value"><b id="tLoad">–</b><i>%</i></span></div>
+          <div class="tile"><span class="tile-label">Core</span><span class="tile-value"><b id="tCore">–</b><i>MHz</i></span></div>
+          <div class="tile"><span class="tile-label">Power</span><span class="tile-value"><b id="tPower">–</b><i>W</i></span></div>
+          <div class="tile" id="tileVolt" title="Core voltage"><span class="tile-label">Voltage</span><span class="tile-value"><b id="tVolt">–</b><i>mV</i></span></div>
+          <div class="tile" id="tileRpm" title="Fan speed"><span class="tile-label" id="tRpmLabel">Fans</span><span class="tile-value"><b id="tRpm">–</b><i>RPM</i></span></div>
+        </div>
+      </div>
+
+      <div class="notice info" id="monitorOnlyBar" hidden>
+        <span id="monitorOnlyText"></span>
+      </div>
+
+      <div class="notice" id="errorBar" hidden>
+        <span id="errorText"></span>
+        <button class="ghost-btn small" id="errorDismiss">Dismiss</button>
+      </div>
+
+      <div class="grid tune-only">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Clocks and limits</span>
+            <span class="limit-tag" id="limitTag" title="What is holding the clock down right now">Limit: –</span>
+          </div>
+
+          <div class="tune-row" data-key="core">
+            <div class="tune-head">
+              <label for="coreRange">Core clock</label>
+              <span class="head-right"><span class="hint" id="coreNow"></span><label class="curve-toggle" id="curveToggleWrap" title="On: the V/F curve sets the core clock point by point and the slider shows the live offset. Off: the curve is ignored and only the core clock offset applies."><span>V/F curve</span><span class="switch small"><input type="checkbox" id="curveToggle"><span class="track"><span class="thumb"></span></span></span></label><button class="ghost-btn small" id="boostLockBtn" title="Hold the core at its peak boost clock">Boost lock</button><div class="boost-pop" id="boostPop" role="dialog" aria-label="Boost lock" hidden>
+                <div class="sub-title">Boost lock</div>
+                <div class="boost-pop-row"><span>Hold the core at</span><div class="num"><input type="number" id="boostMhz" step="15"><span>MHz</span></div></div>
+                <small class="hint" id="boostHint"></small>
+                <div class="boost-pop-foot"><button class="ghost-btn small" id="boostCancel">Cancel</button><button class="primary-btn small" id="boostGo">Lock</button></div>
+              </div><button class="ghost-btn small" id="openCurve" title="Clock curve editor (Ctrl+F)">
+                <svg viewBox="0 0 20 20"><path d="M3 16c3 0 4-2 6-6s3.5-5 5-5h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Curve</button></span>
+            </div>
+            <div class="curve-badge" id="curveBadge" hidden></div>
+            <div class="tune-ctl">
+              <input type="range" class="slider" id="coreRange" step="5">
+              <div class="num"><input type="number" id="coreNum" step="5"><span>MHz</span></div>
+            </div>
+          </div>
+
+          <div class="tune-row" data-key="mem">
+            <div class="tune-head"><label for="memRange">Memory clock</label><span class="hint" id="memNow"></span></div>
+            <div class="tune-ctl">
+              <input type="range" class="slider" id="memRange" step="10">
+              <div class="num"><input type="number" id="memNum" step="10"><span>MHz</span></div>
+            </div>
+          </div>
+
+          <div class="tune-row" data-key="power">
+            <div class="tune-head"><label for="powerRange">Power limit</label><span class="hint" id="powerNow"></span></div>
+            <div class="tune-ctl">
+              <input type="range" class="slider" id="powerRange" step="1">
+              <div class="num"><input type="number" id="powerNum" step="0.1" title="Power limit as a percentage of the default"><span>%</span></div>
+              <div class="num"><input type="number" id="powerW" step="1" title="Power limit in watts"><span>W</span></div>
+            </div>
+          </div>
+
+          <div class="tune-row" data-key="temp">
+            <div class="tune-head"><label for="tempRange">Temperature limit</label><span class="hint" id="tempNow"></span></div>
+            <div class="tune-ctl">
+              <input type="range" class="slider" id="tempRange" step="1">
+              <div class="num"><input type="number" id="tempNum" step="1"><span>°C</span></div>
+            </div>
+          </div>
+          <div class="tune-row" data-key="voltageBoost" id="vboostRow" hidden>
+            <div class="tune-head"><label for="vboostRange">Core voltage</label><span class="hint" id="vboostNow"></span></div>
+            <div class="tune-ctl">
+              <input type="range" class="slider" id="vboostRange" min="0" max="100" step="1">
+              <div class="num"><input type="number" id="vboostNum" min="0" max="100" step="1"><span>%</span></div>
+            </div>
+          </div>
+          <div class="domains" id="domainsBox" hidden>
+            <div class="domains-head"><span class="sub-title">Additional clock domains</span><span class="hint">P0 offsets from the driver's own P-state table. Only domains the driver marks editable can be changed, only within its range, and every write is read back.</span></div>
+            <div id="domainList"></div>
+          </div>
+          <small class="hint">Offsets are added to the card's own boost clocks. Raise them in small steps and test each one in a game.</small>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Fan</span>
+            <span class="app-tag" id="fanNow">–</span>
+          </div>
+          <div class="fan-tabs" id="fanTabs" hidden>
+            <label class="check"><input type="checkbox" id="fanSeparate"><span class="box"></span>Set each fan separately</label>
+            <div class="tabs small" id="fanTabBtns" role="tablist"></div>
+            <small class="hint fan-channel-hint" id="fanChannelHint" hidden></small>
+          </div>
+          <div class="segmented wide" id="fanMode" role="radiogroup" aria-label="Fan mode">
+            <button role="radio" data-mode="auto">
+              <svg viewBox="0 0 20 20"><path d="M4 15l6-10 6 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M6.6 11h6.8" stroke="currentColor" stroke-width="1.5"/></svg>
+              <span>Auto</span>
+            </button>
+            <button role="radio" data-mode="fixed">
+              <svg viewBox="0 0 20 20"><path d="M3 10h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></svg>
+              <span>Fixed</span>
+            </button>
+            <button role="radio" data-mode="curve">
+              <svg viewBox="0 0 20 20"><path d="M3 16c4 0 5-1.5 7-5s3-6 7-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <span>Curve</span>
+            </button>
+          </div>
+
+          <div class="fan-body" id="fanAutoBody">
+            <p class="hint">The card runs its own fan curve, including stopping the fans when it's cool.</p>
+          </div>
+          <div class="fan-body" id="fanFixedBody" hidden>
+            <div class="vol-row">
+              <input type="range" class="slider" id="fanFixedRange" min="0" max="100" step="1">
+              <span class="value" id="fanFixedVal">50%</span>
+            </div>
+            <small class="hint" id="fanFixedHint">Holds every fan at this speed.</small>
+          </div>
+          <div class="fan-body" id="fanCurveBody" hidden>
+            <svg class="mini-curve" id="miniCurve" viewBox="0 0 300 110" preserveAspectRatio="none"></svg>
+            <div class="row-between">
+              <small class="hint">GPTuner follows your curve while it runs, and gives the fans back to the card when it closes.</small>
+              <button class="ghost-btn" data-goto="fan">Edit curve</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="card-head"><span class="card-title">Profiles</span><span class="hint" id="profileHint">Click to apply</span></div>
+          <div class="profiles" id="profiles"></div>
+          <div class="row-between">
+            <label class="check"><input type="checkbox" id="saveMode"><span class="box"></span>Save current values to a slot</label>
+            <input type="text" class="text-in" id="profileName" maxlength="24" placeholder="Name (optional)" hidden>
+          </div>
+          <div class="sections" id="profileSections" hidden>
+            <span class="hint">Include:</span>
+            <label class="check"><input type="checkbox" data-sec="clocks" checked><span class="box"></span>Core &amp; curve</label>
+            <label class="check"><input type="checkbox" data-sec="memory" checked><span class="box"></span>Memory</label>
+            <label class="check"><input type="checkbox" data-sec="power" checked><span class="box"></span>Power</label>
+            <label class="check"><input type="checkbox" data-sec="temperature" checked><span class="box"></span>Temperature</label>
+            <label class="check"><input type="checkbox" data-sec="voltage" checked><span class="box"></span>Voltage</label>
+            <label class="check"><input type="checkbox" data-sec="fans" checked><span class="box"></span>Fans</label>
+          </div>
+        </div>
+      </div>
+
+      <details class="card details-card tune-only" id="detailsCard">
+        <summary><span class="card-title">GPU details</span><span class="hint">Specifications and limits reported by the driver</span></summary>
+        <div class="details-grid" id="detailsGrid"></div>
+      </details>
+
+    </section>
+
+    <!-- ================= Fan curve ================= -->
+    <section class="page" id="page-fan">
+      <header class="page-head">
+        <h1>Fan curve</h1>
+        <p>Drag the points to set fan speed by temperature. Double-click empty space to add a point, double-click a point to remove it.</p>
+      </header>
+
+      <div class="notice info only-monitor"><span id="fanMonitorOnly"></span></div>
+
+      <div class="card tune-only">
+        <div class="card-head">
+          <div class="row-text">
+            <span class="card-title">Custom curve</span>
+            <small class="hint" id="curveStatus">Used when the fan mode is Curve.</small>
+          </div>
+          <button class="ghost-btn" id="useCurveBtn">Use this curve</button>
+        </div>
+        <div class="curve-wrap">
+          <svg class="curve" id="curveSvg" viewBox="0 0 640 320"></svg>
+          <div class="curve-tip" id="curveTip" hidden></div>
+        </div>
+        <div class="curve-foot">
+          <div class="inline-slider">
+            <span class="hint">Hysteresis</span>
+            <input type="range" class="slider" id="hystRange" min="0" max="10" step="1">
+            <span class="value" id="hystVal">3 °C</span>
+          </div>
+          <div class="actions">
+            <button class="ghost-btn" id="curveReset">Default curve</button>
+            <button class="ghost-btn" data-apply>Apply</button>
+          </div>
+        </div>
+        <small class="hint">Hysteresis: the fans only slow down after the GPU has cooled this many degrees, so they don't hunt up and down. Speeds below the card's minimum are raised to it.</small>
+      </div>
+    </section>
+
+    <!-- ================= Monitor ================= -->
+    <section class="page" id="page-monitor">
+      <header class="page-head">
+        <h1>Monitor</h1>
+        <p>Live readings for the last five minutes. Hover a graph to see a value.</p>
+      </header>
+
+      <div class="card">
+        <div class="setting tight">
+          <div class="row-text"><span>Log to file</span><small class="hint" id="logInfo">Saves every reading to a CSV file you can open in Excel.</small></div>
+          <div class="actions">
+            <button class="ghost-btn" id="logOpen">Open folder</button>
+            <button class="ghost-btn" id="logChoose">Change folder…</button>
+            <label class="switch"><input type="checkbox" id="logToggle"><span class="track"><span class="thumb"></span></span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="row-between charts-head"><span class="hint">Pick which readings are graphed on the Sensors page.</span><button class="ghost-btn small" data-goto="sensors">Choose graphs…</button></div>
+      <div class="charts" id="charts"></div>
+    </section>
+
+    <!-- ================= Sensors ================= -->
+    <section class="page" id="page-sensors">
+      <header class="page-head">
+        <h1>Sensors</h1>
+        <p>Every reading GPTuner can see. Tick what you want in the overlay or as a graph on the Monitor page.</p>
+      </header>
+
+      <div class="card">
+        <div class="setting tight">
+          <div class="row-text"><span>HWiNFO sensors</span><small class="hint" id="hwStatus">CPU and motherboard temperatures, GPU hot spot and memory junction, VRM, fan RPMs and more. Run HWiNFO with "Shared Memory Support" turned on in its settings.</small></div>
+          <label class="switch"><input type="checkbox" id="hwToggle"><span class="track"><span class="thumb"></span></span></label>
+        </div>
+      </div>
+
+      <div class="sensor-tools">
+        <input type="search" class="text-in wide" id="sensorSearch" placeholder="Search sensors (e.g. hot spot, CPU package, VRM)" spellcheck="false">
+        <span class="hint" id="sensorCount"></span>
+      </div>
+      <div id="sensorGroups"><div class="charts-empty">Waiting for the first readings…</div></div>
+    </section>
+
+    <!-- ================= Overlay ================= -->
+    <section class="page" id="page-memory">
+      <header class="page-head">
+        <h1>Memory</h1>
+        <p>Test a VRAM overclock for errors on your GPU. GPTuner fills as much video memory as it can with known patterns, reads it back again and again, and counts every value that comes back wrong.</p>
+      </header>
+
+      <div class="card mt-hero">
+        <div class="mt-hero-top">
+          <div class="pill" id="mtPill"><span class="dot"></span><span id="mtPillText">Not tested</span></div>
+          <span class="hint" id="mtAdapter"></span>
+        </div>
+        <div class="mt-hero-body">
+          <div class="mt-verdict" id="mtVerdict">
+            <b id="mtVerdictText">Ready</b>
+            <span class="hint" id="mtVerdictSub">Pick a test and press Start.</span>
+          </div>
+          <div class="tiles mt-tiles">
+            <div class="tile"><span class="tile-label">Memory offset</span><span class="tile-value"><b id="mtOffset">–</b><i>MHz</i></span></div>
+            <div class="tile"><span class="tile-label">VRAM tested</span><span class="tile-value"><b id="mtTested">–</b><i>GB</i></span></div>
+            <div class="tile"><span class="tile-label">Errors</span><span class="tile-value"><b id="mtErrors">0</b></span></div>
+            <div class="tile"><span class="tile-label">Bandwidth</span><span class="tile-value"><b id="mtBw">–</b><i>GB/s</i></span></div>
+          </div>
+        </div>
+        <div class="mt-progress"><div class="mt-progress-fill" id="mtProgress"></div></div>
+        <div class="mt-progress-text hint" id="mtProgressText"></div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="card-head"><span class="card-title">Test</span></div>
+          <div class="segmented wide" id="mtMode" role="radiogroup" aria-label="Test mode">
+            <button role="radio" data-mode="current" aria-checked="true">Test current setting</button>
+            <button role="radio" data-mode="search" aria-checked="false">Find highest stable offset</button>
+          </div>
+          <div class="setting tight">
+            <div class="row-text"><span id="mtDurLabel">Duration</span><small class="hint" id="mtDurHint">Longer runs find rarer errors. 5 minutes is a good first check, 30 minutes before you trust it in games.</small></div>
+            <select id="mtDuration" class="compact">
+              <option value="60">1 minute</option>
+              <option value="180">3 minutes</option>
+              <option value="300" selected>5 minutes</option>
+              <option value="600">10 minutes</option>
+              <option value="900">15 minutes</option>
+              <option value="1800">30 minutes</option>
+            </select>
+          </div>
+          <div class="mt-search" id="mtSearch" hidden>
+            <div class="setting tight">
+              <div class="row-text"><span>Start at</span><small class="hint">The first offset tested. Defaults to your current offset.</small></div>
+              <div class="num"><input type="number" id="mtFrom" step="25"><span>MHz</span></div>
+            </div>
+            <div class="setting tight">
+              <div class="row-text"><span>Step</span></div>
+              <select id="mtStep" class="compact"><option value="25">+25 MHz</option><option value="50" selected>+50 MHz</option><option value="100">+100 MHz</option></select>
+            </div>
+            <div class="setting tight">
+              <div class="row-text"><span>Stop at</span><small class="hint">Never goes past the driver's maximum.</small></div>
+              <div class="num"><input type="number" id="mtTo" step="25"><span>MHz</span></div>
+            </div>
+            <div class="setting tight">
+              <div class="row-text"><span>Time per step</span></div>
+              <select id="mtStepTime" class="compact"><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option></select>
+            </div>
+            <small class="hint">The search raises the memory offset one step at a time and stops at the first step with errors, a driver reset, or two steps in a row that are slower than the best one (GDDR6X retries failed transfers, so too much offset shows up as lost bandwidth before it shows as errors). Your saved settings come back when it ends, unless you choose to keep the result.</small>
+          </div>
+          <div class="setting tight">
+            <div class="row-text"><span>VRAM to test</span><small class="hint">Close games and other GPU apps first so more memory can be tested.</small></div>
+            <select id="mtAmount" class="compact"><option value="0.92" selected>As much as possible</option><option value="0.5">Half</option></select>
+          </div>
+          <div class="mt-actions">
+            <button class="primary-btn" id="mtStart">Start</button>
+            <button class="ghost-btn" id="mtStop" disabled>Stop</button>
+          </div>
+          <small class="hint">Runs on the GPU through WebGPU compute shaders. A driver reset during the test counts as a fail and GPTuner puts your saved settings back.</small>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><span class="card-title">Bandwidth per pass</span><span class="hint" id="mtChartHint"></span></div>
+          <svg class="mt-chart" id="mtChart" viewBox="0 0 400 140" preserveAspectRatio="none"></svg>
+          <div id="mtSteps" class="mt-steps" hidden></div>
+          <div class="mt-keep" id="mtKeep" hidden>
+            <span id="mtKeepText"></span>
+            <button class="primary-btn small" id="mtKeepBtn">Keep</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-history-card">
+        <div class="card-head"><span class="card-title">Results</span><button class="ghost-btn small" id="mtClear">Clear</button></div>
+        <div id="mtHistory" class="mt-history"><p class="hint">No tests yet.</p></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-osd">
+      <header class="page-head">
+        <h1>Overlay</h1>
+        <p>The on-screen display shows your readings on top of games. Built in, no separate statistics server needed.</p>
+      </header>
+
+      <div class="card hero">
+        <div class="hero-text">
+          <div class="pill" id="osdPill"><span class="dot"></span><span id="osdPillText">Off</span></div>
+          <h2 id="osdTitle">On-screen display</h2>
+          <p id="osdSub">Toggle it any time with <b id="osdHotkeyText">Ctrl + Alt + O</b>.</p>
+        </div>
+        <label class="switch big"><input type="checkbox" id="osdToggle"><span class="track"><span class="thumb"></span></span></label>
+      </div>
+
+      <div class="notice warn" id="captureBar" hidden>
+        <span id="captureText"></span>
+        <button class="ghost-btn small" id="captureRetry">Try again</button>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="card-head"><span class="card-title">Shown items</span><button class="ghost-btn small" data-goto="sensors">More sensors…</button></div>
+          <div class="item-list" id="osdItems"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><span class="card-title">Preview</span><span class="app-tag" id="osdGame">No game detected</span></div>
+          <div class="preview-stage" id="previewStage">
+            <div class="osd-preview" id="osdPreview"></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="card-head"><span class="card-title">Position and look</span></div>
+          <div class="segmented corners" id="osdMode" role="radiogroup" aria-label="Overlay mode">
+            <button role="radio" data-mode="pinned" title="Click-through, in a corner over the game"><svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="4.5" y="5.5" width="5" height="3.5" rx=".8" fill="currentColor"/></svg><span>Over the game</span></button>
+            <button role="radio" data-mode="floating" title="A movable window you can put on any monitor"><svg viewBox="0 0 20 20"><rect x="1.5" y="5" width="9" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="11.5" y="5" width="7" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="13" y="6.5" width="3.5" height="2.6" rx=".6" fill="currentColor"/></svg><span>Floating window</span></button>
+          </div>
+          <p class="hint mode-hint" id="osdModeHint"></p>
+          <div class="segmented corners" id="osdCorner" role="radiogroup" aria-label="Corner">
+            <button role="radio" data-corner="tl" title="Top left"><svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="4.5" y="5.5" width="5" height="3.5" rx=".8" fill="currentColor"/></svg><span>Top left</span></button>
+            <button role="radio" data-corner="tr" title="Top right"><svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="10.5" y="5.5" width="5" height="3.5" rx=".8" fill="currentColor"/></svg><span>Top right</span></button>
+            <button role="radio" data-corner="bl" title="Bottom left"><svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="4.5" y="11" width="5" height="3.5" rx=".8" fill="currentColor"/></svg><span>Bottom left</span></button>
+            <button role="radio" data-corner="br" title="Bottom right"><svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="10.5" y="11" width="5" height="3.5" rx=".8" fill="currentColor"/></svg><span>Bottom right</span></button>
+          </div>
+
+          <div class="mini-settings">
+            <div class="inline-slider full"><span class="hint">Distance from edge</span><input type="range" class="slider" id="osdOffset" min="0" max="200" step="2"><span class="value" id="osdOffsetVal">16 px</span></div>
+            <div class="inline-slider full"><span class="hint">Size</span><input type="range" class="slider" id="osdScale" min="60" max="250" step="5"><span class="value" id="osdScaleVal">100%</span></div>
+            <div class="inline-slider full"><span class="hint">Background</span><input type="range" class="slider" id="osdOpacity" min="0" max="100" step="5"><span class="value" id="osdOpacityVal">60%</span></div>
+            <div class="inline-slider full"><span class="hint">Label colour</span><div class="swatches" id="osdSwatches"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card list">
+        <div class="setting" id="osdLockRow">
+          <div class="row-text"><span>Lock window position</span><small class="hint">Floating window only. Locked, clicks pass straight through it.</small></div>
+          <label class="switch"><input type="checkbox" id="osdLocked"><span class="track"><span class="thumb"></span></span></label>
+        </div>
+        <div class="setting">
+          <div class="row-text"><span>Game to follow</span><small class="hint">Automatic follows the game in front and keeps following it when you click elsewhere, such as the overlay on another monitor.</small></div>
+          <select id="osdTrack" class="compact"></select>
+        </div>
+        <div class="setting">
+          <div class="row-text"><span>Frame time graph</span><small class="hint">A small line under the readings. Spikes are stutters.</small></div>
+          <label class="switch"><input type="checkbox" id="osdGraph"><span class="track"><span class="thumb"></span></span></label>
+        </div>
+        <div class="setting">
+          <div class="row-text"><span>Only while a game is running</span><small class="hint">Hides the overlay on the desktop and only shows it over the app that is drawing frames in front.</small></div>
+          <label class="switch"><input type="checkbox" id="osdOnlyGames"><span class="track"><span class="thumb"></span></span></label>
+        </div>
+        <div class="setting">
+          <div class="row-text"><span>Hide from screenshots and recordings</span><small class="hint">You see the overlay; OBS, Game Bar and screenshots don't.</small></div>
+          <label class="switch"><input type="checkbox" id="osdHideCapture"><span class="track"><span class="thumb"></span></span></label>
+        </div>
+        <div class="setting">
+          <div class="row-text"><span>Compatibility window</span><small class="hint">Only if the overlay shows as a black box. Uses the older see-through window, which costs Windows' compositor more on every update.</small></div>
+          <label class="switch"><input type="checkbox" id="osdCompatible"><span class="track"><span class="thumb"></span></span></label>
+        </div>
+        <div class="setting">
+          <div class="row-text"><span>Never show in these apps</span><small class="hint">Process names, separated by commas. Browsers and chat apps draw frames too.</small></div>
+          <input type="text" class="text-in wide" id="osdExclude" spellcheck="false">
+        </div>
+      </div>
+
+      <div class="card about">
+        <div class="card-title">Works with</div>
+        <p>The overlay sits above borderless and windowed games, which is the default display mode in almost every current game. Frame rates come from the same Windows events PresentMon uses, so nothing is injected into the game and anti-cheat systems aren't affected. Exclusive fullscreen hides any normal window: switch the game to borderless to see the overlay there.</p>
+      </div>
+    </section>
+
+    <!-- ================= Settings ================= -->
+    <section class="page" id="page-compare">
+      <header class="page-head">
+        <h1>Benchmark compare</h1>
+        <p>Run A is your first recording, run B the latest. Record A, change GPU settings, run the same benchmark again as B, then compare them here.</p>
+      </header>
+      <div class="card" id="cmpEmpty">
+        <p id="cmpEmptyText" class="hint"></p>
+      </div>
+      <div id="cmpBody" hidden>
+        <div class="grid cmp-runs">
+          <div class="card cmp-run" id="cmpA"></div>
+          <div class="card cmp-run" id="cmpB"></div>
+        </div>
+        <div class="card cmp-table-card">
+          <div class="card-head"><span class="card-title">Results</span><span class="hint">Average over each whole run · green is better, red is worse</span></div>
+          <div class="cmp-table" id="cmpTable"></div>
+        </div>
+        <div class="cmp-charts" id="cmpCharts"></div>
+        <div class="card cmp-foot">
+          <span class="hint">These two recordings are deleted when you leave this page, so the next recording starts a new A.</span>
+          <button class="ghost-btn small" id="cmpDelete">Delete now</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-settings">
+      <header class="page-head">
+        <h1>Settings</h1>
+        <p>How GPTuner starts, runs and responds to hotkeys.</p>
+      </header>
+
+      <div class="card list">
+        <div class="setting">
+          <div class="row-text"><span>Start with Windows</span><small class="hint">Opens in the tray when you sign in, without a permission prompt.</small></div>
+          <label class="switch"><input type="checkbox" id="setStartup"><span class="track"><span class="thumb"></span></span></label>
+        </div>
+        <div class="setting">
+          <div class="row-text"><span>Start minimised to tray</span><small class="hint">Skip the window; the fan curve and overlay keep running.</small></div>
+          <label class="switch"><input type="checkbox" id="setMinimized"><span class="track"><span class="thumb"></span></span></label>
+        </div>
+        <div class="setting">
+          <div class="row-text"><span>Keep running when closed</span><small class="hint">The close button hides the window. Needed for the fan curve and overlay.</small></div>
+          <label class="switch"><input type="checkbox" id="setTray"><span class="track"><span class="thumb"></span></span></label>
+        </div>
+        <div class="setting">
+          <div class="row-text"><span>Delay after sign-in</span><small class="hint">How long Windows waits before starting GPTuner, so the driver is fully ready.</small></div>
+          <div class="inline-slider">
+            <input type="range" class="slider" id="delayRange" min="0" max="120" step="5">
+            <span class="value" id="delayVal">10 s</span>
+          </div>
+        </div>
+        <div class="setting">
+          <div class="row-text"><span>Crash guard</span><small class="hint">If the display driver crashes or resets within 30 minutes of applying new settings, go back to the previous ones and tell you which settings were unstable.</small></div>
+          <label class="switch"><input type="checkbox" id="setCrashGuard"><span class="track"><span class="thumb"></span></span></label>
+        </div>
+        <div class="setting">
+          <div class="row-text"><span>Re-apply after sleep</span><small class="hint">The driver can drop clocks, curve and fan settings when the PC wakes up.</small></div>
+          <label class="switch"><input type="checkbox" id="setResume"><span class="track"><span class="thumb"></span></span></label>
+        </div>
+        <div class="setting" id="syncRow">
+          <div class="row-text"><span>Apply to identical GPUs</span><small class="hint" id="syncHint">Cards of the same model and board get the same settings.</small></div>
+          <label class="switch"><input type="checkbox" id="setSync"><span class="track"><span class="thumb"></span></span></label>
+        </div>
+        <div class="setting">
+          <div class="row-text"><span>Settings applied at startup</span><small class="hint">Used when "Apply at startup" is on. A profile loads on its own, on top of the card's defaults; it stays the startup choice until you change it here or next to "Apply at startup".</small></div>
+          <select id="startupProfile" class="compact"></select>
+        </div>
+        <div class="setting">
+          <div class="row-text"><span>Performance recording and Benchmark compare</span><small class="hint">A record button in the sidebar (and Ctrl+Alt+R, and the tray menu) captures FPS, clocks, power, temperatures and more during a benchmark, then compares two runs. Off: the button, page and hotkey are gone and nothing is recorded.</small></div>
+          <label class="switch"><input type="checkbox" id="setPerf"><span class="track"><span class="thumb"></span></span></label>
+        </div>
+        <div class="setting">
+          <div class="row-text"><span>Check applied settings</span><small class="hint">Reads every applied value back from the driver and compares it with what you set. The result is shown above the GPU switcher. Read-only: nothing is changed.</small></div>
+          <select id="verifyInterval" class="compact">
+            <option value="0">Only after applying</option>
+            <option value="10">Every 10 s</option>
+            <option value="30">Every 30 s</option>
+            <option value="60">Every minute</option>
+            <option value="300">Every 5 minutes</option>
+          </select>
+        </div>
+        <div class="setting">
+          <div class="row-text"><span>Re-apply when settings drift</span><small class="hint">If a check finds the driver no longer holds a value (another tuner, a driver reset), apply your settings again. At most once every 5 minutes.</small></div>
+          <label class="switch"><input type="checkbox" id="setAutoReapply"><span class="track"><span class="thumb"></span></span></label>
+        </div>
+        <div class="setting">
+          <div class="row-text"><span>Update interval</span><small class="hint">How often readings, graphs and the log update.</small></div>
+          <div class="inline-slider">
+            <input type="range" class="slider" id="pollRange" min="250" max="5000" step="250">
+            <span class="value" id="pollVal">1000 ms</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card list" id="gpuListCard">
+        <div class="card-head pad-top"><span class="card-title">Graphics cards</span><span class="hint">Switched-on cards appear in the GPU switcher. Monitor-only cards start off. GPTuner never touches a card that is off.</span></div>
+        <div id="gpuList"></div>
+      </div>
+
+      <div class="card">
+        <div class="setting tight">
+          <div class="row-text"><span>Import from MSI Afterburner</span><small class="hint">Brings over Afterburner's five profiles and startup settings for the selected GPU, plus its software fan curve. You see everything before anything changes.</small></div>
+          <button class="ghost-btn" id="importBtn">
+            <svg viewBox="0 0 20 20"><path d="M10 3v9.5M6 8.5l4 4 4-4M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Import…
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="setting tight">
+          <div class="row-text"><span>Voltage/frequency curve diagnostic</span><small class="hint">Step one towards per-point curve editing. It only reads your GPU's curve, voltage and per-point offsets, saves a report, and changes nothing. Send me the report to confirm the layout for your card.</small></div>
+          <button class="ghost-btn" id="probeBtn">
+            <svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 13l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            Run diagnostic
+          </button>
+        </div>
+        <div class="probe-result" id="probeResult" hidden></div>
+      </div>
+
+      <div class="card list">
+        <div class="card-head pad-top"><span class="card-title">Hotkeys</span><span class="hint">Work while a game has focus. Click a box, then press the keys. Esc clears.</span></div>
+        <div id="hotkeyList"></div>
+      </div>
+
+      <div class="card about">
+        <div class="card-title">About</div>
+        <p>GPTuner tunes NVIDIA cards through NVIDIA's own management library (NVML), which ships with every GeForce driver. AMD, Intel Arc and integrated GPUs are monitored through Windows' own GPU counters (the same numbers Task Manager shows). Clock offsets stay applied until you reset them or restart the PC; the fans always go back to the card's automatic curve when GPTuner closes.</p>
+        <p>Core and memory offsets go through NVML; on drivers where NVML's offset calls aren't available GPTuner uses NVML's newer clock-offset call, then NVAPI P-states, and checks every write by reading it back. Per-point curve editing and core voltage use NVAPI after a one-time self-test. GPTuner only talks to the GPU: it never changes NVIDIA driver profiles, game settings or Windows settings.</p>
+        <p class="hint" id="aboutVersion">GPTuner</p>
+      </div>
+    </section>
+
+  </main>
+      <footer class="dock tune-only" id="dock">
+      <div class="dock-inner">
+      <div class="startup-group">
+        <label class="check"><input type="checkbox" id="applyStartup"><span class="box"></span>Apply at startup</label>
+        <select id="dockStartupProfile" class="compact" title="What loads when Windows starts. A profile loads on its own (nothing else from your last settings)."></select>
+      </div>
+      <div class="actions">
+        <button class="ghost-btn" id="resetBtn" title="Card defaults: no offsets, 100% power, automatic fan">
+          <svg viewBox="0 0 20 20"><path d="M4.5 8A6 6 0 1 1 4 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M4 3.5V8h4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Reset
+        </button>
+        <button class="ghost-btn" id="discardBtn" disabled>Discard changes</button>
+        <button class="primary-btn" id="applyBtn" disabled>
+          <svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Apply
+        </button>
+      </div>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ================= Clock curve editor ================= -->
+<div class="modal" id="curveModal" hidden>
+  <div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="curveTitle">
+    <div class="sheet-head">
+      <div class="row-text">
+        <h2 id="curveTitle">Clock curve</h2>
+        <small class="hint" id="vfSub"></small>
+      </div>
+      <button class="icon-btn" data-close title="Close (Esc)"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    </div>
+
+    <div class="tabs" id="vfTabs" role="tablist">
+      <button role="tab" data-tab="points">Per-point curve</button>
+      <button role="tab" data-tab="simple">Offset and limits</button>
+    </div>
+
+    <div class="vf-pane" id="paneSimple">
+    <div class="curve-wrap">
+      <svg class="curve vf" id="vfSvg" viewBox="0 0 760 340"></svg>
+      <div class="curve-tip" id="vfTip" hidden></div>
+    </div>
+
+    <div class="vf-controls">
+      <div class="vf-field">
+        <label for="vfOffset">Offset</label>
+        <div class="num"><input type="number" id="vfOffset" step="5"><span>MHz</span></div>
+      </div>
+      <div class="vf-field">
+        <label class="check"><input type="checkbox" id="vfCapOn"><span class="box"></span>Maximum clock</label>
+        <div class="num"><input type="number" id="vfCap" step="15"><span>MHz</span></div>
+      </div>
+      <div class="vf-field">
+        <label class="check"><input type="checkbox" id="vfFloorOn"><span class="box"></span>Hold at least</label>
+        <div class="num"><input type="number" id="vfFloor" step="15"><span>MHz</span></div>
+      </div>
+    </div>
+
+    <div class="vf-controls mem-range" id="memRange">
+      <div class="vf-field">
+        <label class="check"><input type="checkbox" id="memCapOn"><span class="box"></span>Memory clock at most</label>
+        <div class="num"><input type="number" id="memCap" step="1"><span>MHz</span></div>
+      </div>
+      <div class="vf-field">
+        <label class="check"><input type="checkbox" id="memFloorOn"><span class="box"></span>Memory clock at least</label>
+        <div class="num"><input type="number" id="memFloor" step="1"><span>MHz</span></div>
+      </div>
+      <small class="hint" id="memRangeHint">Locks the memory clock range (NVML). Useful to keep memory from dropping during light loads, or to cap it.</small>
+    </div>
+
+    <div class="uv-helper">
+      <span>Undervolt: run at</span>
+      <div class="num"><input type="number" id="uvRun" step="15"><span>MHz</span></div>
+      <span>using the voltage the card normally uses for</span>
+      <div class="num"><input type="number" id="uvAt" step="15"><span>MHz</span></div>
+      <button class="ghost-btn" id="uvSet">Set curve</button>
+    </div>
+
+    <p class="vf-readout" id="vfReadout"></p>
+    <p class="hint" id="vfLockNote" hidden>This card or driver doesn't allow a maximum or minimum clock, so only the offset can be changed.</p>
+    </div>
+
+    <div class="vf-pane" id="panePoints">
+      <div class="vf-status" id="ppStatus" hidden></div>
+      <div id="ppEditor">
+        <div class="curve-wrap">
+          <svg class="curve pp" id="ppSvg" viewBox="0 0 760 360" tabindex="0"></svg>
+          <div class="curve-tip" id="ppTip" hidden></div>
+        </div>
+        <div class="pp-tools">
+          <span class="hint" id="ppSel">Click a point to select it. Shift-click selects a range, Ctrl-drag moves the whole curve.</span>
+          <div class="actions">
+            <button class="icon-btn small" id="ppUndo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 20 20"><path d="M7 5L3 9l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 9H12a4.5 4.5 0 0 1 0 9H9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+            <button class="icon-btn small" id="ppRedo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 20 20"><path d="M13 5l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.5 9H8a4.5 4.5 0 0 0 0 9h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+            <div class="num"><input type="number" id="ppShift" step="5" value="0" title="Add this to every selected point (or the whole curve)"><span>MHz</span></div>
+            <button class="ghost-btn small" id="ppShiftBtn">Shift</button>
+            <button class="ghost-btn small toggle" id="ppLineMode" aria-pressed="false" title="Tilt (T): drag either end of a selection; the other end stays put and the points in between move in proportion, so the curve keeps its shape at a new angle. Alt-drag does the same without switching it on.">Tilt</button>
+            <button class="ghost-btn small" id="ppStraighten" title="Optional: put the selected points on an exact straight line between the first and last selected (S)">Straighten</button>
+            <button class="ghost-btn small" id="ppFlatten" title="Undervolt: every point above the selected one runs at its clock (F)">Flatten above</button>
+            <button class="ghost-btn small" id="ppLock" title="Hold the GPU at the selected point's voltage (L)">Lock voltage</button>
+            <button class="ghost-btn small" id="ppClockLock" title="Hold the core at the selected point's clock (K)">Lock clock</button>
+          </div>
+        </div>
+        <div class="pp-tools">
+          <div class="actions">
+            <span class="hint">Voltage ceiling</span>
+            <div class="num"><input type="number" id="ppCeiling" step="5" placeholder="mV"><span>mV</span></div>
+            <button class="ghost-btn small" id="ppCeilingBtn" title="The GPU never needs more than this voltage: every point above it runs at its clock">Set ceiling</button>
+          </div>
+          <span class="hint">Scroll to zoom, right-drag to pan, double-click to reset the view. Drag on empty space to select a region.</span>
+        </div>
+        <p class="vf-readout" id="ppReadout"></p>
+        <p class="hint">Keys: ↑/↓ moves the selection 5 MHz (Shift: 15), ←/→ selects the neighbouring point (Shift extends), Ctrl+A selects all, Ctrl+Z/Ctrl+Y undo/redo, F flattens above the selection, T turns on tilt (or hold Alt while dragging an end of a selection: the other end stays put and the curve keeps its shape at a new angle), S straightens the selection into an exact line, L locks its voltage, K locks its clock.</p>
+      </div>
+    </div>
+
+    <div class="sheet-foot">
+      <button class="ghost-btn" id="vfReset">Reset to stock</button>
+      <div class="actions">
+        <button class="ghost-btn" data-close>Close</button>
+        <button class="primary-btn" data-apply>
+          <svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Apply
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Afterburner import ================= -->
+<div class="modal" id="importModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+    <div class="sheet-head">
+      <div class="row-text">
+        <h2 id="importTitle">Import from MSI Afterburner</h2>
+        <small class="hint" id="importSub">Looking for Afterburner…</small>
+      </div>
+      <button class="icon-btn" data-close title="Close (Esc)"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    </div>
+    <div id="importBody"></div>
+    <div class="sheet-foot">
+      <button class="ghost-btn" id="importChoose">Choose another file…</button>
+      <div class="actions">
+        <button class="ghost-btn" data-close>Cancel</button>
+        <button class="primary-btn" id="importConfirm" disabled>Import</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<script src="app.js"></script>
+</body>
+</html>

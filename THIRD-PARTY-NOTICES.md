@@ -1,0 +1,43 @@
+# Third-party notices and credits
+
+GPTuner is licensed under the GNU General Public License v3.0 (see [LICENSE](LICENSE)). It uses, or was informed by, the following third-party work. Each remains under its own licence.
+
+## Packages bundled in the built app
+
+| Component | Author | Licence | Used for |
+|---|---|---|---|
+| .NET 8 runtime (self-contained publish) | .NET Foundation and contributors | MIT | Runs the app without a separate .NET install |
+| Microsoft.Web.WebView2 (SDK) | Microsoft | Microsoft's WebView2 SDK licence, which permits redistribution; see the package's `LICENSE.txt` | Hosting the web-drawn pages |
+| Microsoft.Diagnostics.Tracing.TraceEvent | Microsoft | MIT | Frame-rate capture through Event Tracing for Windows |
+| System.Diagnostics.EventLog | .NET Foundation | MIT | Crash guard (display-driver events) |
+| Microsoft.Win32.SystemEvents | .NET Foundation | MIT | Sleep and resume notifications |
+
+The licence text of each package ships inside its NuGet package.
+
+## Not bundled, called at run time
+
+| Component | Notes |
+|---|---|
+| NVIDIA NVML (`nvml.dll`) and NVAPI (`nvapi64.dll`) | Installed with the NVIDIA display driver. GPTuner does not include or redistribute any NVIDIA file. |
+| Microsoft Edge WebView2 Runtime | Part of Windows 11; installed separately on Windows 10. |
+| HWiNFO shared memory | Read only when the user runs HWiNFO with "Shared Memory Support" on. |
+
+## Interface information from other projects
+
+| Project | Licence | What GPTuner uses |
+|---|---|---|
+| [nvapi-rs](https://github.com/arcnmx/nvapi-rs) by arcnmx | MIT | The function IDs and structure layouts of NVAPI functions that NVIDIA does not publish (voltage/frequency curve, voltage, P-states, fan tachometer). No code was copied. These interfaces were originally worked out by the authors of nvapi-rs and similar projects; GPTuner relies on that published work and does no reverse engineering of its own. |
+| [msiaf / aiup](https://github.com/hekmon/aiup) by hekmon | MIT | The documented layout of MSI Afterburner's curve (`VFCurve`) and fan-curve data, for the Afterburner import. No code was copied. |
+
+The MIT licence of both projects requires their copyright notice to accompany copies of their software. No part of their software is copied into GPTuner; they are credited here because GPTuner depends on the information they published.
+
+## Build tools (not distributed)
+
+| Tool | Licence |
+|---|---|
+| .NET 8 SDK | MIT |
+| Inno Setup 6 (Jordan Russell and Martijn Laan) | Inno Setup licence; installers made with it may be distributed freely, including commercially |
+
+## Trademarks
+
+NVIDIA, GeForce, NVML and NVAPI are trademarks of NVIDIA Corporation. MSI Afterburner is a product of Micro-Star International. RivaTuner is a product of Guru3D. HWiNFO is a product of Martin Malik / REALiX. AMD, Radeon, Intel and Arc are trademarks of their owners. GPTuner is not affiliated with or endorsed by any of them; names are used only to describe compatibility.

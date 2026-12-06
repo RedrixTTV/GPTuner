@@ -1,0 +1,90 @@
+/*
+  GPTuner theme - Windows 11 dark, matching Creative Stage Arc. The accent follows the selected GPU's brand.
+  Every colour, radius and font the app uses is defined here, so the look can be
+  changed by editing these variables only.
+*/
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg: #202020;
+  --nav-bg: #1b1b1b;
+  --surface: #2b2b2b;
+  --surface-2: #323232;
+  --surface-hover: #363636;
+  --control: rgba(255, 255, 255, 0.06);
+  --control-hover: rgba(255, 255, 255, 0.09);
+  --control-press: rgba(255, 255, 255, 0.04);
+  --stroke: rgba(255, 255, 255, 0.08);
+  --stroke-strong: rgba(255, 255, 255, 0.16);
+
+  /* Text */
+  --text: #ffffff;
+  --text-2: #c9c9c9;
+  --text-3: #8f8f8f;
+
+  /* Orange accent */
+  --accent: #ff8c1a;
+  --accent-hover: #ffa64d;
+  --accent-press: #e67a0f;
+  --accent-soft: rgba(255, 140, 26, 0.14);
+  --accent-glow: rgba(255, 140, 26, 0.35);
+  --on-accent: #1c1206;
+
+  /* States */
+  --ok: #6ccb5f;
+  --warn: #fce100;
+  --danger: #ff99a4;
+  --danger-bg: rgba(255, 99, 115, 0.12);
+
+  /* Shape and type */
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+
+  /* Chart series */
+  --chart-grid: rgba(255, 255, 255, 0.06);
+  --chart-fill: rgba(255, 140, 26, 0.16);
+}
+
+/* Accent by GPU brand: set on <html data-vendor="…"> when you switch GPU. */
+:root, [data-vendor="other"] {
+  --brand-a: #ff9e3c;
+  --brand-b: #ff6c05;
+}
+[data-vendor="nvidia"] {
+  --accent: #76b900;
+  --accent-hover: #8fd11a;
+  --accent-press: #5f9600;
+  --accent-soft: rgba(118, 185, 0, 0.14);
+  --accent-glow: rgba(118, 185, 0, 0.32);
+  --on-accent: #0d1600;
+  --chart-fill: rgba(118, 185, 0, 0.16);
+  --brand-a: #8fd11a;
+  --brand-b: #5f9600;
+}
+[data-vendor="amd"] {
+  --accent: #e8262e;
+  --accent-hover: #ff4d54;
+  --accent-press: #c41b22;
+  --accent-soft: rgba(232, 38, 46, 0.15);
+  --accent-glow: rgba(232, 38, 46, 0.32);
+  --on-accent: #ffffff;
+  --chart-fill: rgba(232, 38, 46, 0.16);
+  --brand-a: #ff4d54;
+  --brand-b: #b5161d;
+}
+[data-vendor="intel"] {
+  --accent: #2b8cff;
+  --accent-hover: #5aa6ff;
+  --accent-press: #1f74d9;
+  --accent-soft: rgba(43, 140, 255, 0.15);
+  --accent-glow: rgba(43, 140, 255, 0.32);
+  --on-accent: #ffffff;
+  --chart-fill: rgba(43, 140, 255, 0.16);
+  --brand-a: #5aa6ff;
+  --brand-b: #1662c4;
+}

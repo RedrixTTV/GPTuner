@@ -1,0 +1,87 @@
+# Changelog
+
+## 1.4.0
+Lower CPU use. Every reading is still taken at your update interval, so nothing on screen, in the overlay, the history charts, the CSV log or fan control changes; each one is just much cheaper:
+- Frame-rate capture: Windows now filters by event ID before anything reaches GPTuner, so only frame "Present" events arrive. Before, every DirectX event of every program on the PC (hundreds of kinds) was delivered, decoded and thrown away. Its buffers went from 64 MB to 2 MB, and its thread runs below normal priority.
+- CPU clock, busiest core, disk, network, and AMD/Intel GPU load and VRAM come from one PDH query per reading. .NET's PerformanceCounter re-read whole counter objects (every counter of every instance) several times per second; "GPU Engine" alone can have thousands of instances. The System.Diagnostics.PerformanceCounter package is gone.
+- HWiNFO: its shared memory stays open (reopened every 10 s in case HWiNFO restarts), and sensor names and units are decoded once instead of for every reading on every update; only the values are read.
+- The overlay's 4-per-second updates only run while it's on screen and shows frame-rate items (FPS, frame time, lows, FPS per watt, frame-time graph). Otherwise it updates with each reading, so a hidden or "only in games" overlay with no game in front costs nothing between readings.
+- NVIDIA readings: a function the installed driver doesn't have is tried once instead of throwing an exception on every reading.
+- The tray tooltip refreshes at most every 3 s (immediately when recording starts or stops).
+- The reading thread runs below normal priority, so it never competes with a game.
+
+## 1.3.0
+- Native interface, stage 1 of moving off WebView2. The window, sidebar (live readings, performance recording, applied-settings check, GPU switcher) and the Settings page, including the Afterburner import dialog, the curve diagnostic and hotkey recording, are now WPF, with the same layout, wording and colours. Pages not ported yet (Tune, Fan curve, Monitor, Sensors, Memory, Overlay, Benchmark compare) are still drawn by the web view, without its own sidebar. The web view only starts when one of those pages is opened, and is hidden and suspended while a native page shows.
+- Settings stay in your user folder (`%AppData%\GPTuner`, settings and profiles in settings.json). On its first start GPTuner 1.3.0 looks for settings left by older installs (next to the exe, Program Files, LocalAppData, an old per-user install, ProgramData, Documents), imports the newest one if there is no current file, and renames the old ones to `settings.json.migrated`. It also removes old program copies and their browser caches, replaces old Windows "Run" start-up entries with the sign-in task (start-with-Windows stays on), and deletes GPTuner shortcuts that point to a missing file. Everything is listed in `%AppData%\GPTuner\migration.log`.
+- The installer uninstalls older GPTuner installs that were registered differently (another installer ID, per-user, MSI) before installing, backs up settings.json first and puts it back if an old uninstaller removed it, and clears duplicate per-user shortcuts.
+- One version number for everything: `version.txt`, read by the app, build.bat and the installer. `bump.bat` raises it: 1.3.0 → 1.4.0 … 1.9.0 → 2.0.0 (never 1.10.0); `bump.bat patch` and `bump.bat major` also work.
+- Lower compositor (DWM) load:
+  - The overlay is now a normal Direct3D window with a transparent background that DWM composes as it is. The old AllowsTransparency window drew on the GPU, copied the whole bitmap back to system memory and re-sent it to DWM on every update. The old window stays available as OSD → Compatibility window, in case a system shows a black box.
+  - The overlay no longer resizes when a value gains a digit (each resize made DWM reallocate its surface), and only re-asserts "always on top" when a visible top-most window really covers it, instead of on every reading.
+  - The page had looping CSS animations (the pulsing "on" dot on Tune and OSD, the "checking" and "running" dots), which made it draw at the monitor's refresh rate whenever it was open. Measured in the browser preview: about 60 frames a second idle, now about 1. Markers now blink once a second from a timer.
+  - Readings only rewrite text, tooltips and markup that changed, so unchanged areas aren't redrawn.
+  - A minimised window stops drawing and is suspended (it already was in the tray); readings aren't sent to it.
+- Fixed a small leak: with the curve editor open, every reading added another click handler to its hidden self-test button.
+- New Settings → Graphics cards list with a switch for every card. Cards switched on appear in the GPU switcher (and the next-GPU hotkey); cards switched off are hidden and never read, tuned or fan-controlled.
+- Cards GPTuner can tune start on; monitor-only cards (integrated, AMD, Intel) start off and appear once switched on. A PC with no tunable card starts with its discrete cards on, so GPTuner isn't empty on first run.
+- Switching a card off hands its fans back to the card's own curve and releases any clock or voltage lock straight away; applied offsets stay on the card, as when GPTuner closes. Switching on takes effect immediately. `--list-gpus` marks cards that are off.
+
+## 1.1.0
+- Performance recording: play and stop buttons in the sidebar (also Ctrl+Alt+R and the tray menu) record FPS, 1%/0.1% lows, frame time, clocks, voltage, power, temperatures, fans, VRAM, CPU and RAM, plus the GPU settings in use. The first recording is run A, the latest is run B.
+- Benchmark compare page: both runs' settings side by side (differences highlighted), a results table with the change for every metric (green better, red worse), and A-vs-B graphs. Both recordings are deleted once you leave the page after viewing them.
+- The whole feature can be switched off in Settings; off, the button, page, hotkey and tray item disappear and nothing is recorded.
+- Curve editor: Tilt tool (T, or Alt-drag an end of a selection). The other end stays fixed and the points in between move in proportion, so the curve keeps its shape at a new angle. Straighten (S) puts a selection on an exact line if you want that instead.
+- Lower resource use: the sampler no longer wakes 4 times a second when the overlay is off; sensor readings are shared instead of copied each tick; minimised or in the tray the page asks for less memory; in the tray the page is suspended (except during a Memory test) and the process trims its memory; fewer WebView2 helper processes; leaner .NET garbage collection settings.
+
+## 1.0.9
+- New Memory tab: a VRAM stability test that runs on the GPU (WebGPU compute shaders). It fills as much free video memory as it can with changing patterns, reads it all back twice per pass and counts every wrong value; a green PASS or red FAIL shows at the top like the Tune page's status. "Find highest stable offset" raises the memory offset step by step and stops at the first errors, a driver reset, or two steps slower than the best (GDDR6X retries failed transfers, so lost bandwidth is the early warning). Your saved settings always come back afterwards; you can then apply the offset it found. Results are kept in a list.
+- Startup profile picker next to "Apply at startup". A chosen profile loads on its own (on top of the card's defaults, not your last settings) until you change it.
+- Boost lock asks for the clock to hold, defaulting to the peak your applied settings reach (curve or offset, under any clock cap). With the curve readable it holds the matching curve point (like Afterburner's L key) instead of NVML's clock lock, which held some cards well below their boost.
+- The applied-settings check no longer counts the V/F curve when the "V/F curve" toggle is off.
+- Tune page: Voltage (mV) and Fan RPM tiles; the Fan card explains when the driver exposes fewer fan channels than the card has fans.
+- Window opens at 1400 × 920 (smaller if the screen is), GPU details has a gap above it, and sliders shrink instead of pushing their number boxes out of the card.
+
+## 1.0.8
+- Power limit is now set in exact watts, so the card's full maximum can be used (e.g. 357 W on a 4080 SUPER whose BIOS allows it, instead of stopping at a rounded percentage). The % box shows one decimal and converts both ways.
+- V/F curve toggle on the Core clock row. On: the saved curve sets the core clock point by point, the slider is locked and shows the curve's live offset at the voltage the GPU is running ("Curve +110 MHz at 1049 mV · 2853 MHz"). Off: the curve is kept but ignored, and only the core clock offset applies. Switching on with no curve starts one from the current offset; editing a point switches it on.
+- Core voltage reading now falls back through NVAPI → HWiNFO (GPU Core Voltage) → an estimate from the V/F curve and live clock (marked "est.").
+- Fan RPM per fan: NVML (R555+ drivers) → HWiNFO (reads every fan, including the third fan on 3-fan cards that share a control channel) → NVAPI tachometer. RPMs show on the Fan card; Fan 2 and Fan 3 RPM are new Monitor/overlay metrics.
+- Additional clock domains: every P0 clock domain the driver lists beyond core and memory (processor, video…) is shown. Domains the driver marks editable get an offset slider limited to the driver's range; each write is read back and undone on a mismatch; others show as locked. Included in profiles and the applied-settings check.
+
+## 1.0.7
+- Fixed: Core clock and Memory clock could be greyed out. NVIDIA is retiring NVML's original offset calls, so GPTuner now tries three routes in order: NVML's VF offsets, NVML's newer clock-offset call (R555+), then NVAPI P-states. Every write through NVAPI is read back, and the old value is restored if the driver kept something else.
+- A greyed-out slider now says why underneath it (which interface failed and how). With a custom V/F curve active, the core row explains that the curve sets the core clock, and the Curve button stays clickable.
+- "Apply at startup", Reset, Discard and Apply are docked at the bottom of the window instead of floating over the page; toasts sit above them.
+- Applied-settings check in the sidebar: after every apply (and every 30 s by default) each value is read back from the driver and compared with what you set: core and memory offsets, power and temperature limits, the V/F curve point by point, core voltage, and every fan. Values the driver can't report (clock ranges, boost lock) are shown as sent. Click it for the list, "Check again" or "Re-apply".
+- Settings: how often to check, and an option to re-apply automatically when settings drift (at most once every 5 minutes).
+- Layout fixes: long GPU names, hero tiles, slider headers, GPU details values and toasts no longer overlap or clip at small window sizes.
+
+## 1.0.6
+- Fixed three build errors: an `out` parameter captured in a lambda (VfCurve.cs, CS1628) and two `L()` calls without an argument (NvApiProbe.cs, CS7036).
+- Fixed two build warnings: a possible null WebView2 reference, and DPI settings moved from app.manifest to the project file (ApplicationHighDpiMode).
+
+## 1.0.5
+- Fixed: desktop, Start menu and startup shortcuts (and Task Manager) showed a blank white icon. The icon file is now in the standard Windows format (BMP frames, PNG only at 256 px), shortcuts use the exe's own icon, and the installer tells Explorer to refresh its icons.
+- The version is shown at the bottom of the sidebar, in the title bar, the tray tooltip and Settings.
+- Fixed the build error "Inconsistent accessibility: parameter type 'NvApi'" (CS0051).
+- Boost lock and clock lock; voltage ceiling; memory clock range; power limit in watts.
+- Per-fan control (Afterburner's fan 2 settings import into it).
+- Curve editor: undo/redo, box selection, zoom and pan, arrow-key selection.
+- Partial profiles (choose which parts a profile changes).
+- Crash guard, re-apply after sleep, apply to identical GPUs, adjustable delay after sign-in.
+- GPU details card; command line (--status, --list-gpus, --vf-curve, --apply-profile, --reset, --boost-lock, --read-only).
+
+## 1.0.4
+- Per-point voltage/frequency curve editor with a one-time self-test and read-back checks.
+- Sensors page with HWiNFO sensors; any reading can go in the overlay or be graphed.
+- Floating overlay window for a second monitor; follows the last game in front.
+- MSI Afterburner import rewritten to its documented formats (fan mode, fan curve, curve, voltage boost, memory units).
+
+## 1.0.3
+- Read-only voltage/frequency curve diagnostic.
+
+## 1.0.2
+- Renamed to GPTuner. GPU switcher for multiple and integrated GPUs (NVIDIA, AMD, Intel), brand-coloured accent, clock curve editor (offset and limits), MSI Afterburner import.
+
+## 1.0.0
+- First release.
