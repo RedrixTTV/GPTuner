@@ -98,12 +98,6 @@ namespace GPTuner.Gpu
         public string? FanRpmSource { get; set; }
     }
 
-    public sealed class DomainOffset
-    {
-        public uint Domain { get; set; }
-        public int Mhz { get; set; }
-    }
-
     public sealed class TuneValues
     {
         public int CoreOffset { get; set; }
@@ -129,9 +123,6 @@ namespace GPTuner.Gpu
         /// <summary>Power limit in whole watts (0 = use PowerPct). Lets the exact board maximum be set, e.g. 357 W.</summary>
         public int PowerW { get; set; }
 
-        /// <summary>P0 offsets for extra clock domains (processor, video…) the driver marks editable.</summary>
-        public List<DomainOffset>? DomainOffsets { get; set; }
-
         /// <summary>True when a per-point curve should be on the card.</summary>
         public bool UsesCurve => CurveEnabled && CurveDeltas != null && CurveDeltas.Count > 0;
 
@@ -146,7 +137,6 @@ namespace GPTuner.Gpu
         {
             var c = (TuneValues)MemberwiseClone();
             c.CurveDeltas = CurveDeltas?.Select(d => new CurveDelta(d.Mv, d.Mhz)).ToList();
-            c.DomainOffsets = DomainOffsets?.Select(d => new DomainOffset { Domain = d.Domain, Mhz = d.Mhz }).ToList();
             return c;
         }
     }

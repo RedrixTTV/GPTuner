@@ -101,7 +101,6 @@ namespace GPTuner
                 r.Tune.CoreOffset = p.Tune.CoreOffset;
                 r.Tune.CurveDeltas = p.Tune.CurveDeltas?.Select(d => new CurveDelta(d.Mv, d.Mhz)).ToList();
                 r.Tune.CurveEnabled = p.Tune.CurveEnabled;
-                r.Tune.DomainOffsets = p.Tune.DomainOffsets?.Select(d => new DomainOffset { Domain = d.Domain, Mhz = d.Mhz }).ToList();
                 r.Tune.MaxClock = p.Tune.MaxClock;
                 r.Tune.MinClock = p.Tune.MinClock;
             }

@@ -16,6 +16,17 @@ dotnet publish GPTuner.csproj -c Release -r win-x64 --self-contained true ^
   -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:Version=%VERSION% -o publish
 if errorlevel 1 goto :fail
 
+rem Optional code signing: create sign.local.bat from sign.example.bat (see SIGNING.md). Without it the
+rem build is unsigned, exactly as before.
+set SIGN=
+if exist sign.local.bat set SIGN=1
+if not defined SIGN goto :signed
+echo.
+echo === Signing GPTuner.exe ===
+call sign.local.bat "%~dp0publish\GPTuner.exe"
+if errorlevel 1 goto :fail
+:signed
+
 echo.
 echo === Building installer ===
 set ISCC=
@@ -28,8 +39,15 @@ if not defined ISCC (
   echo and then run build.bat again.
   goto :done
 )
+rem $q is Inno Setup's quote character and $f the file it signs (the installer, then the uninstaller).
+if not defined SIGN goto :unsignedsetup
+"%ISCC%" /Q /DAppVersion=%VERSION% /DSign "/Ssigncmd=cmd /c call $q%~dp0sign.local.bat$q $f" installer\GPTuner.iss
+if errorlevel 1 goto :fail
+goto :setupdone
+:unsignedsetup
 "%ISCC%" /Q /DAppVersion=%VERSION% installer\GPTuner.iss
 if errorlevel 1 goto :fail
+:setupdone
 echo.
 echo Installer ready: dist\GPTuner-Setup-%VERSION%.exe
 goto :done

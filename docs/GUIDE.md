@@ -1,16 +1,16 @@
-# GPTuner 1.4.0 — Complete Guide
+# GPTuner 1.5.0 — Complete Guide
 
-Guide for GPTuner 1.4.0 · [Download](https://github.com/RedrixTTV/GPTuner/releases) · [Support the project](https://buymeacoffee.com/redrixgt)
+Guide for GPTuner 1.5.0 · [Download](https://github.com/RedrixTTV/GPTuner/releases) · [Support the project](https://buymeacoffee.com/redrixgt)
 
 GPTuner is one Windows app that does what most people run MSI Afterburner plus RivaTuner Statistics Server for: GPU tuning, fan control, live monitoring and an in-game overlay. On top of that it adds a VRAM stability test, benchmark recording and comparison, a read-back check of every applied setting, and automatic recovery from unstable settings.
 
 ## 1. What GPTuner is
 
-GPTuner is a compact alternative to MSI Afterburner with its own built-in overlay, plus extras that mVolt+ users look for (a memory test, extra clock domains, a per-point curve with tilt tools). It runs as one process: no separate statistics server, no injection into games.
+GPTuner is a compact alternative to MSI Afterburner with its own built-in overlay, plus extras that mVolt+ users look for (a memory test, a per-point curve with tilt tools). It runs as one process: no separate statistics server, no injection into games.
 
 | GPU | What GPTuner does |
 | --- | --- |
-| NVIDIA GeForce | Full tuning: core and memory offsets, per-point voltage/frequency curve, power and temperature limits, core voltage, boost lock, clock and memory ranges, extra clock domains, fan control, every sensor |
+| NVIDIA GeForce | Full tuning: core and memory offsets, per-point voltage/frequency curve, power and temperature limits, core voltage, boost lock, clock and memory ranges, fan control, every sensor |
 | AMD Radeon, Intel Arc, integrated graphics | Monitoring only: load and VRAM use (the same counters as Task Manager), plus temperature, clocks and power where the driver reports them |
 
 What GPTuner never touches:
@@ -73,7 +73,7 @@ A second launch never starts a second copy, because two copies would fight over 
 
 The window opens at 1400 × 920 (minimum 1000 × 680, never larger than 94% of the screen) and is split into a native sidebar on the left and the current page on the right.
 
-The interface is moving from a web view to native WPF one page at a time. In 1.4.0 the window, the sidebar and the Settings page are native. Tune, Fan curve, Monitor, Sensors, Memory, Overlay and Benchmark compare are drawn by an embedded web view (WebView2), which only starts when one of those pages is first opened, and is hidden and suspended while Settings is showing. Both halves share the same look and the same messages, so this split is invisible in use.
+The interface is moving from a web view to native WPF one page at a time. In 1.5.0 the window, the sidebar and the Settings page are native. Tune, Fan curve, Monitor, Sensors, Memory, Overlay and Benchmark compare are drawn by an embedded web view (WebView2), which only starts when one of those pages is first opened, and is hidden and suspended while Settings is showing. Both halves share the same look and the same messages, so this split is invisible in use.
 
 ### Sidebar, top to bottom
 
@@ -124,7 +124,6 @@ Every slider has a number box beside it. Double-click a slider to return it to t
 | Power limit | Watts, plus % of default to one decimal | Set in exact watts, so the board's full maximum can be used (for example 357 W). Typing either box updates the other |
 | Temperature limit | °C | The card's target temperature before it slows down |
 | Core voltage | % (0–100) | Only shown when the card and driver allow it; lets the top of the curve use more voltage |
-| Additional clock domains | MHz, the driver's range | Every P0 clock domain beyond core and memory (processor, video…). Domains the driver marks editable get a slider; each write is read back and undone on a mismatch. Others show "Locked by the driver" |
 
 ### Fan card
 
@@ -139,7 +138,7 @@ Five profile slots. Click a slot to apply it (also Ctrl + Alt + 1–5 and the tr
 
 To save: tick the save option, type a name, choose what the profile includes, then click a slot. Right-click a slot in save mode to clear it. Include options:
 
-- Core & curve (offset, per-point curve and its toggle, extra domains, clock cap and floor)
+- Core & curve (offset, per-point curve and its toggle, clock cap and floor)
 - Memory (offset and memory clock range)
 - Power
 - Temperature
@@ -326,7 +325,7 @@ Both recordings are deleted when you leave the page after viewing them, so the n
 
 ## 10. Settings page
 
-Settings is the first page drawn natively in WPF. Every change saves immediately to `%AppData%\GPTuner\settings.json`.
+Settings is the first page drawn natively in WPF. A small "Buy me a coffee" link at the top right opens the project's support page in your browser. Every change saves immediately to `%AppData%\GPTuner\settings.json`.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -390,7 +389,6 @@ Only NVML and NVAPI (highlighted) can change the GPU, and every value written th
 | Clock cap and floor, memory clock range | NVML locked clocks | none |
 | Fans | NVML per fan | none; Auto hands control back to the card |
 | Per-point curve, core voltage, voltage lock, curve-point boost lock | NVAPI, after the self-test | Boost lock falls back to NVML locked clocks |
-| Extra clock domains | NVAPI P-states, only domains the driver marks editable, inside its range | none |
 | Core voltage reading | NVAPI | HWiNFO "GPU Core Voltage", then an estimate from the curve and live clock ("est.") |
 | Fan RPM | NVML per fan (R555+) | HWiNFO (sees every fan), then NVAPI tachometer |
 | AMD, Intel and integrated cards | Windows D3DKMT and PDH counters | read only |
@@ -410,7 +408,7 @@ After every apply (1.5 s later) and then at the interval set in Settings, each v
 
 | Item | States |
 | --- | --- |
-| Core offset, memory offset, power limit (W), temperature limit, core voltage, extra domains | Verified or Differs (or Refused if the driver rejected it) |
+| Core offset, memory offset, power limit (W), temperature limit, core voltage | Verified or Differs (or Refused if the driver rejected it) |
 | V/F curve, point by point | "All 74 points match" or "N of 74 points differ"; only checked while the V/F curve toggle is on |
 | Boost lock on a curve point | Verified against the driver's lock |
 | Clock cap/floor, memory range, NVML boost lock | Sent: the driver can't report these back |
@@ -511,6 +509,8 @@ GPTuner is built to cost as little as possible while a game runs. Every reading 
 1. Install the tools once: `winget install Microsoft.DotNet.SDK.8` and `winget install JRSoftware.InnoSetup`.
 2. Double-click `build.bat`. It produces `publish\GPTuner.exe` (self-contained, single file) and `dist\GPTuner-Setup-<version>.exe`. Without Inno Setup, only the exe is built.
 3. The version lives only in `version.txt`. `bump.bat` raises it (1.3.0 → 1.4.0 … 1.9.0 → 2.0.0, never 1.10.0); `bump.bat patch` and `bump.bat major` also work.
+
+**Code signing (optional):** copy `sign.example.bat` to `sign.local.bat` and fill in your certificate; `build.bat` then signs `GPTuner.exe`, the installer and the uninstaller. Without that file the build is unsigned. `SIGNING.md` in the repository covers the certificate options, and `.github/workflows/build.yml` builds the same files on GitHub Actions.
 
 Open `wwwroot/index.html` in a browser to preview the web pages with a simulated RTX 4080 SUPER, Arc A770 and AMD integrated GPU. Native colours and styles are in `Ui/Theme.xaml`, matching `wwwroot/theme.css`.
 

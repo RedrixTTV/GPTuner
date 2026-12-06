@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0
+- Removed: Additional clock domains (processor and video clock offsets on the Tune page). They didn't work reliably, so the sliders, their read-back check and their part in profiles are gone. Core and memory offsets, including their NVAPI P-state fallback, are unchanged. An offset already set on one of those domains stays on the card until the next restart.
+- A small "Buy me a coffee" link at the top right of Settings opens the project's support page in your browser (handed to Explorer, so the browser doesn't run as administrator).
+- Optional code signing: with `sign.local.bat` (copied from `sign.example.bat`), build.bat signs GPTuner.exe and Inno Setup signs the installer and uninstaller. Without it the build is unsigned, as before. See SIGNING.md.
+- GitHub Actions workflow that builds GPTuner.exe and the installer from the repository (needed for SignPath Foundation's free open-source signing), and a draft code signing policy.
+- Licence: GPL-3.0, with third-party notices and credits.
+
 ## 1.4.0
 Lower CPU use. Every reading is still taken at your update interval, so nothing on screen, in the overlay, the history charts, the CSV log or fan control changes; each one is just much cheaper:
 - Frame-rate capture: Windows now filters by event ID before anything reaches GPTuner, so only frame "Present" events arrive. Before, every DirectX event of every program on the PC (hundreds of kinds) was delivered, decoded and thrown away. Its buffers went from 64 MB to 2 MB, and its thread runs below normal priority.

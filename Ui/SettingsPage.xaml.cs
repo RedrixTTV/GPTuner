@@ -38,12 +38,25 @@ namespace GPTuner.Ui
         private readonly HashSet<Slider> dragging = new HashSet<Slider>();
         private string? listeningHotkey;
 
+        public const string SupportUrl = "https://buymeacoffee.com/redrixgt";
+
+        /// <summary>
+        /// Opens the support page in the user's browser. GPTuner runs as administrator, so the link is handed
+        /// to Explorer, which opens it in the normal (not elevated) browser.
+        /// </summary>
+        private void OpenSupportLink()
+        {
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", "\"" + SupportUrl + "\"") { UseShellExecute = false }); }
+            catch { toast("Couldn't open the browser: " + SupportUrl, "error"); }
+        }
+
         public SettingsPage(Action<object> send, Action<string, string> toast, Action openImport)
         {
             this.send = send;
             this.toast = toast;
             this.openImport = openImport;
             InitializeComponent();
+            CoffeeLink.Click += (_, _) => OpenSupportLink();
 
             Wire(SetStartup, v => new { type = "startWithWindows", value = v });
             Wire(SetMinimized, v => new { type = "startMinimized", value = v });

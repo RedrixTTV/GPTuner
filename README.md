@@ -8,13 +8,13 @@ A compact GPU tuner, monitor and in-game overlay for Windows. GPTuner covers wha
 
 - **Download:** the installer is on the [Releases page](https://github.com/RedrixTTV/GPTuner/releases/latest).
 - **Full guide:** [docs/GUIDE.md](docs/GUIDE.md) covers every page, setting, hotkey and command-line option.
-- **Support the project:** if GPTuner is useful to you, you can [buy me a coffee](https://buymeacoffee.com/redrixgt).
+- **Support the project:** if GPTuner is useful to you, you can [buy me a coffee](https://buymeacoffee.com/redrixgt) (also linked at the top right of the app's Settings page).
 
 ## At a glance
 
 | Area | What you get |
 |---|---|
-| Tuning (NVIDIA) | Core and memory offsets, per-point V/F curve (Ctrl + F) with tilt, straighten, flatten and voltage ceiling, power limit in exact watts, temperature limit, core voltage, boost lock, clock and memory ranges, extra clock domains |
+| Tuning (NVIDIA) | Core and memory offsets, per-point V/F curve (Ctrl + F) with tilt, straighten, flatten and voltage ceiling, power limit in exact watts, temperature limit, core voltage, boost lock, clock and memory ranges |
 | Fans | Auto, fixed or custom curve with hysteresis, per fan channel |
 | Overlay | Built in, no statistics server: over the game or as a floating window on another monitor; FPS, frame time and lows from the same Windows events PresentMon uses, so nothing is injected into games |
 | Monitoring | Live graphs, CSV logging, every NVIDIA sensor plus HWiNFO sensors; AMD, Intel and integrated GPUs are monitored too |
@@ -27,7 +27,7 @@ GPTuner only talks to the GPU through NVIDIA's own driver libraries. It never ch
 
 ## Use at your own risk
 
-Overclocking, undervolting and changing power or fan settings can make a system unstable and, in rare cases, damage hardware or void a warranty. GPTuner limits every value to the range the driver reports and checks what it writes, but it comes with **no warranty** (see the licence). The installer is not code-signed yet, so Windows SmartScreen may warn on first run.
+Overclocking, undervolting and changing power or fan settings can make a system unstable and, in rare cases, damage hardware or void a warranty. GPTuner limits every value to the range the driver reports and checks what it writes, but it comes with **no warranty** (see the licence). The installer is not code-signed yet, so Windows SmartScreen may warn on first run; [SIGNING.md](SIGNING.md) describes how signed builds are made, and [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) is the project's signing policy.
 
 ## Build and install
 
@@ -38,7 +38,7 @@ winget install Microsoft.DotNet.SDK.8
 winget install JRSoftware.InnoSetup
 ```
 
-Then double-click **build.bat**. It creates:
+Then double-click **build.bat**. To sign the build, see [SIGNING.md](SIGNING.md). It creates:
 
 - `publish\GPTuner.exe`: the app, self-contained.
 - `dist\GPTuner-Setup-<version>.exe`: the installer (shortcuts, optional start at sign-in, uninstaller).
@@ -60,7 +60,7 @@ Every NVIDIA card keeps its own applied settings and fan mode, and all their fan
 
 ## Features
 
-**Tune:** core and memory clock offsets, V/F curve toggle, power limit (exact watts and %), temperature limit, core voltage, extra clock domains, Apply / Discard / Reset, 5 profiles (Ctrl + Alt + 1…5) and apply-at-startup with a chosen profile.
+**Tune:** core and memory clock offsets, V/F curve toggle, power limit (exact watts and %), temperature limit, core voltage, Apply / Discard / Reset, 5 profiles (Ctrl + Alt + 1…5) and apply-at-startup with a chosen profile.
 
 **Clock curve (Ctrl + F, or "Curve" next to Core clock).** A graph of the clock the card runs at each step of its stock curve:
 - Drag the curve to shift every step (the core offset).

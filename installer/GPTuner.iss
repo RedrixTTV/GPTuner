@@ -43,6 +43,12 @@ WizardStyle=modern
 ChangesAssociations=yes
 Compression=lzma2/max
 SolidCompression=yes
+#ifdef Sign
+; Signing: build.bat passes /DSign and /Ssigncmd=... when sign.local.bat exists (see SIGNING.md).
+; The installer and its uninstaller are both signed.
+SignTool=signcmd
+SignedUninstaller=yes
+#endif
 OutputDir=..\dist
 OutputBaseFilename=GPTuner-Setup-{#AppVersion}
 

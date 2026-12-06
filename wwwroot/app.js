@@ -130,7 +130,6 @@ function fromApplied(a) {
     hysteresis: a.fanHysteresis,
     curve: a.tune.curveDeltas ? a.tune.curveDeltas.map(d => ({ mv: d.mv, mhz: d.mhz })) : null,
     voltageBoost: a.tune.voltageBoost == null ? null : a.tune.voltageBoost,
-    domains: (a.tune.domainOffsets || []).filter(d => d.mhz).map(d => ({ domain: d.domain, mhz: d.mhz })),
     memMaxClock: a.tune.memMaxClock || 0,
     memMinClock: a.tune.memMinClock || 0,
     fanSync: a.fanSync !== false,
@@ -431,46 +430,6 @@ function renderTune() {
     setFill($('#vboostRange'));
     $('#vboostNow').textContent = `Now ${state.vf.voltageBoost || 0}% · lets the top of the curve use more voltage`;
   }
-  renderDomains();
-}
-
-// ---------- Additional clock domains (processor, video…) ----------
-
-function domainWant(dom) {
-  const d = (pending.domains || []).find(x => x.domain === dom);
-  return d ? d.mhz : 0;
-}
-function setDomain(dom, mhz) {
-  pending.domains = (pending.domains || []).filter(x => x.domain !== dom);
-  if (mhz) pending.domains.push({ domain: dom, mhz });
-  pending.domains.sort((a, b) => a.domain - b.domain);
-}
-function renderDomains() {
-  const list = state.domains || [];
-  $('#domainsBox').hidden = !list.length;
-  if (!list.length) return;
-  const box = $('#domainList');
-  const sig = list.map(d => `${d.domain}:${d.editable}:${d.min}:${d.max}`).join('|');
-  if (box.dataset.sig !== sig) {
-    box.dataset.sig = sig;
-    box.innerHTML = list.map(d => d.editable
-      ? `<div class="domain-row" data-domain="${d.domain}"><span>${escapeHtml(d.name)}</span>
-           <input type="range" class="slider" min="${d.min}" max="${d.max}" step="5">
-           <div class="num"><input type="number" min="${d.min}" max="${d.max}" step="5"><span>MHz</span></div></div>`
-      : `<div class="domain-row locked" data-domain="${d.domain}"><span>${escapeHtml(d.name)}</span><span>Locked by the driver on this card (no editable range)</span></div>`).join('');
-    box.querySelectorAll('.domain-row:not(.locked)').forEach(row => {
-      const dom = Number(row.dataset.domain), r = row.querySelector('.slider'), n = row.querySelector('input[type=number]');
-      trackDrag(r);
-      r.addEventListener('input', () => { setDomain(dom, Number(r.value)); n.value = r.value; setFill(r); renderDirty(); });
-      n.addEventListener('change', () => { setDomain(dom, clamp(Math.round(Number(n.value) || 0), Number(r.min), Number(r.max))); renderTune(); renderDirty(); });
-    });
-  }
-  box.querySelectorAll('.domain-row:not(.locked)').forEach(row => {
-    const r = row.querySelector('.slider'), n = row.querySelector('input[type=number]'), v = domainWant(Number(row.dataset.domain));
-    if (!dragging.has(r)) r.value = v;
-    if (document.activeElement !== n) n.value = v;
-    setFill(r);
-  });
 }
 
 const vboostRange = $('#vboostRange');
@@ -2895,7 +2854,7 @@ function createMockHost() {
     ? { available: true, tunable: true, error: null, key: g.key, vendor: g.vendor, name: g.name, integrated: g.integrated, driver: '566.36', vbios: '95.03.45.40.A7', pcie: 'PCIe 4.0 x16' }
     : { available: true, tunable: false, error: null, key: g.key, vendor: g.vendor, name: g.name, integrated: g.integrated, driver: null, vbios: null, pcie: null };
   const s = {
-    type: 'state', version: '1.4.0', admin: true, verifyIntervalSec: 30, autoReapply: false, accent: accents.nvidia, gpus, allGpus: allGpusState(),
+    type: 'state', version: '1.5.0', admin: true, verifyIntervalSec: 30, autoReapply: false, accent: accents.nvidia, gpus, allGpus: allGpusState(),
     details, clockLock: null, fanCount: 2, syncSimilar: true, similarCount: 0, reapplyOnResume: true, crashGuard: true, startupDelaySec: 10,
     gpu: gpuState(gpus[0]),
     limits: nvLimits,
@@ -2941,14 +2900,6 @@ function createMockHost() {
     const now = new Date();
     return { status: problems ? 'problem' : 'ok', at: now.toTimeString().slice(0, 8), problems, verified: items.filter(i => i.state === 'ok').length, unreadable: items.filter(i => i.state === 'sent').length, items };
   };
-  // Extra P0 clock domains as GetPstates20 lists them; ?domains makes Video editable to exercise the UI.
-  const mockDomains = () => s.gpu.tunable ? [
-    { domain: 7, name: 'Processor', editable: false, offset: 0, min: 0, max: 0 },
-    mockFlags.has('domains')
-      ? { domain: 8, name: 'Video', editable: true, offset: ((s.applied.tune.domainOffsets || []).find(d => d.domain === 8) || { mhz: 0 }).mhz, min: -500, max: 500 }
-      : { domain: 8, name: 'Video', editable: false, offset: 0, min: 0, max: 0 }
-  ] : null;
-  s.domains = mockDomains();
   s.verify = mockVerify();
   // Benchmark compare: two pretend runs, B with +150 core and +1000 memory.
   const mockPerfRuns = { a: null, b: null };
@@ -2993,7 +2944,7 @@ function createMockHost() {
       apps: ['Cyberpunk2077', 'obs64']
     };
   };
-  const toState = st => ({ fanSync: st.fanSync, fanExtra: st.fanExtra, tune: { coreOffset: st.core, curveEnabled: st.curveOn !== false, powerW: st.powerW || 0, memOffset: st.mem, powerPct: st.power, tempLimit: st.temp, maxClock: st.maxClock, minClock: st.minClock, memMaxClock: st.memMaxClock, memMinClock: st.memMinClock, curveDeltas: st.curve, voltageBoost: st.voltageBoost, domainOffsets: st.domains || [] }, fanMode: st.fanMode, fanFixed: st.fanFixed, fanCurve: st.fanCurve, fanHysteresis: st.hysteresis });
+  const toState = st => ({ fanSync: st.fanSync, fanExtra: st.fanExtra, tune: { coreOffset: st.core, curveEnabled: st.curveOn !== false, powerW: st.powerW || 0, memOffset: st.mem, powerPct: st.power, tempLimit: st.temp, maxClock: st.maxClock, minClock: st.minClock, memMaxClock: st.memMaxClock, memMinClock: st.memMinClock, curveDeltas: st.curve, voltageBoost: st.voltageBoost }, fanMode: st.fanMode, fanFixed: st.fanFixed, fanCurve: st.fanCurve, fanHysteresis: st.hysteresis });
   let sensorsOpen = false;
   const sensorsMsg = () => {
     const v = sample().values;
@@ -3037,7 +2988,6 @@ function createMockHost() {
           s.defaults = g.tunable ? Object.assign({}, tuneDefault) : null;
           s.applied = g.tunable ? nvApplied : { tune: Object.assign({}, tuneDefault), fanMode: 'auto', fanFixed: 50, fanCurve: curve, fanHysteresis: 3, fanSync: true, fanExtra: [] };
           s.activeProfile = g.tunable ? 1 : 0;
-          s.domains = mockDomains();
           s.verify = mockVerify();
           emit(s); emit({ type: 'history', items: [] }); emit({ type: 'notice', text: 'Now showing ' + g.name, kind: 'ok' });
           return;
@@ -3073,7 +3023,7 @@ function createMockHost() {
               verdict: 'Curve readable: 74 points, 700–1100 mV, 645–3105 MHz. (simulated in the browser preview)' }] }), 700);
           return;
         case 'abImportConfirm': emit({ type: 'notice', text: 'Imported from Afterburner: 2 profiles and startup settings', kind: 'ok' }); break;
-        case 'apply': s.applied = toState(msg); s.activeProfile = 0; s.vf = vfState(); s.domains = mockDomains(); s.verify = mockVerify(); emit(s); emit({ type: 'notice', text: 'Settings applied to the GPU', kind: 'ok' }); return;
+        case 'apply': s.applied = toState(msg); s.activeProfile = 0; s.vf = vfState(); s.verify = mockVerify(); emit(s); emit({ type: 'notice', text: 'Settings applied to the GPU', kind: 'ok' }); return;
         case 'reset': s.applied = { tune: Object.assign({}, tuneDefault), fanMode: 'auto', fanFixed: s.applied.fanFixed, fanCurve: s.applied.fanCurve, fanHysteresis: s.applied.fanHysteresis, fanSync: true, fanExtra: [] }; s.activeProfile = 0; s.clockLock = null; break;
         case 'loadProfile': { const p = s.profiles[msg.slot - 1]; if (!p) return; s.applied = JSON.parse(JSON.stringify(p.state)); s.activeProfile = msg.slot; emit({ type: 'notice', text: `Profile ${msg.slot} applied`, kind: 'ok' }); break; }
         case 'saveProfile': s.profiles[msg.slot - 1] = { name: msg.name || '', state: toState(msg), sections: msg.sections.length === 6 ? null : msg.sections }; emit({ type: 'notice', text: `Saved to profile ${msg.slot}`, kind: 'ok' }); break;

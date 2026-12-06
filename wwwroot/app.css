@@ -797,13 +797,7 @@ body.monitor-only .only-monitor { display: flex; }
 .tune-row.curve-live .num input { color: var(--accent); }
 .fan-rpms { font-variant-numeric: tabular-nums; }
 
-.domains { border-top: 1px solid var(--stroke); padding-top: 12px; margin-top: 4px; display: flex; flex-direction: column; gap: 10px; }
-.domains-head { display: flex; flex-direction: column; gap: 2px; }
 .sub-title { font-size: 13px; font-weight: 600; color: var(--text); }
-.domain-row { display: flex; align-items: center; gap: 12px; }
-.domain-row > span:first-child { width: 92px; flex: none; font-size: 13px; }
-.domain-row .slider { flex: 1; min-width: 0; }
-.domain-row.locked { color: var(--text-3); font-size: 12px; }
 
 /* ---------- Applied-settings check (left bar) ---------- */
 .verify { position: relative; padding: 0 4px; }
@@ -947,3 +941,12 @@ body.monitor-only .only-monitor { display: flex; }
 .cmp-legend { display: flex; gap: 12px; font-size: 11px; color: var(--text-3); }
 .cmp-legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
 .cmp-foot { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* Small support link, top right of Settings (the native page has the same one). */
+.page-head.with-aside { position: relative; padding-right: 160px; }
+.coffee-link { position: absolute; top: 6px; right: 0; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 12px 0 10px;
+  border: 1px solid var(--stroke-strong); border-radius: 13px; color: var(--text-3); font-size: 12px; text-decoration: none; }
+.coffee-link svg { width: 14px; height: 14px; }
+.coffee-link:hover { border-color: #FFDD00; color: var(--text); background: var(--control-hover); }
+.coffee-link:hover svg { color: #FFDD00; }
+.coffee-link:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }

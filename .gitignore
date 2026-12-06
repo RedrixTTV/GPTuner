@@ -4,3 +4,5 @@ publish/
 .vs/
 *.user
 dist/
+# Local code-signing command (holds your certificate name)
+sign.local.bat

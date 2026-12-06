@@ -175,15 +175,6 @@ namespace GPTuner
                 Compare("voltage", "Core voltage boost", "Voltage boost", true, vb, vf.VoltageBoost ?? -1, 0, "%", false);
             }
 
-            if (vf != null)
-            {
-                foreach (var d in vf.ReadExtraDomains().Where(x => x.Editable))
-                {
-                    int want = Math.Clamp(t.DomainOffsets?.FirstOrDefault(o => o.Domain == d.Domain)?.Mhz ?? 0, d.MinMhz, d.MaxMhz);
-                    Compare("domain" + d.Domain, d.Name + " clock offset", d.Name + " clock", true, want, d.OffsetMhz, 1, "MHz", true);
-                }
-            }
-
             if (t.MaxClock > 0 || t.MinClock > 0)
                 c.Items.Add(new CheckItem
                 {
@@ -250,7 +241,7 @@ namespace GPTuner
             }
 
             // Anything else the driver refused (not covered above) still shows up.
-            string[] known = { "Graphics clock", "Processor clock", "Video clock", "Clock domain", "Core clock", "Memory clock", "Power limit", "Temperature limit", "Custom curve", "Curve reset", "Voltage boost", "Clock curve", "Memory clock range", "Clock lock" };
+            string[] known = { "Core clock", "Memory clock", "Power limit", "Temperature limit", "Custom curve", "Curve reset", "Voltage boost", "Clock curve", "Memory clock range", "Clock lock" };
             foreach (var err in errs.Where(er => !known.Any(k => er.StartsWith(k, StringComparison.Ordinal))))
                 c.Items.Add(new CheckItem { Key = "other", Name = err.Split(':')[0], Expected = "applied", Actual = "refused", State = CheckState.Failed, Note = err });
             return c;

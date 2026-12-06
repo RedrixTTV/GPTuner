@@ -198,10 +198,6 @@
               <div class="num"><input type="number" id="vboostNum" min="0" max="100" step="1"><span>%</span></div>
             </div>
           </div>
-          <div class="domains" id="domainsBox" hidden>
-            <div class="domains-head"><span class="sub-title">Additional clock domains</span><span class="hint">P0 offsets from the driver's own P-state table. Only domains the driver marks editable can be changed, only within its range, and every write is read back.</span></div>
-            <div id="domainList"></div>
-          </div>
           <small class="hint">Offsets are added to the card's own boost clocks. Raise them in small steps and test each one in a game.</small>
         </div>
 
@@ -567,7 +563,11 @@
     </section>
 
     <section class="page" id="page-settings">
-      <header class="page-head">
+      <header class="page-head with-aside">
+        <a class="coffee-link" href="https://buymeacoffee.com/redrixgt" target="_blank" rel="noopener" title="Support GPTuner on Buy Me a Coffee (opens your browser)">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 8h11v4a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM14 9.5h1.5a2 2 0 0 1 0 4H14M7 2.5c-1 1.1 1 1.9 0 3M10.5 2.5c-1 1.1 1 1.9 0 3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Buy me a coffee
+        </a>
         <h1>Settings</h1>
         <p>How GPTuner starts, runs and responds to hotkeys.</p>
       </header>

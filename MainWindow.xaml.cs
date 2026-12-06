@@ -350,7 +350,6 @@ namespace GPTuner
                 string? err = vf.SetVoltageBoost(vb);
                 if (err != null) errors.Add("Voltage boost: " + err);
             }
-            if (vf != null) ApplyDomains(vf, st.Tune, errors);
             CalibrateMemory(e, vf, st.Tune);
             ConfigureFans(e, st);
 
@@ -386,22 +385,6 @@ namespace GPTuner
                 foreach (var o in gpus.Where(o => o != e && o.Nvml != null && o.DeviceId == e.DeviceId && o.Subsys == e.Subsys).ToList())
                     ApplyTo(o, st.Clone(), profileSlot, quiet: true, sync: false);
             PushState();
-        }
-
-        /// <summary>
-        /// Extra clock domains: only ones the driver marks editable, only inside its range, each write read
-        /// back (and undone on a mismatch). Domains not in the settings go back to 0.
-        /// </summary>
-        private static void ApplyDomains(VfCurve vf, TuneValues t, List<string> errors)
-        {
-            foreach (var d in vf.ReadExtraDomains().Where(x => x.Editable))
-            {
-                int want = t.DomainOffsets?.FirstOrDefault(o => o.Domain == d.Domain)?.Mhz ?? 0;
-                want = Math.Clamp(want, d.MinMhz, d.MaxMhz);
-                if (want == d.OffsetMhz) continue;
-                string? err = vf.SetDomainOffset(d.Domain, want);
-                if (err != null) errors.Add($"{d.Name} clock: " + err);
-            }
         }
 
         /// <summary>Linked fans run one controller; separate fans run one controller each.</summary>
@@ -1200,9 +1183,6 @@ namespace GPTuner
                 PowerPct = Int(m.GetProperty("power")),
                 PowerW = m.TryGetProperty("powerW", out var pw) && pw.ValueKind == JsonValueKind.Number ? Int(pw) : 0,
                 CurveEnabled = !m.TryGetProperty("curveOn", out var con) || con.ValueKind != JsonValueKind.False,
-                DomainOffsets = m.TryGetProperty("domains", out var dom) && dom.ValueKind == JsonValueKind.Array
-                    ? dom.EnumerateArray().Select(d => new DomainOffset { Domain = (uint)Int(d.GetProperty("domain")), Mhz = Int(d.GetProperty("mhz")) }).ToList()
-                    : null,
                 TempLimit = Int(m.GetProperty("temp")),
                 MaxClock = m.TryGetProperty("maxClock", out var mx) ? Int(mx) : 0,
                 MinClock = m.TryGetProperty("minClock", out var mn) ? Int(mn) : 0,
@@ -1634,7 +1614,6 @@ namespace GPTuner
                 },
                 limits = n?.Limits,
                 vf = CurveState(e),
-                domains = DomainState(e),
                 perfEnabled = settings.PerfRecording,
                 perf = PerfState(),
                 boostPeak = e?.Nvml != null ? PeakEffectiveClock(e) : (int?)null,
@@ -1677,16 +1656,6 @@ namespace GPTuner
                 closeToTray = settings.CloseToTray,
                 error = lastError
             });
-        }
-
-        private object? DomainState(GpuEntry? e)
-        {
-            if (e == null || !curves.TryGetValue(e.Key, out var vf)) return null;
-            try
-            {
-                return vf.ReadExtraDomains().Select(d => new { domain = d.Domain, name = d.Name, editable = d.Editable, offset = d.OffsetMhz, min = d.MinMhz, max = d.MaxMhz }).ToList();
-            }
-            catch { return null; }
         }
 
         private object? CurveState(GpuEntry? e)

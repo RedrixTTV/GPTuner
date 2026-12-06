@@ -4,10 +4,46 @@
              Focusable="True" FocusVisualStyle="{x:Null}">
     <!-- Native port of index.html's Settings page: same rows, same order, same wording. -->
     <StackPanel>
-        <StackPanel Margin="0,0,0,20">
-            <TextBlock Text="Settings" Style="{StaticResource PageTitle}" />
-            <TextBlock Text="How GPTuner starts, runs and responds to hotkeys." Style="{StaticResource PageSub}" />
-        </StackPanel>
+        <Grid Margin="0,0,0,20">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Settings" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="How GPTuner starts, runs and responds to hotkeys." Style="{StaticResource PageSub}" />
+            </StackPanel>
+            <!-- Small support link, top right: noticeable without getting in the way. -->
+            <Button x:Name="CoffeeLink" Grid.Column="1" VerticalAlignment="Top" Margin="16,6,0,0" Cursor="Hand"
+                    Focusable="True" ToolTip="Support GPTuner on Buy Me a Coffee (opens your browser)"
+                    AutomationProperties.Name="Buy me a coffee">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="12" Padding="10,4,12,4" Background="Transparent"
+                                BorderBrush="{StaticResource StrokeStrongBrush}" BorderThickness="1">
+                            <StackPanel Orientation="Horizontal">
+                                <Path x:Name="Cup" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"
+                                      Stroke="{StaticResource Text3Brush}" StrokeThickness="1.4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      Data="M3,8 H14 V12 A4,4 0 0 1 10,16 H7 A4,4 0 0 1 3,12 Z M14,9.5 H15.5 A2,2 0 0 1 15.5,13.5 H14 M7,2.5 C6,3.6 8,4.4 7,5.5 M10.5,2.5 C9.5,3.6 11.5,4.4 10.5,5.5" />
+                                <TextBlock x:Name="Label" Text="Buy me a coffee" FontSize="12" VerticalAlignment="Center"
+                                           Foreground="{StaticResource Text3Brush}" />
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource ControlHoverBrush}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FFDD00" />
+                                <Setter TargetName="Cup" Property="Stroke" Value="#FFDD00" />
+                                <Setter TargetName="Label" Property="Foreground" Value="{StaticResource TextBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource TextBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource ControlPressBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </Grid>
 
         <Border Style="{StaticResource ListCard}" Margin="0">
           <StackPanel>

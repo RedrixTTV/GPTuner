@@ -1,0 +1,58 @@
+# Builds GPTuner.exe and the installer on GitHub's Windows runners, from the source in this repository.
+# Runs for version tags (v1.5.0 …) and on demand. The result is uploaded as a workflow artifact, unsigned.
+# This is the automated build SignPath Foundation's free open-source signing requires (see SIGNING.md);
+# its signing step is added here once the project is accepted.
+name: Build
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Read version
+        id: version
+        shell: pwsh
+        run: |
+          $v = (Get-Content version.txt -Raw).Trim()
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Publish GPTuner.exe
+        shell: pwsh
+        run: >
+          dotnet publish GPTuner.csproj -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true -p:DebugType=none
+          -p:Version=${{ steps.version.outputs.version }} -o publish
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --no-progress -y
+
+      - name: Build installer
+        shell: pwsh
+        run: >
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q
+          "/DAppVersion=${{ steps.version.outputs.version }}" installer\GPTuner.iss
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GPTuner-${{ steps.version.outputs.version }}
+          path: |
+            publish/GPTuner.exe
+            dist/GPTuner-Setup-*.exe
+          if-no-files-found: error

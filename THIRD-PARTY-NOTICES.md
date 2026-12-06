@@ -12,7 +12,7 @@ GPTuner is licensed under the GNU General Public License v3.0 (see [LICENSE](LIC
 | System.Diagnostics.EventLog | .NET Foundation | MIT | Crash guard (display-driver events) |
 | Microsoft.Win32.SystemEvents | .NET Foundation | MIT | Sleep and resume notifications |
 
-The licence text of each package ships inside its NuGet package.
+The licence text of each package ships inside its NuGet package. The TraceEvent package also carries Microsoft's native helper DLLs (KernelTraceControl.dll, msdia140.dll), which Microsoft distributes in that package for use by applications; GPTuner's frame capture does not call them. The WebView2 package adds Microsoft's redistributable WebView2Loader.dll.
 
 ## Not bundled, called at run time
 
@@ -20,7 +20,7 @@ The licence text of each package ships inside its NuGet package.
 |---|---|
 | NVIDIA NVML (`nvml.dll`) and NVAPI (`nvapi64.dll`) | Installed with the NVIDIA display driver. GPTuner does not include or redistribute any NVIDIA file. |
 | Microsoft Edge WebView2 Runtime | Part of Windows 11; installed separately on Windows 10. |
-| HWiNFO shared memory | Read only when the user runs HWiNFO with "Shared Memory Support" on. |
+| HWiNFO shared memory | Read only when the user runs HWiNFO with "Shared Memory Support" on. GPTuner reads the sizes and offsets HWiNFO writes into its own header; no HWiNFO code is included. If GPTuner is ever sold, check HWiNFO's terms for commercial use of its shared memory first. |
 
 ## Interface information from other projects
 
@@ -31,12 +31,21 @@ The licence text of each package ships inside its NuGet package.
 
 The MIT licence of both projects requires their copyright notice to accompany copies of their software. No part of their software is copied into GPTuner; they are credited here because GPTuner depends on the information they published.
 
+## Platform interfaces
+
+Function signatures and structure layouts of public Windows and NVIDIA APIs (D3DKMT adapter queries, PDH counters, Task Scheduler XML, Event Tracing for Windows provider GUIDs and event IDs, NVML functions) are declared in GPTuner's own code from the vendors' public documentation, as any program calling those APIs must. No header files or SDK code are included.
+
 ## Build tools (not distributed)
 
 | Tool | Licence |
 |---|---|
 | .NET 8 SDK | MIT |
+| Pillow (used by `tools/write_ico.py` to make `Assets/app.ico`) | MIT-CMU (HPND) |
 | Inno Setup 6 (Jordan Russell and Martijn Laan) | Inno Setup licence; installers made with it may be distributed freely, including commercially |
+
+## Original work
+
+Everything else in this repository was written for GPTuner: the C# code, the XAML theme and control templates, the HTML, CSS and JavaScript, every icon (hand-drawn SVG and XAML paths), the app icon and the installer script. No code was copied from MSI Afterburner, RivaTuner, mVolt, HWiNFO, NVIDIA SDKs or any other closed-source product, and no application was decompiled or disassembled to make it. Fonts are the Windows system fonts (Segoe UI); none are bundled.
 
 ## Trademarks
 
