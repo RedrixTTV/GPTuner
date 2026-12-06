@@ -96,7 +96,22 @@
   .card { background:var(--surface); border:1px solid var(--stroke); border-radius:10px; padding:20px; }
   .card h3 { margin:0 0 6px; font-size:17px; }
   .card p { margin:0; color:var(--text2); font-size:15px; }
-  .gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:20px; }
+  .carousel { position:relative; background:var(--surface); border:1px solid var(--stroke); border-radius:12px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,.45); }
+  .track { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scroll-behavior:smooth; scrollbar-width:none; outline:none; }
+  .track::-webkit-scrollbar { display:none; }
+  .slide { flex:0 0 100%; scroll-snap-align:center; margin:0; border:0; border-radius:0; background:none; }
+  .slide a { display:flex; align-items:center; justify-content:center; aspect-ratio:1400/920; background:#141414; cursor:zoom-in; }
+  .slide img { max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; }
+  .slide figcaption { padding:14px 20px 16px; }
+  .nav { position:absolute; top:calc(50% - 30px); transform:translateY(-50%); width:48px; height:48px; border-radius:50%; border:1px solid var(--stroke); background:rgba(24,24,24,.85); color:#fff; font-size:30px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0 0 4px; }
+  .nav:hover { background:var(--accent); color:#111; }
+  .nav.prev { left:14px; } .nav.next { right:14px; }
+  .count { position:absolute; top:12px; right:14px; background:rgba(24,24,24,.85); border:1px solid var(--stroke); border-radius:20px; padding:3px 12px; font-size:13px; color:var(--text2); }
+  .thumbs { display:flex; gap:10px; margin-top:14px; overflow-x:auto; padding-bottom:4px; }
+  .thumb { flex:0 0 auto; width:104px; aspect-ratio:1400/920; padding:0; border:2px solid transparent; border-radius:6px; background:#141414; cursor:pointer; overflow:hidden; opacity:.55; }
+  .thumb img { width:100%; height:100%; object-fit:cover; object-position:top left; }
+  .thumb:hover { opacity:.85; } .thumb.on { border-color:var(--accent); opacity:1; }
+  @media (max-width:640px) { .nav { width:38px; height:38px; font-size:24px; } .nav.prev { left:6px; } .nav.next { right:6px; } }
   figure { margin:0; background:var(--surface); border:1px solid var(--stroke); border-radius:10px; overflow:hidden; }
   figure img { width:100%; }
   figcaption { padding:12px 16px; color:var(--text2); font-size:14px; }
@@ -164,14 +179,37 @@
   <section id="screenshots">
     <div class="wrap">
       <h2>Screenshots</h2>
-      <p class="sub">Shown on a GeForce RTX 4080 SUPER.</p>
-      <div class="gallery">
-        <figure><img src="images/curve-editor.png" loading="lazy" width="900" height="872" alt="GPTuner V/F curve editor for GPU undervolting"><figcaption><strong>V/F curve editor</strong>Drag points, tilt, straighten or flatten the curve to undervolt.</figcaption></figure>
-        <figure><img src="images/overlay.png" loading="lazy" width="1400" height="920" alt="GPTuner in-game FPS overlay settings with live preview"><figcaption><strong>In-game overlay</strong>Pick readings, position, size and colours with a live preview.</figcaption></figure>
-        <figure><img src="images/memory.png" loading="lazy" width="1400" height="920" alt="GPTuner VRAM memory overclock stability test passing"><figcaption><strong>VRAM test</strong>Checks a memory overclock for errors and falling bandwidth.</figcaption></figure>
-        <figure><img src="images/compare.png" loading="lazy" width="1400" height="920" alt="GPTuner benchmark comparison of two recorded runs"><figcaption><strong>Benchmark compare</strong>See exactly what a settings change did to FPS and temperatures.</figcaption></figure>
-        <figure><img src="images/fan.png" loading="lazy" width="1400" height="920" alt="GPTuner custom GPU fan curve editor"><figcaption><strong>Fan curve</strong>Your own fan speed curve with hysteresis.</figcaption></figure>
-        <figure><img src="images/monitor.png" loading="lazy" width="1400" height="920" alt="GPTuner GPU monitoring graphs"><figcaption><strong>Monitor</strong>Five minutes of history for any sensor, with CSV logging.</figcaption></figure>
+      <p class="sub">Shown on a GeForce RTX 4080 SUPER. Use the arrows, your keyboard's ← → keys or swipe; click a screenshot to open it full size.</p>
+      <div class="carousel" aria-roledescription="carousel" aria-label="GPTuner screenshots">
+        <div class="track" tabindex="0">
+          <figure class="slide" id="shot-tune"><a href="images/tune.png" target="_blank" rel="noopener"><img src="images/tune.png" alt="GPTuner Tune page with core and memory clock offsets, power limit and fan curve"></a><figcaption><strong>Tune page</strong>Clock offsets, power and temperature limits, fan mode and profiles in one place.</figcaption></figure>
+          <figure class="slide" id="shot-curve-editor"><a href="images/curve-editor.png" target="_blank" rel="noopener"><img src="images/curve-editor.png" loading="lazy" alt="GPTuner voltage/frequency curve editor for GPU undervolting"></a><figcaption><strong>V/F curve editor</strong>Drag points, tilt, straighten or flatten the curve to undervolt (Ctrl + F).</figcaption></figure>
+          <figure class="slide" id="shot-curve-limits"><a href="images/curve-limits.png" target="_blank" rel="noopener"><img src="images/curve-limits.png" loading="lazy" alt="GPTuner curve editor offset and clock limits tab"></a><figcaption><strong>Offset and limits</strong>One core offset, clock ranges and an undervolt helper.</figcaption></figure>
+          <figure class="slide" id="shot-fan"><a href="images/fan.png" target="_blank" rel="noopener"><img src="images/fan.png" loading="lazy" alt="GPTuner custom GPU fan curve editor"></a><figcaption><strong>Fan curve</strong>Your own fan speed curve with hysteresis.</figcaption></figure>
+          <figure class="slide" id="shot-monitor"><a href="images/monitor.png" target="_blank" rel="noopener"><img src="images/monitor.png" loading="lazy" alt="GPTuner GPU monitoring graphs"></a><figcaption><strong>Monitor</strong>Five minutes of history for any sensor, with CSV logging.</figcaption></figure>
+          <figure class="slide" id="shot-sensors"><a href="images/sensors.png" target="_blank" rel="noopener"><img src="images/sensors.png" loading="lazy" alt="GPTuner sensors list with GPU, CPU and HWiNFO readings"></a><figcaption><strong>Sensors</strong>Every reading, searchable: pick what goes on the overlay and the graphs.</figcaption></figure>
+          <figure class="slide" id="shot-memory"><a href="images/memory.png" target="_blank" rel="noopener"><img src="images/memory.png" loading="lazy" alt="GPTuner VRAM memory overclock stability test passing"></a><figcaption><strong>VRAM test</strong>Checks a memory overclock for errors and falling bandwidth.</figcaption></figure>
+          <figure class="slide" id="shot-overlay"><a href="images/overlay.png" target="_blank" rel="noopener"><img src="images/overlay.png" loading="lazy" alt="GPTuner in-game FPS overlay settings with live preview"></a><figcaption><strong>In-game overlay</strong>Pick readings, position, size and colours with a live preview.</figcaption></figure>
+          <figure class="slide" id="shot-compare"><a href="images/compare.png" target="_blank" rel="noopener"><img src="images/compare.png" loading="lazy" alt="GPTuner benchmark comparison of two recorded runs"></a><figcaption><strong>Benchmark compare</strong>See exactly what a settings change did to FPS and temperatures.</figcaption></figure>
+          <figure class="slide" id="shot-settings"><a href="images/settings.png" target="_blank" rel="noopener"><img src="images/settings.png" loading="lazy" alt="GPTuner settings page"></a><figcaption><strong>Settings</strong>Startup, crash guard, settings checks, hotkeys and more.</figcaption></figure>
+          <figure class="slide" id="shot-import"><a href="images/import.png" target="_blank" rel="noopener"><img src="images/import.png" loading="lazy" alt="GPTuner MSI Afterburner profile import dialog"></a><figcaption><strong>Afterburner import</strong>Bring over your MSI Afterburner profiles, curve and fan curve.</figcaption></figure>
+        </div>
+        <button class="nav prev" type="button" aria-label="Previous screenshot">&#8249;</button>
+        <button class="nav next" type="button" aria-label="Next screenshot">&#8250;</button>
+        <div class="count" aria-live="polite">1 / 11</div>
+      </div>
+      <div class="thumbs">
+          <button class="thumb" type="button" aria-label="Show Tune page"><img src="images/tune.png" loading="lazy" alt=""></button>
+          <button class="thumb" type="button" aria-label="Show V/F curve editor"><img src="images/curve-editor.png" loading="lazy" alt=""></button>
+          <button class="thumb" type="button" aria-label="Show Offset and limits"><img src="images/curve-limits.png" loading="lazy" alt=""></button>
+          <button class="thumb" type="button" aria-label="Show Fan curve"><img src="images/fan.png" loading="lazy" alt=""></button>
+          <button class="thumb" type="button" aria-label="Show Monitor"><img src="images/monitor.png" loading="lazy" alt=""></button>
+          <button class="thumb" type="button" aria-label="Show Sensors"><img src="images/sensors.png" loading="lazy" alt=""></button>
+          <button class="thumb" type="button" aria-label="Show VRAM test"><img src="images/memory.png" loading="lazy" alt=""></button>
+          <button class="thumb" type="button" aria-label="Show In-game overlay"><img src="images/overlay.png" loading="lazy" alt=""></button>
+          <button class="thumb" type="button" aria-label="Show Benchmark compare"><img src="images/compare.png" loading="lazy" alt=""></button>
+          <button class="thumb" type="button" aria-label="Show Settings"><img src="images/settings.png" loading="lazy" alt=""></button>
+          <button class="thumb" type="button" aria-label="Show Afterburner import"><img src="images/import.png" loading="lazy" alt=""></button>
       </div>
     </div>
   </section>
@@ -211,5 +249,32 @@
   </div>
 </footer>
 
+<script>
+(function () {
+  var c = document.querySelector('.carousel'); if (!c) return;
+  var track = c.querySelector('.track'), slides = track.children, n = slides.length;
+  var count = c.querySelector('.count'), thumbs = document.querySelectorAll('.thumb'), i = 0;
+  function show(k) { i = (k + n) % n; track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' }); mark(); }
+  function mark() {
+    count.textContent = (i + 1) + ' / ' + n;
+    for (var t = 0; t < thumbs.length; t++) thumbs[t].classList.toggle('on', t === i);
+    if (thumbs[i]) thumbs[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  c.querySelector('.prev').onclick = function () { show(i - 1); };
+  c.querySelector('.next').onclick = function () { show(i + 1); };
+  for (var t = 0; t < thumbs.length; t++) (function (t) { thumbs[t].onclick = function () { show(t); }; })(t);
+  var timer;
+  track.addEventListener('scroll', function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () { var k = Math.round(track.scrollLeft / track.clientWidth); if (k !== i) { i = k; mark(); } }, 80);
+  });
+  document.addEventListener('keydown', function (e) {
+    var r = c.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); show(i - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); show(i + 1); }
+  });
+  mark();
+})();
+</script>
 </body>
 </html>
