@@ -1,4 +1,4 @@
-<UserControl x:Class="GPTuner.Ui.SettingsPage"
+<UserControl x:Class="GpuClocksmith.Ui.SettingsPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Focusable="True" FocusVisualStyle="{x:Null}">
@@ -8,11 +8,11 @@
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0">
                 <TextBlock Text="Settings" Style="{StaticResource PageTitle}" />
-                <TextBlock Text="How GPTuner starts, runs and responds to hotkeys." Style="{StaticResource PageSub}" />
+                <TextBlock Text="How GPU Clocksmith starts, runs and responds to hotkeys." Style="{StaticResource PageSub}" />
             </StackPanel>
             <!-- Small support link, top right: noticeable without getting in the way. -->
             <Button x:Name="CoffeeLink" Grid.Column="1" VerticalAlignment="Top" Margin="16,6,0,0" Cursor="Hand"
-                    Focusable="True" ToolTip="Support GPTuner on Buy Me a Coffee (opens your browser)"
+                    Focusable="True" ToolTip="Support GPU Clocksmith on Buy Me a Coffee (opens your browser)"
                     AutomationProperties.Name="Buy me a coffee">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
@@ -88,7 +88,7 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
                         <TextBlock Text="Delay after sign-in" Style="{StaticResource RowTitle}" />
-                        <TextBlock Text="How long Windows waits before starting GPTuner, so the driver is fully ready." Style="{StaticResource Hint}" Margin="0,2,0,0" />
+                        <TextBlock Text="How long Windows waits before starting GPU Clocksmith, so the driver is fully ready." Style="{StaticResource Hint}" Margin="0,2,0,0" />
                     </StackPanel>
                     <ContentControl Grid.Column="1" Margin="24,0,0,0" VerticalAlignment="Center" Focusable="False">
                         <Grid Width="280">
@@ -210,7 +210,7 @@
           <StackPanel>
             <DockPanel Margin="0,14,0,2">
                 <TextBlock Text="Graphics cards" Style="{StaticResource CardTitle}" VerticalAlignment="Center" />
-                <TextBlock Text="Switched-on cards appear in the GPU switcher. Monitor-only cards start off. GPTuner never touches a card that is off." Style="{StaticResource Hint}" Margin="12,0,0,0" VerticalAlignment="Center" TextAlignment="Left" HorizontalAlignment="Right" />
+                <TextBlock Text="Switched-on cards appear in the GPU switcher. Monitor-only cards start off. GPU Clocksmith never touches a card that is off." Style="{StaticResource Hint}" Margin="12,0,0,0" VerticalAlignment="Center" TextAlignment="Left" HorizontalAlignment="Right" />
             </DockPanel>
             <StackPanel x:Name="GpuList" />
           </StackPanel>
@@ -266,9 +266,9 @@
         <Border Style="{StaticResource Card}">
           <StackPanel>
             <TextBlock Text="About" Style="{StaticResource CardTitle}" />
-            <TextBlock Text="GPTuner tunes NVIDIA cards through NVIDIA&#x27;s own management library (NVML), which ships with every GeForce driver. AMD, Intel Arc and integrated GPUs are monitored through Windows&#x27; own GPU counters (the same numbers Task Manager shows). Clock offsets stay applied until you reset them or restart the PC; the fans always go back to the card&#x27;s automatic curve when GPTuner closes." Foreground="{StaticResource Text2Brush}" TextWrapping="Wrap" MaxWidth="720" HorizontalAlignment="Left" Margin="0,8,0,0" />
-            <TextBlock Text="Core and memory offsets go through NVML; on drivers where NVML&#x27;s offset calls aren&#x27;t available GPTuner uses NVML&#x27;s newer clock-offset call, then NVAPI P-states, and checks every write by reading it back. Per-point curve editing and core voltage use NVAPI after a one-time self-test. GPTuner only talks to the GPU: it never changes NVIDIA driver profiles, game settings or Windows settings." Foreground="{StaticResource Text2Brush}" TextWrapping="Wrap" MaxWidth="720" HorizontalAlignment="Left" Margin="0,8,0,0" />
-            <TextBlock x:Name="AboutVersion" Text="GPTuner" Style="{StaticResource Hint}" Margin="0,12,0,0" />
+            <TextBlock Text="GPU Clocksmith tunes NVIDIA cards through NVIDIA&#x27;s own management library (NVML), which ships with every GeForce driver. AMD, Intel Arc and integrated GPUs are monitored through Windows&#x27; own GPU counters (the same numbers Task Manager shows). Clock offsets stay applied until you reset them or restart the PC; the fans always go back to the card&#x27;s automatic curve when GPU Clocksmith closes." Foreground="{StaticResource Text2Brush}" TextWrapping="Wrap" MaxWidth="720" HorizontalAlignment="Left" Margin="0,8,0,0" />
+            <TextBlock Text="Core and memory offsets go through NVML; on drivers where NVML&#x27;s offset calls aren&#x27;t available GPU Clocksmith uses NVML&#x27;s newer clock-offset call, then NVAPI P-states, and checks every write by reading it back. Per-point curve editing and core voltage use NVAPI after a one-time self-test. GPU Clocksmith only talks to the GPU: it never changes NVIDIA driver profiles, game settings or Windows settings." Foreground="{StaticResource Text2Brush}" TextWrapping="Wrap" MaxWidth="720" HorizontalAlignment="Left" Margin="0,8,0,0" />
+            <TextBlock x:Name="AboutVersion" Text="GPU Clocksmith" Style="{StaticResource Hint}" Margin="0,12,0,0" />
           </StackPanel>
         </Border>
     </StackPanel>

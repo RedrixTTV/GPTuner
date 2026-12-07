@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace GPTuner.Monitoring
+namespace GpuClocksmith.Monitoring
 {
     /// <summary>CPU load and RAM use from plain Windows APIs (no driver needed).</summary>
     internal sealed class SystemStats

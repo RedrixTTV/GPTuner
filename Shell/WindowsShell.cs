@@ -7,7 +7,7 @@ using System.Windows;
 using System.Windows.Interop;
 using Forms = System.Windows.Forms;
 
-namespace GPTuner.Shell
+namespace GpuClocksmith.Shell
 {
     internal static class DarkTitleBar
     {
@@ -28,15 +28,20 @@ namespace GPTuner.Shell
     }
 
     /// <summary>
-    /// GPTuner runs as administrator (the driver only accepts clock and fan changes from an
+    /// GPU Clocksmith runs as administrator (the driver only accepts clock and fan changes from an
     /// elevated app), and Windows won't start elevated apps from the Run key. So "Start with
     /// Windows" is a Task Scheduler logon task with highest privileges, which starts without a UAC prompt.
     /// </summary>
     internal static class StartupTask
     {
-        private const string TaskName = "GPTuner";
+        private const string TaskName = "GPU Clocksmith";
 
         public static bool IsEnabled() => Run($"/Query /TN \"{TaskName}\"") == 0;
+
+        /// <summary>Whether a task of another name exists (the pre-1.6.0 "GPTuner" task).</summary>
+        public static bool Exists(string name) => Run($"/Query /TN \"{name}\"") == 0;
+
+        public static void Delete(string name) => Run($"/Delete /F /TN \"{name}\"");
 
         public static string? Set(bool enabled, int delaySec = 10)
         {
@@ -47,7 +52,7 @@ namespace GPTuner.Shell
             }
 
             string? exe = Environment.ProcessPath;
-            if (exe == null) return "Couldn't find GPTuner's own path.";
+            if (exe == null) return "Couldn't find GPU Clocksmith's own path.";
             string user = System.Security.Principal.WindowsIdentity.GetCurrent().Name;
 
             // An XML definition, because plain schtasks options would stop the app after 3 days
@@ -55,7 +60,7 @@ namespace GPTuner.Shell
             string xml =
                 "<?xml version=\"1.0\" encoding=\"UTF-16\"?>\n" +
                 "<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">\n" +
-                "  <RegistrationInfo><Description>Starts GPTuner in the tray when you sign in.</Description></RegistrationInfo>\n" +
+                "  <RegistrationInfo><Description>Starts GPU Clocksmith in the tray when you sign in.</Description></RegistrationInfo>\n" +
                 "  <Triggers><LogonTrigger><Enabled>true</Enabled><UserId>" + Esc(user) + "</UserId><Delay>PT" + Math.Clamp(delaySec, 0, 300) + "S</Delay></LogonTrigger></Triggers>\n" +
                 "  <Principals><Principal id=\"Author\"><UserId>" + Esc(user) + "</UserId><LogonType>InteractiveToken</LogonType><RunLevel>HighestAvailable</RunLevel></Principal></Principals>\n" +
                 "  <Settings>\n" +
@@ -76,7 +81,7 @@ namespace GPTuner.Shell
                 "  <Actions Context=\"Author\"><Exec><Command>" + Esc(exe) + "</Command><Arguments>--tray</Arguments></Exec></Actions>\n" +
                 "</Task>\n";
 
-            string file = Path.Combine(Path.GetTempPath(), "GPTuner-startup-task.xml");
+            string file = Path.Combine(Path.GetTempPath(), "GPUClocksmith-startup-task.xml");
             try
             {
                 File.WriteAllText(file, xml, System.Text.Encoding.Unicode);
@@ -189,7 +194,7 @@ namespace GPTuner.Shell
         public TrayIcon(Action open, Action<int> loadProfile, Action reset, Action toggleOsd, Action exit, Action? togglePerf = null)
         {
             var menu = DarkMenu.Create();
-            menu.Items.Add("Open GPTuner", null, (_, _) => open());
+            menu.Items.Add("Open GPU Clocksmith", null, (_, _) => open());
             menu.Items.Add(new Forms.ToolStripSeparator());
             for (int i = 0; i < profileItems.Length; i++)
             {
@@ -210,7 +215,7 @@ namespace GPTuner.Shell
 
             icon = new Forms.NotifyIcon
             {
-                Text = "GPTuner " + MainWindow.AppVersion,
+                Text = "GPU Clocksmith " + MainWindow.AppVersion,
                 Icon = LoadIcon(),
                 ContextMenuStrip = menu,
                 Visible = true
@@ -250,7 +255,7 @@ namespace GPTuner.Shell
         {
             if (hintShown) return;
             hintShown = true;
-            icon.ShowBalloonTip(3000, "GPTuner " + MainWindow.AppVersion, "Still running in the tray, keeping your fan curve and overlay going. Right-click the icon to exit.", Forms.ToolTipIcon.Info);
+            icon.ShowBalloonTip(3000, "GPU Clocksmith " + MainWindow.AppVersion, "Still running in the tray, keeping your fan curve and overlay going. Right-click the icon to exit.", Forms.ToolTipIcon.Info);
         }
 
         public void Dispose()

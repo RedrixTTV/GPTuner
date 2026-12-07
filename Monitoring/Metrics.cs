@@ -3,9 +3,9 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using GPTuner.Gpu;
+using GpuClocksmith.Gpu;
 
-namespace GPTuner.Monitoring
+namespace GpuClocksmith.Monitoring
 {
     /// <summary>One reading of the whole system: GPU, CPU, RAM, the game in front, and extra sensors.</summary>
     public sealed class Sample
@@ -43,7 +43,7 @@ namespace GPTuner.Monitoring
     }
 
     /// <summary>
-    /// Every value GPTuner can graph, log and show in the on-screen display: the built-in readings
+    /// Every value GPU Clocksmith can graph, log and show in the on-screen display: the built-in readings
     /// plus any sensor HWiNFO publishes (keys starting with "hw:").
     /// </summary>
     public static class Metrics

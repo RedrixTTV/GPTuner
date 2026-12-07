@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace GPTuner.Monitoring
+namespace GpuClocksmith.Monitoring
 {
     /// <summary>
     /// CPU clock, busiest core, disk and network from Windows' performance counters (the numbers

@@ -3,46 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GPTuner – Free GPU Overclocking, Undervolting &amp; FPS Overlay Tool for NVIDIA (MSI Afterburner Alternative)</title>
-<meta name="description" content="GPTuner is a free, open-source GPU tuner for Windows: overclock and undervolt NVIDIA GeForce RTX cards with a per-point V/F curve editor, control fans, monitor sensors, show an in-game FPS overlay and test VRAM stability. A compact MSI Afterburner + RivaTuner alternative.">
+<title>GPU Clocksmith – Free GPU Overclocking, Undervolting &amp; FPS Overlay Tool for NVIDIA (MSI Afterburner Alternative)</title>
+<meta name="description" content="GPU Clocksmith is a free, open-source GPU tuner for Windows: overclock and undervolt NVIDIA GeForce RTX cards with a per-point V/F curve editor, control fans, monitor sensors, show an in-game FPS overlay and test VRAM stability. A compact MSI Afterburner + RivaTuner alternative.">
 <meta name="keywords" content="GPU overclocking tool, undervolt GPU, NVIDIA overclock, RTX undervolt, MSI Afterburner alternative, RivaTuner alternative, FPS overlay, FPS counter, V/F curve editor, GPU fan control, VRAM test, GPU memory test, GPU monitor, Windows, open source">
 <meta name="author" content="RedrixTTV">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<link rel="canonical" href="https://redrixttv.github.io/GPTuner/">
+<link rel="canonical" href="https://redrixttv.github.io/GPU-Clocksmith/">
 <meta name="theme-color" content="#181818">
 
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="GPTuner">
-<meta property="og:title" content="GPTuner – Free GPU tuner, monitor and FPS overlay for Windows">
+<meta property="og:site_name" content="GPU Clocksmith">
+<meta property="og:title" content="GPU Clocksmith – Free GPU tuner, monitor and FPS overlay for Windows">
 <meta property="og:description" content="Overclock and undervolt NVIDIA GPUs, edit the V/F curve, control fans, show an in-game overlay and test VRAM. Free and open source.">
-<meta property="og:url" content="https://redrixttv.github.io/GPTuner/">
-<meta property="og:image" content="https://redrixttv.github.io/GPTuner/social-preview.png">
+<meta property="og:url" content="https://redrixttv.github.io/GPU-Clocksmith/">
+<meta property="og:image" content="https://redrixttv.github.io/GPU-Clocksmith/social-preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
-<meta property="og:image:alt" content="GPTuner's Tune page with clocks, power limit, fan curve and profiles">
+<meta property="og:image:alt" content="GPU Clocksmith's Tune page with clocks, power limit, fan curve and profiles">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="GPTuner – Free GPU tuner, monitor and FPS overlay for Windows">
+<meta name="twitter:title" content="GPU Clocksmith – Free GPU tuner, monitor and FPS overlay for Windows">
 <meta name="twitter:description" content="Overclock and undervolt NVIDIA GPUs, edit the V/F curve, control fans, show an in-game overlay and test VRAM. Free and open source.">
-<meta name="twitter:image" content="https://redrixttv.github.io/GPTuner/social-preview.png">
+<meta name="twitter:image" content="https://redrixttv.github.io/GPU-Clocksmith/social-preview.png">
 
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "name": "GPTuner",
+  "name": "GPU Clocksmith",
+  "alternateName": "GPTuner",
   "applicationCategory": "UtilitiesApplication",
   "applicationSubCategory": "GPU overclocking and monitoring",
   "operatingSystem": "Windows 10, Windows 11 (64-bit)",
-  "softwareVersion": "1.5.0",
+  "softwareVersion": "1.6.0",
   "description": "Free, open-source GPU tuner for Windows: overclocking, undervolting with a per-point V/F curve editor, fan control, sensor monitoring, an in-game FPS overlay, VRAM stability testing and benchmark comparison. Tuning for NVIDIA GeForce; AMD, Intel and integrated GPUs are monitor-only.",
-  "url": "https://redrixttv.github.io/GPTuner/",
-  "downloadUrl": "https://github.com/RedrixTTV/GPTuner/releases/latest",
-  "screenshot": "https://redrixttv.github.io/GPTuner/images/tune.png",
+  "url": "https://redrixttv.github.io/GPU-Clocksmith/",
+  "downloadUrl": "https://github.com/RedrixTTV/GPU-Clocksmith/releases/latest",
+  "screenshot": "https://redrixttv.github.io/GPU-Clocksmith/images/tune.png",
   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
   "isAccessibleForFree": true,
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" },
   "author": { "@type": "Person", "name": "RedrixTTV", "url": "https://github.com/RedrixTTV" },
-  "codeRepository": "https://github.com/RedrixTTV/GPTuner"
+  "codeRepository": "https://github.com/RedrixTTV/GPU-Clocksmith"
 }
 </script>
 <script type="application/ld+json">
@@ -50,15 +51,17 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    { "@type": "Question", "name": "Is GPTuner free?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Yes. GPTuner is free and open source under the GNU GPL v3.0 licence." } },
-    { "@type": "Question", "name": "Which GPUs does GPTuner support?",
+    { "@type": "Question", "name": "Is GPU Clocksmith free?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. GPU Clocksmith is free and open source under the GNU GPL v3.0 licence." } },
+    { "@type": "Question", "name": "Which GPUs does GPU Clocksmith support?",
       "acceptedAnswer": { "@type": "Answer", "text": "NVIDIA GeForce cards can be tuned and monitored. AMD, Intel and integrated GPUs can be monitored only." } },
-    { "@type": "Question", "name": "Can GPTuner replace MSI Afterburner and RivaTuner?",
+    { "@type": "Question", "name": "Can GPU Clocksmith replace MSI Afterburner and RivaTuner?",
       "acceptedAnswer": { "@type": "Answer", "text": "For most users, yes: it covers overclocking, the V/F curve editor, fan curves, profiles and an in-game FPS overlay in one app, and adds a VRAM stability test and benchmark comparison. It can import your Afterburner profiles." } },
     { "@type": "Question", "name": "Does the overlay trigger anti-cheat?",
-      "acceptedAnswer": { "@type": "Answer", "text": "GPTuner injects nothing into games. Frame rates are read from the same Windows events PresentMon uses, and the overlay is a separate window." } },
-    { "@type": "Question", "name": "How do I undervolt my RTX GPU with GPTuner?",
+      "acceptedAnswer": { "@type": "Answer", "text": "GPU Clocksmith injects nothing into games. Frame rates are read from the same Windows events PresentMon uses, and the overlay is a separate window." } },
+    { "@type": "Question", "name": "Is GPU Clocksmith the same as GPTuner?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. GPTuner was renamed GPU Clocksmith in version 1.6.0. Upgrading keeps all your settings and profiles." } },
+    { "@type": "Question", "name": "How do I undervolt my RTX GPU with GPU Clocksmith?",
       "acceptedAnswer": { "@type": "Answer", "text": "Open the curve editor (Ctrl + F), select the voltage point you want to cap at and press F to flatten every point above it, or use the undervolt helper on the Offset and limits tab. Press Apply, then test for stability." } }
   ]
 }
@@ -133,13 +136,13 @@
 
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="./">GPTuner</a>
+    <a class="logo" href="./">GPU Clocksmith</a>
     <nav>
       <a href="#features">Features</a>
       <a href="#screenshots">Screenshots</a>
       <a href="#faq">FAQ</a>
       <a href="GUIDE.html">Guide</a>
-      <a class="keep" href="https://github.com/RedrixTTV/GPTuner">GitHub</a>
+      <a class="keep" href="https://github.com/RedrixTTV/GPU-Clocksmith">GitHub</a>
     </nav>
   </div>
 </header>
@@ -148,14 +151,14 @@
   <div class="hero">
     <div class="wrap">
       <h1>Free GPU tuner, monitor and <span>FPS overlay</span> for Windows</h1>
-      <p class="lead">GPTuner overclocks and undervolts NVIDIA GeForce graphics cards, edits the voltage/frequency curve point by point, controls fans and shows an in-game overlay. It's one compact, open-source app that does the job of MSI Afterburner and RivaTuner, with a VRAM stability test and benchmark comparison built in.</p>
+      <p class="lead">GPU Clocksmith overclocks and undervolts NVIDIA GeForce graphics cards, edits the voltage/frequency curve point by point, controls fans and shows an in-game overlay. It's one compact, open-source app that does the job of MSI Afterburner and RivaTuner, with a VRAM stability test and benchmark comparison built in.</p>
       <div class="cta">
-        <a class="btn primary" href="https://github.com/RedrixTTV/GPTuner/releases/latest">Download for Windows</a>
+        <a class="btn primary" href="https://github.com/RedrixTTV/GPU-Clocksmith/releases/latest">Download for Windows</a>
         <a class="btn ghost" href="GUIDE.html">Read the guide</a>
         <a class="btn ghost" href="https://buymeacoffee.com/redrixgt">Buy me a coffee</a>
       </div>
-      <div class="meta">Version 1.5.0 · Windows 10 &amp; 11 (64-bit) · Free and open source (GPL-3.0)</div>
-      <img class="shot" src="images/tune.png" width="1400" height="920" alt="GPTuner Tune page: core and memory clock offsets, power limit, temperature limit, fan curve and profiles on an RTX 4080 SUPER">
+      <div class="meta">Version 1.6.0 · Windows 10 &amp; 11 (64-bit) · Free and open source (GPL-3.0)</div>
+      <img class="shot" src="images/tune.png" width="1400" height="920" alt="GPU Clocksmith Tune page: core and memory clock offsets, power limit, temperature limit, fan curve and profiles on an RTX 4080 SUPER">
     </div>
   </div>
 
@@ -166,9 +169,9 @@
       <div class="grid">
         <div class="card"><h3>Overclocking</h3><p>Core and memory clock offsets, power limit in exact watts, temperature limit, core voltage and a one-click boost lock.</p></div>
         <div class="card"><h3>Undervolting &amp; V/F curve</h3><p>A per-point curve editor (Ctrl + F) with tilt, straighten, flatten and voltage-ceiling tools for clean undervolts.</p></div>
-        <div class="card"><h3>Fan control</h3><p>Auto, fixed speed or your own fan curve with hysteresis, per fan channel. Fans return to auto when GPTuner closes.</p></div>
+        <div class="card"><h3>Fan control</h3><p>Auto, fixed speed or your own fan curve with hysteresis, per fan channel. Fans return to auto when GPU Clocksmith closes.</p></div>
         <div class="card"><h3>In-game FPS overlay</h3><p>FPS, 1% and 0.1% lows, frame time graph, temperatures, clocks and HWiNFO sensors. Nothing is injected into games.</p></div>
-        <div class="card"><h3>VRAM stability test</h3><p>Test a memory overclock for errors, or let GPTuner find the highest stable memory offset automatically.</p></div>
+        <div class="card"><h3>VRAM stability test</h3><p>Test a memory overclock for errors, or let GPU Clocksmith find the highest stable memory offset automatically.</p></div>
         <div class="card"><h3>Benchmark compare</h3><p>Record two runs and compare FPS, lows, clocks, power and temperatures side by side.</p></div>
         <div class="card"><h3>Monitoring &amp; logging</h3><p>Live graphs, every GPU sensor, CPU and RAM, plus HWiNFO sensors, with CSV logging.</p></div>
         <div class="card"><h3>Profiles &amp; safety</h3><p>Five profiles with hotkeys, apply at startup, crash guard that reverts unstable settings, and Afterburner profile import.</p></div>
@@ -180,19 +183,19 @@
     <div class="wrap">
       <h2>Screenshots</h2>
       <p class="sub">Shown on a GeForce RTX 4080 SUPER. Use the arrows, your keyboard's ← → keys or swipe; click a screenshot to open it full size.</p>
-      <div class="carousel" aria-roledescription="carousel" aria-label="GPTuner screenshots">
+      <div class="carousel" aria-roledescription="carousel" aria-label="GPU Clocksmith screenshots">
         <div class="track" tabindex="0">
-          <figure class="slide" id="shot-tune"><a href="images/tune.png" target="_blank" rel="noopener"><img src="images/tune.png" alt="GPTuner Tune page with core and memory clock offsets, power limit and fan curve"></a><figcaption><strong>Tune page</strong>Clock offsets, power and temperature limits, fan mode and profiles in one place.</figcaption></figure>
-          <figure class="slide" id="shot-curve-editor"><a href="images/curve-editor.png" target="_blank" rel="noopener"><img src="images/curve-editor.png" loading="lazy" alt="GPTuner voltage/frequency curve editor for GPU undervolting"></a><figcaption><strong>V/F curve editor</strong>Drag points, tilt, straighten or flatten the curve to undervolt (Ctrl + F).</figcaption></figure>
-          <figure class="slide" id="shot-curve-limits"><a href="images/curve-limits.png" target="_blank" rel="noopener"><img src="images/curve-limits.png" loading="lazy" alt="GPTuner curve editor offset and clock limits tab"></a><figcaption><strong>Offset and limits</strong>One core offset, clock ranges and an undervolt helper.</figcaption></figure>
-          <figure class="slide" id="shot-fan"><a href="images/fan.png" target="_blank" rel="noopener"><img src="images/fan.png" loading="lazy" alt="GPTuner custom GPU fan curve editor"></a><figcaption><strong>Fan curve</strong>Your own fan speed curve with hysteresis.</figcaption></figure>
-          <figure class="slide" id="shot-monitor"><a href="images/monitor.png" target="_blank" rel="noopener"><img src="images/monitor.png" loading="lazy" alt="GPTuner GPU monitoring graphs"></a><figcaption><strong>Monitor</strong>Five minutes of history for any sensor, with CSV logging.</figcaption></figure>
-          <figure class="slide" id="shot-sensors"><a href="images/sensors.png" target="_blank" rel="noopener"><img src="images/sensors.png" loading="lazy" alt="GPTuner sensors list with GPU, CPU and HWiNFO readings"></a><figcaption><strong>Sensors</strong>Every reading, searchable: pick what goes on the overlay and the graphs.</figcaption></figure>
-          <figure class="slide" id="shot-memory"><a href="images/memory.png" target="_blank" rel="noopener"><img src="images/memory.png" loading="lazy" alt="GPTuner VRAM memory overclock stability test passing"></a><figcaption><strong>VRAM test</strong>Checks a memory overclock for errors and falling bandwidth.</figcaption></figure>
-          <figure class="slide" id="shot-overlay"><a href="images/overlay.png" target="_blank" rel="noopener"><img src="images/overlay.png" loading="lazy" alt="GPTuner in-game FPS overlay settings with live preview"></a><figcaption><strong>In-game overlay</strong>Pick readings, position, size and colours with a live preview.</figcaption></figure>
-          <figure class="slide" id="shot-compare"><a href="images/compare.png" target="_blank" rel="noopener"><img src="images/compare.png" loading="lazy" alt="GPTuner benchmark comparison of two recorded runs"></a><figcaption><strong>Benchmark compare</strong>See exactly what a settings change did to FPS and temperatures.</figcaption></figure>
-          <figure class="slide" id="shot-settings"><a href="images/settings.png" target="_blank" rel="noopener"><img src="images/settings.png" loading="lazy" alt="GPTuner settings page"></a><figcaption><strong>Settings</strong>Startup, crash guard, settings checks, hotkeys and more.</figcaption></figure>
-          <figure class="slide" id="shot-import"><a href="images/import.png" target="_blank" rel="noopener"><img src="images/import.png" loading="lazy" alt="GPTuner MSI Afterburner profile import dialog"></a><figcaption><strong>Afterburner import</strong>Bring over your MSI Afterburner profiles, curve and fan curve.</figcaption></figure>
+          <figure class="slide" id="shot-tune"><a href="images/tune.png" target="_blank" rel="noopener"><img src="images/tune.png" alt="GPU Clocksmith Tune page with core and memory clock offsets, power limit and fan curve"></a><figcaption><strong>Tune page</strong>Clock offsets, power and temperature limits, fan mode and profiles in one place.</figcaption></figure>
+          <figure class="slide" id="shot-curve-editor"><a href="images/curve-editor.png" target="_blank" rel="noopener"><img src="images/curve-editor.png" loading="lazy" alt="GPU Clocksmith voltage/frequency curve editor for GPU undervolting"></a><figcaption><strong>V/F curve editor</strong>Drag points, tilt, straighten or flatten the curve to undervolt (Ctrl + F).</figcaption></figure>
+          <figure class="slide" id="shot-curve-limits"><a href="images/curve-limits.png" target="_blank" rel="noopener"><img src="images/curve-limits.png" loading="lazy" alt="GPU Clocksmith curve editor offset and clock limits tab"></a><figcaption><strong>Offset and limits</strong>One core offset, clock ranges and an undervolt helper.</figcaption></figure>
+          <figure class="slide" id="shot-fan"><a href="images/fan.png" target="_blank" rel="noopener"><img src="images/fan.png" loading="lazy" alt="GPU Clocksmith custom GPU fan curve editor"></a><figcaption><strong>Fan curve</strong>Your own fan speed curve with hysteresis.</figcaption></figure>
+          <figure class="slide" id="shot-monitor"><a href="images/monitor.png" target="_blank" rel="noopener"><img src="images/monitor.png" loading="lazy" alt="GPU Clocksmith GPU monitoring graphs"></a><figcaption><strong>Monitor</strong>Five minutes of history for any sensor, with CSV logging.</figcaption></figure>
+          <figure class="slide" id="shot-sensors"><a href="images/sensors.png" target="_blank" rel="noopener"><img src="images/sensors.png" loading="lazy" alt="GPU Clocksmith sensors list with GPU, CPU and HWiNFO readings"></a><figcaption><strong>Sensors</strong>Every reading, searchable: pick what goes on the overlay and the graphs.</figcaption></figure>
+          <figure class="slide" id="shot-memory"><a href="images/memory.png" target="_blank" rel="noopener"><img src="images/memory.png" loading="lazy" alt="GPU Clocksmith VRAM memory overclock stability test passing"></a><figcaption><strong>VRAM test</strong>Checks a memory overclock for errors and falling bandwidth.</figcaption></figure>
+          <figure class="slide" id="shot-overlay"><a href="images/overlay.png" target="_blank" rel="noopener"><img src="images/overlay.png" loading="lazy" alt="GPU Clocksmith in-game FPS overlay settings with live preview"></a><figcaption><strong>In-game overlay</strong>Pick readings, position, size and colours with a live preview.</figcaption></figure>
+          <figure class="slide" id="shot-compare"><a href="images/compare.png" target="_blank" rel="noopener"><img src="images/compare.png" loading="lazy" alt="GPU Clocksmith benchmark comparison of two recorded runs"></a><figcaption><strong>Benchmark compare</strong>See exactly what a settings change did to FPS and temperatures.</figcaption></figure>
+          <figure class="slide" id="shot-settings"><a href="images/settings.png" target="_blank" rel="noopener"><img src="images/settings.png" loading="lazy" alt="GPU Clocksmith settings page"></a><figcaption><strong>Settings</strong>Startup, crash guard, settings checks, hotkeys and more.</figcaption></figure>
+          <figure class="slide" id="shot-import"><a href="images/import.png" target="_blank" rel="noopener"><img src="images/import.png" loading="lazy" alt="GPU Clocksmith MSI Afterburner profile import dialog"></a><figcaption><strong>Afterburner import</strong>Bring over your MSI Afterburner profiles, curve and fan curve.</figcaption></figure>
         </div>
         <button class="nav prev" type="button" aria-label="Previous screenshot">&#8249;</button>
         <button class="nav next" type="button" aria-label="Next screenshot">&#8250;</button>
@@ -217,7 +220,7 @@
   <section id="gpus">
     <div class="wrap">
       <h2>Supported GPUs</h2>
-      <p class="sub">GPTuner talks only to the GPU. It never changes driver profiles, game settings or Windows settings.</p>
+      <p class="sub">GPU Clocksmith talks only to the GPU. It never changes driver profiles, game settings or Windows settings.</p>
       <table>
         <thead><tr><th>GPU</th><th>Tuning</th><th>Monitoring</th></tr></thead>
         <tbody>
@@ -232,20 +235,21 @@
   <section id="faq">
     <div class="wrap">
       <h2>FAQ</h2>
-      <details><summary>Is GPTuner free?</summary><p>Yes. GPTuner is free and open source under the GNU GPL v3.0 licence. If it's useful to you, you can <a href="https://buymeacoffee.com/redrixgt">buy me a coffee</a>.</p></details>
-      <details><summary>Can GPTuner replace MSI Afterburner and RivaTuner?</summary><p>For most users, yes. It covers overclocking, the V/F curve editor, fan curves, profiles and an in-game FPS overlay in one app, and adds a VRAM stability test and benchmark comparison. It can import your Afterburner profiles, curve and fan curve.</p></details>
-      <details><summary>How do I undervolt my RTX GPU with GPTuner?</summary><p>Open the curve editor (Ctrl + F), select the voltage point you want to cap at and press F to flatten every point above it, or use the undervolt helper on the Offset and limits tab. Press Apply, then test for stability. The <a href="GUIDE.html">guide</a> explains every tool.</p></details>
-      <details><summary>Does the overlay trigger anti-cheat?</summary><p>GPTuner injects nothing into games. Frame rates come from the same Windows events PresentMon uses, and the overlay is a separate window.</p></details>
-      <details><summary>Is it safe?</summary><p>Values stay inside the range the driver reports, every write is read back, curve editing only turns on after a self-test, and a crash guard returns to your previous settings if the display driver crashes after applying. Overclocking always carries some risk; GPTuner comes with no warranty.</p></details>
-      <details><summary>Does GPTuner collect any data?</summary><p>No. It sends nothing over the network. Settings and logs stay on your PC.</p></details>
+      <details><summary>Is GPU Clocksmith free?</summary><p>Yes. GPU Clocksmith is free and open source under the GNU GPL v3.0 licence. If it's useful to you, you can <a href="https://buymeacoffee.com/redrixgt">buy me a coffee</a>.</p></details>
+      <details><summary>Can GPU Clocksmith replace MSI Afterburner and RivaTuner?</summary><p>For most users, yes. It covers overclocking, the V/F curve editor, fan curves, profiles and an in-game FPS overlay in one app, and adds a VRAM stability test and benchmark comparison. It can import your Afterburner profiles, curve and fan curve.</p></details>
+      <details><summary>How do I undervolt my RTX GPU with GPU Clocksmith?</summary><p>Open the curve editor (Ctrl + F), select the voltage point you want to cap at and press F to flatten every point above it, or use the undervolt helper on the Offset and limits tab. Press Apply, then test for stability. The <a href="GUIDE.html">guide</a> explains every tool.</p></details>
+      <details><summary>Is GPU Clocksmith the same as GPTuner?</summary><p>Yes. GPTuner was renamed GPU Clocksmith in version 1.6.0. Installing it over GPTuner keeps all your settings, profiles and fan curves.</p></details>
+      <details><summary>Does the overlay trigger anti-cheat?</summary><p>GPU Clocksmith injects nothing into games. Frame rates come from the same Windows events PresentMon uses, and the overlay is a separate window.</p></details>
+      <details><summary>Is it safe?</summary><p>Values stay inside the range the driver reports, every write is read back, curve editing only turns on after a self-test, and a crash guard returns to your previous settings if the display driver crashes after applying. Overclocking always carries some risk; GPU Clocksmith comes with no warranty.</p></details>
+      <details><summary>Does GPU Clocksmith collect any data?</summary><p>No. It sends nothing over the network. Settings and logs stay on your PC.</p></details>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p><a href="https://github.com/RedrixTTV/GPTuner">Source code on GitHub</a> · <a href="https://github.com/RedrixTTV/GPTuner/releases/latest">Download</a> · <a href="GUIDE.html">Guide</a> · <a href="https://github.com/RedrixTTV/GPTuner/blob/main/CODE_SIGNING_POLICY.md#privacy">Privacy</a> · <a href="https://buymeacoffee.com/redrixgt">Buy me a coffee</a></p>
-    <p>GPTuner is free software under the GNU GPL v3.0. It is not affiliated with or endorsed by NVIDIA, MSI, Guru3D/RivaTuner or HWiNFO; product names are used only to describe compatibility.</p>
+    <p><a href="https://github.com/RedrixTTV/GPU-Clocksmith">Source code on GitHub</a> · <a href="https://github.com/RedrixTTV/GPU-Clocksmith/releases/latest">Download</a> · <a href="GUIDE.html">Guide</a> · <a href="https://github.com/RedrixTTV/GPU-Clocksmith/blob/main/CODE_SIGNING_POLICY.md#privacy">Privacy</a> · <a href="https://buymeacoffee.com/redrixgt">Buy me a coffee</a></p>
+    <p>GPU Clocksmith is free software under the GNU GPL v3.0. It is not affiliated with or endorsed by NVIDIA, MSI, Guru3D/RivaTuner or HWiNFO; product names are used only to describe compatibility.</p>
   </div>
 </footer>
 

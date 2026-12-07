@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Threading;
-using GPTuner.Gpu;
+using GpuClocksmith.Gpu;
 
-namespace GPTuner
+namespace GpuClocksmith
 {
     /// <summary>
-    /// Read-back verification: after every apply (and then every few seconds) each value GPTuner set is
+    /// Read-back verification: after every apply (and then every few seconds) each value GPU Clocksmith set is
     /// read back from the driver and compared with what was asked for. Nothing here writes to the GPU
     /// unless the user turned on "Re-apply when settings drift".
     /// </summary>
@@ -208,7 +208,7 @@ namespace GPTuner
                          : boostLockMv.ContainsKey(e.Key) ? null : "The driver has no way to read an NVML clock lock back."
                 });
 
-            // Fans: manual/curve fans should be heading where GPTuner last sent them.
+            // Fans: manual/curve fans should be heading where GPU Clocksmith last sent them.
             if (l.CanFan && l.FanCount > 0)
             {
                 lock (fanLock)

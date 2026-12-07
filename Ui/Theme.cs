@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
-namespace GPTuner.Ui
+namespace GpuClocksmith.Ui
 {
     /// <summary>
     /// The accent follows the selected GPU's brand, exactly as theme.css does with [data-vendor]. Only the

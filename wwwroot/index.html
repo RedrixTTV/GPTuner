@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GPTuner</title>
+  <title>GPU Clocksmith</title>
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="app.css">
 </head>
@@ -22,7 +22,7 @@
         </svg>
       </div>
       <div>
-        <div class="brand-name">GPTuner</div>
+        <div class="brand-name">GPU Clocksmith</div>
         <div class="brand-sub" id="brandSub">GPU tuner &amp; overlay</div>
       </div>
     </div>
@@ -103,7 +103,7 @@
           <svg class="chev" viewBox="0 0 12 12"><path d="M3 7.5l3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
-      <div class="nav-version"><span>GPTuner</span><span class="version" id="navVersion"></span></div>
+      <div class="nav-version"><span>GPU Clocksmith</span><span class="version" id="navVersion"></span></div>
     </div>
   </nav>
 
@@ -239,7 +239,7 @@
           <div class="fan-body" id="fanCurveBody" hidden>
             <svg class="mini-curve" id="miniCurve" viewBox="0 0 300 110" preserveAspectRatio="none"></svg>
             <div class="row-between">
-              <small class="hint">GPTuner follows your curve while it runs, and gives the fans back to the card when it closes.</small>
+              <small class="hint">GPU Clocksmith follows your curve while it runs, and gives the fans back to the card when it closes.</small>
               <button class="ghost-btn" data-goto="fan">Edit curve</button>
             </div>
           </div>
@@ -333,7 +333,7 @@
     <section class="page" id="page-sensors">
       <header class="page-head">
         <h1>Sensors</h1>
-        <p>Every reading GPTuner can see. Tick what you want in the overlay or as a graph on the Monitor page.</p>
+        <p>Every reading GPU Clocksmith can see. Tick what you want in the overlay or as a graph on the Monitor page.</p>
       </header>
 
       <div class="card">
@@ -354,7 +354,7 @@
     <section class="page" id="page-memory">
       <header class="page-head">
         <h1>Memory</h1>
-        <p>Test a VRAM overclock for errors on your GPU. GPTuner fills as much video memory as it can with known patterns, reads it back again and again, and counts every value that comes back wrong.</p>
+        <p>Test a VRAM overclock for errors on your GPU. GPU Clocksmith fills as much video memory as it can with known patterns, reads it back again and again, and counts every value that comes back wrong.</p>
       </header>
 
       <div class="card mt-hero">
@@ -423,7 +423,7 @@
             <button class="primary-btn" id="mtStart">Start</button>
             <button class="ghost-btn" id="mtStop" disabled>Stop</button>
           </div>
-          <small class="hint">Runs on the GPU through WebGPU compute shaders. A driver reset during the test counts as a fail and GPTuner puts your saved settings back.</small>
+          <small class="hint">Runs on the GPU through WebGPU compute shaders. A driver reset during the test counts as a fail and GPU Clocksmith puts your saved settings back.</small>
         </div>
 
         <div class="card">
@@ -564,12 +564,12 @@
 
     <section class="page" id="page-settings">
       <header class="page-head with-aside">
-        <a class="coffee-link" href="https://buymeacoffee.com/redrixgt" target="_blank" rel="noopener" title="Support GPTuner on Buy Me a Coffee (opens your browser)">
+        <a class="coffee-link" href="https://buymeacoffee.com/redrixgt" target="_blank" rel="noopener" title="Support GPU Clocksmith on Buy Me a Coffee (opens your browser)">
           <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 8h11v4a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM14 9.5h1.5a2 2 0 0 1 0 4H14M7 2.5c-1 1.1 1 1.9 0 3M10.5 2.5c-1 1.1 1 1.9 0 3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Buy me a coffee
         </a>
         <h1>Settings</h1>
-        <p>How GPTuner starts, runs and responds to hotkeys.</p>
+        <p>How GPU Clocksmith starts, runs and responds to hotkeys.</p>
       </header>
 
       <div class="card list">
@@ -586,7 +586,7 @@
           <label class="switch"><input type="checkbox" id="setTray"><span class="track"><span class="thumb"></span></span></label>
         </div>
         <div class="setting">
-          <div class="row-text"><span>Delay after sign-in</span><small class="hint">How long Windows waits before starting GPTuner, so the driver is fully ready.</small></div>
+          <div class="row-text"><span>Delay after sign-in</span><small class="hint">How long Windows waits before starting GPU Clocksmith, so the driver is fully ready.</small></div>
           <div class="inline-slider">
             <input type="range" class="slider" id="delayRange" min="0" max="120" step="5">
             <span class="value" id="delayVal">10 s</span>
@@ -636,7 +636,7 @@
       </div>
 
       <div class="card list" id="gpuListCard">
-        <div class="card-head pad-top"><span class="card-title">Graphics cards</span><span class="hint">Switched-on cards appear in the GPU switcher. Monitor-only cards start off. GPTuner never touches a card that is off.</span></div>
+        <div class="card-head pad-top"><span class="card-title">Graphics cards</span><span class="hint">Switched-on cards appear in the GPU switcher. Monitor-only cards start off. GPU Clocksmith never touches a card that is off.</span></div>
         <div id="gpuList"></div>
       </div>
 
@@ -668,9 +668,9 @@
 
       <div class="card about">
         <div class="card-title">About</div>
-        <p>GPTuner tunes NVIDIA cards through NVIDIA's own management library (NVML), which ships with every GeForce driver. AMD, Intel Arc and integrated GPUs are monitored through Windows' own GPU counters (the same numbers Task Manager shows). Clock offsets stay applied until you reset them or restart the PC; the fans always go back to the card's automatic curve when GPTuner closes.</p>
-        <p>Core and memory offsets go through NVML; on drivers where NVML's offset calls aren't available GPTuner uses NVML's newer clock-offset call, then NVAPI P-states, and checks every write by reading it back. Per-point curve editing and core voltage use NVAPI after a one-time self-test. GPTuner only talks to the GPU: it never changes NVIDIA driver profiles, game settings or Windows settings.</p>
-        <p class="hint" id="aboutVersion">GPTuner</p>
+        <p>GPU Clocksmith tunes NVIDIA cards through NVIDIA's own management library (NVML), which ships with every GeForce driver. AMD, Intel Arc and integrated GPUs are monitored through Windows' own GPU counters (the same numbers Task Manager shows). Clock offsets stay applied until you reset them or restart the PC; the fans always go back to the card's automatic curve when GPU Clocksmith closes.</p>
+        <p>Core and memory offsets go through NVML; on drivers where NVML's offset calls aren't available GPU Clocksmith uses NVML's newer clock-offset call, then NVAPI P-states, and checks every write by reading it back. Per-point curve editing and core voltage use NVAPI after a one-time self-test. GPU Clocksmith only talks to the GPU: it never changes NVIDIA driver profiles, game settings or Windows settings.</p>
+        <p class="hint" id="aboutVersion">GPU Clocksmith</p>
       </div>
     </section>
 

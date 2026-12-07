@@ -4,7 +4,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace GPTuner.Gpu
+namespace GpuClocksmith.Gpu
 {
     /// <summary>
     /// Thin P/Invoke layer over NVIDIA's NVML library (nvml.dll), which every GeForce driver installs

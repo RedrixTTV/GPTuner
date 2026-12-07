@@ -1,5 +1,5 @@
 <!--
-  GPTuner native theme: the same colours, sizes and shapes as wwwroot/theme.css and app.css, so native pages
+  GPU Clocksmith native theme: the same colours, sizes and shapes as wwwroot/theme.css and app.css, so native pages
   and the pages still drawn by the web view look the same. Accent brushes are swapped per GPU brand by
   Ui/Theme.cs (DynamicResource keys).
 -->

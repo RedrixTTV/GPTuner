@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Windows;
-using GPTuner.Gpu;
+using GpuClocksmith.Gpu;
 
-namespace GPTuner
+namespace GpuClocksmith
 {
     /// <summary>
     /// Host side of the Memory tab. The test itself runs on the GPU through WebGPU compute shaders in the

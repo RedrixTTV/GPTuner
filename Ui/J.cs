@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 
-namespace GPTuner.Ui
+namespace GpuClocksmith.Ui
 {
     /// <summary>
     /// Forgiving readers for the host's JSON messages (the same ones the web page receives): a missing or

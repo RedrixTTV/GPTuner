@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
 using System.Text;
-using GPTuner.Gpu;
+using GpuClocksmith.Gpu;
 
-namespace GPTuner
+namespace GpuClocksmith
 {
     /// <summary>Read-only command-line reports: --list-gpus, --status, --vf-curve.</summary>
     internal static class Cli
@@ -29,11 +29,11 @@ namespace GPTuner
                 {
                     var g = gpus[i];
                     bool ignored = !settings.IsGpuOn(g, gpus);
-                    r.AppendLine($"GPU {i + 1}: {g.Name}  [{(g.Integrated ? "integrated" : "discrete")}, {(g.Tunable ? "tuning + monitoring" : "monitoring")}]" + (ignored ? "  (off in GPTuner)" : ""));
+                    r.AppendLine($"GPU {i + 1}: {g.Name}  [{(g.Integrated ? "integrated" : "discrete")}, {(g.Tunable ? "tuning + monitoring" : "monitoring")}]" + (ignored ? "  (off in GPU Clocksmith)" : ""));
                     if (list || ignored) continue;
 
                     var n = g.Nvml;
-                    if (n == null) { r.AppendLine("  (AMD/Intel: open GPTuner for load, memory and the sensors the driver reports)"); continue; }
+                    if (n == null) { r.AppendLine("  (AMD/Intel: open GPU Clocksmith for load, memory and the sensors the driver reports)"); continue; }
 
                     if (status)
                     {

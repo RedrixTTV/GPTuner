@@ -1,5 +1,12 @@
 # Changelog
 
+GPU Clocksmith was called GPTuner up to version 1.5.0.
+
+## 1.6.0
+- Renamed from GPTuner to **GPU Clocksmith**, to avoid any confusion with AI chat tools: the app has no connection to them. The program is now `GPUClocksmith.exe`, installed in `Program Files\GPU Clocksmith`, with settings in `%AppData%\GPU Clocksmith` and logs in `Documents\GPU Clocksmith Logs`. Nothing else about how it works has changed.
+- Upgrading from GPTuner is automatic: the installer removes GPTuner (keeping its settings) and keeps start-with-Windows on if it was. On first start, GPU Clocksmith copies your profiles, fan curve, overlay layout, curve calibrations and recordings from `%AppData%\GPTuner`, and replaces the old sign-in task, Run entries and dead shortcuts.
+- The project moved to <https://github.com/RedrixTTV/GPU-Clocksmith> (old links redirect) and its website to <https://redrixttv.github.io/GPU-Clocksmith/>.
+
 ## 1.5.0
 - Removed: Additional clock domains (processor and video clock offsets on the Tune page). They didn't work reliably, so the sliders, their read-back check and their part in profiles are gone. Core and memory offsets, including their NVAPI P-state fallback, are unchanged. An offset already set on one of those domains stays on the card until the next restart.
 - A small "Buy me a coffee" link at the top right of Settings opens the project's support page in your browser (handed to Explorer, so the browser doesn't run as administrator).

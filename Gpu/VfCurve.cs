@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 
-namespace GPTuner.Gpu
+namespace GpuClocksmith.Gpu
 {
     /// <summary>One point of the voltage/frequency curve.</summary>
     public sealed class VfPoint

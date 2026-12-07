@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace GPTuner.Gpu
+namespace GpuClocksmith.Gpu
 {
     /// <summary>A graphics adapter as Windows sees it (any vendor, integrated or discrete).</summary>
     public sealed class WddmAdapter

@@ -4,29 +4,29 @@ using System.Linq;
 using System.Threading;
 using System.Windows;
 
-namespace GPTuner
+namespace GpuClocksmith
 {
     public partial class App : System.Windows.Application
     {
-        private const string MutexName = "GPTuner.SingleInstance";
-        private const string ShowEventName = "GPTuner.ShowWindow";
+        private const string MutexName = "GpuClocksmith.SingleInstance";
+        private const string ShowEventName = "GpuClocksmith.ShowWindow";
 
         private Mutex? instanceMutex;
         private EventWaitHandle? showEvent;
 
-        /// <summary>Set by the main window: hands the fans back to the card if GPTuner crashes.</summary>
+        /// <summary>Set by the main window: hands the fans back to the card if GPU Clocksmith crashes.</summary>
         public static Action? EmergencyRelease { get; set; }
 
-        public const string CommandEventName = "GPTuner.Command";
+        public const string CommandEventName = "GpuClocksmith.Command";
         public static string CommandFile => Path.Combine(AppSettings.Folder, "command.txt");
 
         private static readonly string HelpText = string.Join(Environment.NewLine, new[]
         {
-            "GPTuner command line",
-            "  --list-gpus            List GPUs and what GPTuner can do with each",
+            "GPU Clocksmith command line",
+            "  --list-gpus            List GPUs and what GPU Clocksmith can do with each",
             "  --status               Current clocks, offsets, limits, temperatures and fans",
             "  --vf-curve             Print the voltage/frequency curve (NVIDIA)",
-            "  --apply-profile N      Apply profile 1-5 (GPTuner keeps running in the tray)",
+            "  --apply-profile N      Apply profile 1-5 (GPU Clocksmith keeps running in the tray)",
             "  --reset                Back to the card's defaults",
             "  --boost-lock           Toggle the boost lock",
             "  --gpu N                Show GPU N in the app",
@@ -37,7 +37,7 @@ namespace GPTuner
 
         [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern bool AttachConsole(int pid);
 
-        /// <summary>Prints to the console GPTuner was started from, or opens the text in Notepad.</summary>
+        /// <summary>Prints to the console GPU Clocksmith was started from, or opens the text in Notepad.</summary>
         private static void Output(string text)
         {
             bool attached = false;
@@ -75,14 +75,14 @@ namespace GPTuner
         {
             base.OnStartup(e);
 
-            // Bring settings from older installs into %AppData%\GPTuner and clear their leftovers (once per version).
-            try { GPTuner.Shell.Migration.Run(typeof(App).Assembly.GetName().Version?.ToString(3) ?? ""); }
+            // Bring settings from older installs into %AppData%\GPU Clocksmith and clear their leftovers (once per version).
+            try { GpuClocksmith.Shell.Migration.Run(typeof(App).Assembly.GetName().Version?.ToString(3) ?? ""); }
             catch { /* never block startup */ }
 
             // Used by the installer's "Start with Windows" option.
             if (e.Args.Any(a => a.Equals("--register-startup", StringComparison.OrdinalIgnoreCase)))
             {
-                GPTuner.Shell.StartupTask.Set(true);
+                GpuClocksmith.Shell.StartupTask.Set(true);
                 Shutdown();
                 return;
             }
@@ -102,7 +102,7 @@ namespace GPTuner
                 return;
             }
 
-            // Commands for a running GPTuner (or for this one, once it has started).
+            // Commands for a running GPU Clocksmith (or for this one, once it has started).
             string? command = null;
             if (Arg(e.Args, "--apply-profile", out string? slot) != null) command = "apply-profile " + slot;
             else if (e.Args.Any(a => a.Equals("--reset", StringComparison.OrdinalIgnoreCase))) command = "reset";
@@ -112,7 +112,7 @@ namespace GPTuner
             // Read-only voltage/frequency curve diagnostic: writes a report and opens it.
             if (e.Args.Any(a => a.Equals("--nvapi-probe", StringComparison.OrdinalIgnoreCase)))
             {
-                var result = GPTuner.Gpu.NvApiProbe.Run(typeof(App).Assembly.GetName().Version?.ToString(3) ?? "", null);
+                var result = GpuClocksmith.Gpu.NvApiProbe.Run(typeof(App).Assembly.GetName().Version?.ToString(3) ?? "", null);
                 if (result.ReportPath.Length > 0)
                 {
                     try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("notepad.exe", "\"" + result.ReportPath + "\"") { UseShellExecute = true }); }
@@ -120,7 +120,7 @@ namespace GPTuner
                 }
                 else
                 {
-                    MessageBox.Show(result.Error ?? "The diagnostic couldn't run.", "GPTuner", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(result.Error ?? "The diagnostic couldn't run.", "GPU Clocksmith", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
                 Shutdown();
                 return;

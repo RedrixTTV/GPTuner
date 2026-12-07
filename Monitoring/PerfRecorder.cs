@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 
-namespace GPTuner.Monitoring
+namespace GpuClocksmith.Monitoring
 {
     /// <summary>One recorded benchmark run: a timeline of readings plus the settings it ran with.</summary>
     public sealed class PerfRun

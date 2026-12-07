@@ -11,9 +11,9 @@
     <LangVersion>latest</LangVersion>
     <PlatformTarget>x64</PlatformTarget>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <AssemblyName>GPTuner</AssemblyName>
-    <RootNamespace>GPTuner</RootNamespace>
-    <Product>GPTuner</Product>
+    <AssemblyName>GPUClocksmith</AssemblyName>
+    <RootNamespace>GpuClocksmith</RootNamespace>
+    <Product>GPU Clocksmith</Product>
     <Description>GPU tuner, monitor and on-screen display</Description>
     <!-- The one place the version lives: version.txt (bump it with bump.bat). The installer reads it too. -->
     <Version>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)version.txt').Trim())</Version>
@@ -45,7 +45,7 @@
   </ItemGroup>
 
   <!-- The TraceEvent package carries two closed-source Microsoft helper DLLs (KernelTraceControl.dll for kernel
-       trace merging, msdia140.dll for symbol lookup). GPTuner's frame capture is a real-time user-mode session
+       trace merging, msdia140.dll for symbol lookup). GPU Clocksmith's frame capture is a real-time user-mode session
        and never loads them, so they are kept out of the build and the published exe: every bundled file is
        then under an open-source licence. The CI build checks this. -->
   <Target Name="DropClosedSourceTraceEventDlls" AfterTargets="ComputeResolvedFilesToPublishList">

@@ -1,10 +1,12 @@
-# GPTuner 1.5.0 — Complete Guide
+# GPU Clocksmith 1.6.0 — Complete Guide
 
-Guide for GPTuner 1.5.0 · [Download](https://github.com/RedrixTTV/GPTuner/releases) · [Support the project](https://buymeacoffee.com/redrixgt)
+Guide for GPU Clocksmith 1.6.0 · [Download](https://github.com/RedrixTTV/GPU-Clocksmith/releases) · [Support the project](https://buymeacoffee.com/redrixgt)
 
-GPTuner is one Windows app for GPU tuning, fan control, live monitoring and an in-game overlay. It also tests VRAM overclocks, records and compares benchmark runs, and reads back every setting it applies.
+GPU Clocksmith was called GPTuner up to version 1.5.0. Upgrading keeps all your settings.
 
-## 1. What GPTuner is
+GPU Clocksmith is one Windows app for GPU tuning, fan control, live monitoring and an in-game overlay. It also tests VRAM overclocks, records and compares benchmark runs, and reads back every setting it applies.
+
+## 1. What GPU Clocksmith is
 
 A compact alternative to MSI Afterburner with its own built-in overlay, a per-point curve editor with tilt tools, and a memory test. It runs as one process: no separate statistics server, nothing injected into games.
 
@@ -13,7 +15,7 @@ A compact alternative to MSI Afterburner with its own built-in overlay, a per-po
 | NVIDIA GeForce | Tuning and monitoring |
 | AMD, Intel and integrated GPUs | Monitoring only |
 
-GPTuner only talks to the GPU. It never changes NVIDIA driver profiles, game settings or Windows settings. The accent colour follows the GPU brand: green for NVIDIA, blue for Intel, red for AMD.
+GPU Clocksmith only talks to the GPU. It never changes NVIDIA driver profiles, game settings or Windows settings. The accent colour follows the GPU brand: green for NVIDIA, blue for Intel, red for AMD.
 
 ## 2. Installing and first start
 
@@ -21,19 +23,19 @@ GPTuner only talks to the GPU. It never changes NVIDIA driver profiles, game set
 | --- | --- |
 | Windows 10 (19041+) or 11, 64-bit | The app is built for it |
 | Administrator rights | The driver only accepts changes from an elevated app |
-| An NVIDIA driver | For tuning (GPTuner uses the driver's own files) |
+| An NVIDIA driver | For tuning (GPU Clocksmith uses the driver's own files) |
 | WebView2 Runtime | Built into Windows 11; the installer warns if it's missing |
 | HWiNFO (optional) | With "Shared Memory Support" on: CPU temperatures and extra sensors |
 
-**Installer options:** desktop shortcut, Start menu shortcut, start when I sign in (off by default). It removes older GPTuner installs first and keeps your settings.
+**Installer options:** desktop shortcut, Start menu shortcut, start when I sign in (off by default). It removes older GPU Clocksmith installs first and keeps your settings.
 
 **Uninstalling** removes the sign-in task and asks whether to delete your settings too (default: keep them).
 
-**First start of a new version:** settings from older installs are imported if you have none, old copies and dead shortcuts are cleaned up, and everything is logged to `%AppData%\GPTuner\migration.log`.
+**First start of a new version:** settings from older installs are imported if you have none, old copies and dead shortcuts are cleaned up, and everything is logged to `%AppData%\GPU Clocksmith\migration.log`.
 
 **Which cards show:** NVIDIA cards start switched on; monitor-only cards start off. Change it in Settings → Graphics cards.
 
-**One copy only:** launching GPTuner again brings the running window forward (two copies would fight over the fans).
+**One copy only:** launching GPU Clocksmith again brings the running window forward (two copies would fight over the fans).
 
 ## 3. Window, sidebar and tray
 
@@ -53,7 +55,7 @@ The window opens at 1400 × 920 (never bigger than your screen). The sidebar is 
 
 **Closing and the tray**
 
-- The close button hides GPTuner to the tray (Settings → Keep running when closed).
+- The close button hides GPU Clocksmith to the tray (Settings → Keep running when closed).
 - Left-click the tray icon to open it. Right-click for: Open, Profile 1–5, Reset to defaults, Show on-screen display, Start/Stop recording, Exit.
 - The tray tooltip shows live readings, with "● REC" while recording.
 - **Exit** gives the fans back to the card and releases locks. Clock offsets stay until reset or a restart.
@@ -81,7 +83,7 @@ Set clocks, limits, voltage, fans and profiles here. Nothing reaches the card un
 
 ![Choosing a boost lock clock](images/boost-lock.png)
 
-**Fan card:** Auto (the card's own curve), Fixed (one speed) or Curve (your curve from the Fan curve page). "Set each fan separately" gives each fan channel its own setting. On many 3-fan cards two fans share one channel. Fans go back to Auto when GPTuner exits.
+**Fan card:** Auto (the card's own curve), Fixed (one speed) or Curve (your curve from the Fan curve page). "Set each fan separately" gives each fan channel its own setting. On many 3-fan cards two fans share one channel. Fans go back to Auto when GPU Clocksmith exits.
 
 **Profiles:** five slots. Click one to apply it (also Ctrl + Alt + 1–5 and the tray). To save, tick "Save current values to a slot", name it, choose what it includes (Core & curve, Memory, Power, Temperature, Voltage, Fans) and click a slot. Right-click a slot while saving to clear it. A partial profile only changes its own parts.
 
@@ -93,7 +95,7 @@ Set clocks, limits, voltage, fans and profiles here. Nothing reaches the card un
 
 | Control | What it does |
 | --- | --- |
-| Apply at startup | Re-apply every time GPTuner starts |
+| Apply at startup | Re-apply every time GPU Clocksmith starts |
 | Startup choice | Last applied settings, or one profile on its own |
 | Reset | Card defaults: no offsets, 100 % power, auto fans, no curve or locks |
 | Discard changes | Drop edits you haven't applied |
@@ -105,7 +107,7 @@ Works like Afterburner's Ctrl + F editor, with extra tools. Changes wait for **A
 
 ![The per-point curve editor](images/curve-editor.png)
 
-**One-time self-test:** before the first edit on a card and driver, GPTuner lowers one point by 15 MHz, checks the driver stored exactly that, then puts it back. If anything is off, editing stays off.
+**One-time self-test:** before the first edit on a card and driver, GPU Clocksmith lowers one point by 15 MHz, checks the driver stored exactly that, then puts it back. If anything is off, editing stays off.
 
 | To | Do |
 | --- | --- |
@@ -131,7 +133,7 @@ Works like Afterburner's Ctrl + F editor, with extra tools. Changes wait for **A
 
 ![The Fan curve page](images/fan.png)
 
-**Monitor:** graphs of the last five minutes with min, average and max. "Choose graphs…" picks readings on the Sensors page. "Log to file" writes a CSV to `Documents\GPTuner Logs` (folder changeable).
+**Monitor:** graphs of the last five minutes with min, average and max. "Choose graphs…" picks readings on the Sensors page. "Log to file" writes a CSV to `Documents\GPU Clocksmith Logs` (folder changeable).
 
 ![The Monitor page](images/monitor.png)
 
@@ -230,7 +232,7 @@ Also on this page: **Graphics cards** (a switch per card), **Import from MSI Aft
 
 Only NVIDIA's own driver libraries can change the GPU, and every value written is read back.
 
-![GPTuner architecture: interface, host and driver interfaces](architecture.png)
+![GPU Clocksmith architecture: interface, host and driver interfaces](architecture.png)
 
 | Setting | Route |
 | --- | --- |
@@ -247,16 +249,16 @@ Only NVIDIA's own driver libraries can change the GPU, and every value written i
 
 - **Crash guard** reverts after a display-driver crash (nvlddmkm 13, 14, 153; Display 4101) within 30 minutes of an apply.
 - **Re-apply after sleep** restores dropped settings.
-- If GPTuner crashes, the fans are still handed back to the card.
-- `GPTuner.exe --read-only` starts without applying anything.
+- If GPU Clocksmith crashes, the fans are still handed back to the card.
+- `GPUClocksmith.exe --read-only` starts without applying anything.
 
 ## 12. Command line
 
-`GPTuner.exe --help` lists everything.
+`GPUClocksmith.exe --help` lists everything.
 
 | Option | Does |
 | --- | --- |
-| `--list-gpus` | List GPUs and what GPTuner can do with each |
+| `--list-gpus` | List GPUs and what GPU Clocksmith can do with each |
 | `--status` | Clocks, offsets, limits, temperatures, fans |
 | `--vf-curve` | Print the voltage/frequency curve |
 | `--apply-profile N` | Apply profile 1–5 |
@@ -267,7 +269,7 @@ Only NVIDIA's own driver libraries can change the GPU, and every value written i
 | `--tray` | Start in the tray |
 | `--nvapi-probe` | Read-only curve diagnostic |
 
-Commands go to the running GPTuner if there is one. Example: a shortcut to `GPTuner.exe --apply-profile 2` switches to a quiet profile.
+Commands go to the running GPU Clocksmith if there is one. Example: a shortcut to `GPUClocksmith.exe --apply-profile 2` switches to a quiet profile.
 
 ## 13. Importing from MSI Afterburner
 
@@ -275,7 +277,7 @@ Settings → **Import…** finds Afterburner's profile for your card and shows e
 
 ![The Afterburner import dialog](images/import.png)
 
-| Afterburner | GPTuner |
+| Afterburner | GPU Clocksmith |
 | --- | --- |
 | Core and memory offsets | Core and memory offsets (memory units checked on first apply) |
 | VF curve | Per-point curve (a flat offset becomes a core offset) |
@@ -290,18 +292,18 @@ Not imported: Afterburner hotkeys, RivaTuner overlay settings, and curve lock da
 
 | Location | Contents |
 | --- | --- |
-| `%AppData%\GPTuner\settings.json` | All settings, profiles and test results |
-| `%AppData%\GPTuner\errors.log`, `migration.log` | Errors and migration log |
-| `%AppData%\GPTuner\curve-diagnostic_<date>.txt` | Curve diagnostic reports |
-| `%AppData%\GPTuner\perf\` | Recordings, until compared |
-| `Documents\GPTuner Logs\` | CSV logs |
+| `%AppData%\GPU Clocksmith\settings.json` | All settings, profiles and test results |
+| `%AppData%\GPU Clocksmith\errors.log`, `migration.log` | Errors and migration log |
+| `%AppData%\GPU Clocksmith\curve-diagnostic_<date>.txt` | Curve diagnostic reports |
+| `%AppData%\GPU Clocksmith\perf\` | Recordings, until compared |
+| `Documents\GPU Clocksmith Logs\` | CSV logs |
 
 **Light on resources:** every reading is cheap (filtered frame capture, one counter query per reading, HWiNFO kept open), the reading thread runs below normal priority, and the window's page sleeps in the tray. Numbers always use "." as the decimal point.
 
 **Building:**
 
 1. `winget install Microsoft.DotNet.SDK.8` and `winget install JRSoftware.InnoSetup`.
-2. Run `build.bat` → `publish\GPTuner.exe` and `dist\GPTuner-Setup-<version>.exe`.
+2. Run `build.bat` → `publish\GPUClocksmith.exe` and `dist\GPU-Clocksmith-Setup-<version>.exe`.
 3. `version.txt` holds the version; `bump.bat` raises it.
 
 Optional signing: copy `sign.example.bat` to `sign.local.bat` with your certificate, and `build.bat` signs the exe, installer and uninstaller. See `SIGNING.md`.
@@ -312,7 +314,7 @@ Optional signing: copy `sign.example.bat` to `sign.local.bat` with your certific
 | Overlay is a black box | Overlay → Compatibility window |
 | No FPS | Bring the game to the front; check the exclude list |
 | Unstable after applying | Crash guard reverts; or start with `--read-only` and Reset |
-| "N settings not applied" | Open the pill; another tuner may be overriding GPTuner |
+| "N settings not applied" | Open the pill; another tuner may be overriding GPU Clocksmith |
 | Memory test: WebGPU unavailable | Update the WebView2 Runtime |
 
 **Limits:** non-NVIDIA cards are monitor-only; exclusive fullscreen hides the overlay; CPU temperatures need HWiNFO; curve editing needs the self-test to pass.

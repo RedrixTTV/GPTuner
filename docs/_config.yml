@@ -1,9 +1,9 @@
-# GitHub Pages site for GPTuner: https://redrixttv.github.io/GPTuner/
+# GitHub Pages site for GPU Clocksmith: https://redrixttv.github.io/GPU-Clocksmith/
 # index.html is the landing page; GUIDE.md is published as GUIDE.html.
-title: GPTuner
+title: GPU Clocksmith
 description: Free, open-source GPU tuner for Windows - overclock and undervolt NVIDIA GPUs, V/F curve editor, fan control, in-game FPS overlay and VRAM test. An MSI Afterburner alternative.
 url: https://redrixttv.github.io
-baseurl: /GPTuner
+baseurl: /GPU-Clocksmith
 author: RedrixTTV
 lang: en
 theme: jekyll-theme-primer
@@ -15,8 +15,8 @@ plugins:
 defaults:
   - scope: { path: "GUIDE.md" }
     values:
-      title: "GPTuner Guide - GPU overclocking, undervolting, fan control and FPS overlay"
-      description: "Complete guide to GPTuner: tuning, V/F curve editor, fan curves, monitoring, VRAM test, overlay, benchmark compare, settings and troubleshooting."
+      title: "GPU Clocksmith Guide - GPU overclocking, undervolting, fan control and FPS overlay"
+      description: "Complete guide to GPU Clocksmith: tuning, V/F curve editor, fan curves, monitoring, VRAM test, overlay, benchmark compare, settings and troubleshooting."
       image: /social-preview.png
   - scope: { path: "googleb42c13587769a7fe.html" }
     values:

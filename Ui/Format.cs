@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace GPTuner.Ui
+namespace GpuClocksmith.Ui
 {
     /// <summary>Text helpers ported one-to-one from app.js, so native and web pages word things the same way.</summary>
     internal static class Format
@@ -21,7 +21,7 @@ namespace GPTuner.Ui
             return Regex.Replace(s, @"\(TM\)|\(R\)", "", RegexOptions.IgnoreCase);
         }
 
-        /// <summary>gpuSubtitle(): "NVIDIA · Discrete · 16 GB", plus " · monitor only" for cards GPTuner can't tune.</summary>
+        /// <summary>gpuSubtitle(): "NVIDIA · Discrete · 16 GB", plus " · monitor only" for cards GPU Clocksmith can't tune.</summary>
         public static string GpuSubtitle(JsonElement g, bool forceTunable = false)
         {
             string kind = g.Bool("integrated") ? "Integrated" : "Discrete";

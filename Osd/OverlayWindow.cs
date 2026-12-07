@@ -10,7 +10,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 
-namespace GPTuner.Osd
+namespace GpuClocksmith.Osd
 {
     public sealed class OsdLine
     {
@@ -112,7 +112,7 @@ namespace GPTuner.Osd
         public OverlayWindow(bool compatible = false)
         {
             Compatible = compatible;
-            Title = "GPTuner OSD";
+            Title = "GPU Clocksmith OSD";
             WindowStyle = WindowStyle.None;
             AllowsTransparency = compatible;
             Background = Brushes.Transparent;

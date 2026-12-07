@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-namespace GPTuner.Gpu
+namespace GpuClocksmith.Gpu
 {
     public sealed class ProbeSummary
     {
@@ -58,8 +58,8 @@ namespace GPTuner.Gpu
             var r = new StringBuilder();
             void L(string s = "") => r.AppendLine(s);
 
-            L("GPTuner voltage/frequency curve diagnostic (READ-ONLY: nothing on the GPU was changed)");
-            L($"GPTuner {appVersion} · {DateTime.Now:yyyy-MM-dd HH:mm:ss} · {Environment.OSVersion.VersionString} · {(Environment.Is64BitProcess ? "64-bit" : "32-bit")}");
+            L("GPU Clocksmith voltage/frequency curve diagnostic (READ-ONLY: nothing on the GPU was changed)");
+            L($"GPU Clocksmith {appVersion} · {DateTime.Now:yyyy-MM-dd HH:mm:ss} · {Environment.OSVersion.VersionString} · {(Environment.Is64BitProcess ? "64-bit" : "32-bit")}");
             L("Layouts and function IDs: nvapi-rs (github.com/arcnmx/nvapi-rs).");
             L(new string('=', 78));
 

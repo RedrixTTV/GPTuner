@@ -4,7 +4,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace GPTuner.Gpu
+namespace GpuClocksmith.Gpu
 {
     /// <summary>
     /// Access to NVIDIA's driver interface (nvapi64.dll, installed with every driver).

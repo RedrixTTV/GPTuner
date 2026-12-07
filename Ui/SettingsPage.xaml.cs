@@ -8,7 +8,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 
-namespace GPTuner.Ui
+namespace GpuClocksmith.Ui
 {
     /// <summary>
     /// Settings, drawn natively. It reads the host's "state" message (the same one the web page gets) and sends
@@ -41,7 +41,7 @@ namespace GPTuner.Ui
         public const string SupportUrl = "https://buymeacoffee.com/redrixgt";
 
         /// <summary>
-        /// Opens the support page in the user's browser. GPTuner runs as administrator, so the link is handed
+        /// Opens the support page in the user's browser. GPU Clocksmith runs as administrator, so the link is handed
         /// to Explorer, which opens it in the normal (not elevated) browser.
         /// </summary>
         private void OpenSupportLink()
@@ -149,7 +149,7 @@ namespace GPTuner.Ui
                 ImportBtn.IsEnabled = g.Bool("tunable");
 
                 string version = s.Str("version");
-                AboutVersion.Text = $"GPTuner version {version}" + (s.Bool("admin") ? "" : " · not running as administrator: changes and frame rates are unavailable");
+                AboutVersion.Text = $"GPU Clocksmith version {version}" + (s.Bool("admin") ? "" : " · not running as administrator: changes and frame rates are unavailable");
             }
             finally { rendering = false; }
         }
@@ -232,7 +232,7 @@ namespace GPTuner.Ui
                 {
                     Style = (Style)FindResource("Switch"),
                     IsChecked = !ignored,
-                    ToolTip = ignored ? "Show this card in GPTuner" : "Hide this card and leave it alone",
+                    ToolTip = ignored ? "Show this card in GPU Clocksmith" : "Hide this card and leave it alone",
                     Margin = new Thickness(24, 0, 0, 0)
                 };
                 System.Windows.Automation.AutomationProperties.SetName(sw, "Show " + name);

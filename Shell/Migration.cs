@@ -5,22 +5,29 @@ using System.Linq;
 using System.Text.Json;
 using Microsoft.Win32;
 
-namespace GPTuner.Shell
+namespace GpuClocksmith.Shell
 {
     /// <summary>
-    /// Brings settings from older GPTuner installs into the current location (%AppData%\GPTuner, where
-    /// settings and profiles live) and clears what older installs left behind:
+    /// Brings settings from older installs into the current location (%AppData%\GPU Clocksmith, where
+    /// settings and profiles live) and clears what older installs left behind. The app was called GPTuner
+    /// before 1.6.0, so both names are recognised:
+    ///  • %AppData%\GPTuner (settings, profiles, curve calibrations, recordings) is copied whole into the new
+    ///    folder when there is no current settings file, and its settings.json renamed to settings.json.migrated;
     ///  • settings.json found next to the exe, in Program Files, LocalAppData, ProgramData, an old per-user
     ///    install folder or Documents is copied in when there is no current one (the newest wins). The old
     ///    file is then renamed to settings.json.migrated, so nothing is ever lost;
-    ///  • old program folders (a GPTuner.exe that isn't this one) and their WebView2 caches are removed;
-    ///  • "Run" registry entries are replaced by the sign-in task GPTuner uses now (start-with-Windows stays on);
-    ///  • GPTuner shortcuts whose target no longer exists are removed.
+    ///  • old program folders (a GPTuner.exe or GPUClocksmith.exe that isn't this one) and their WebView2 caches are removed;
+    ///  • "Run" registry entries and the old "GPTuner" sign-in task are replaced by the current sign-in task
+    ///    (start-with-Windows stays on);
+    ///  • shortcuts under either name whose target no longer exists are removed.
     /// Runs once per version; everything is logged to migration.log.
     /// </summary>
     internal static class Migration
     {
         private static readonly string[] SettingsNames = { "settings.json", "config.json", "gptuner.json" };
+        /// <summary>Every name the program has had, newest first. Files, folders, shortcuts and processes go by these.</summary>
+        private static readonly string[] Names = { "GPU Clocksmith", "GPTuner" };
+        private static readonly string[] ExeNames = { "GPUClocksmith.exe", "GPTuner.exe" };
         private static readonly string[] KnownKeys = { "Profiles", "Osd", "AppliedByGpu", "FanCurve", "Hotkeys", "SelectedGpu" };
 
         public static void Run(string version)
@@ -33,7 +40,7 @@ namespace GPTuner.Shell
             }
             catch { /* run it again */ }
 
-            var log = new List<string> { $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  GPTuner {version}" };
+            var log = new List<string> { $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  GPU Clocksmith {version}" };
             void Step(string what, Action a)
             {
                 try { a(); }
@@ -43,9 +50,11 @@ namespace GPTuner.Shell
             string? exeDir = Path.GetDirectoryName(Environment.ProcessPath);
             var oldFolders = OldFolders(exeDir).ToList();
 
+            Step("renamed app", () => CopyRenamedFolder(target, log));
             Step("settings", () => MigrateSettings(target, oldFolders, log));
             Step("old program folders", () => RemoveOldPrograms(target, exeDir, oldFolders, log));
             Step("startup entries", () => ReplaceRunKeys(log));
+            Step("old sign-in task", () => ReplaceOldTask(log));
             Step("shortcuts", () => RemoveDeadShortcuts(log));
 
             try
@@ -58,20 +67,57 @@ namespace GPTuner.Shell
             catch { /* not fatal */ }
         }
 
-        /// <summary>Every place an older GPTuner may have kept its files, except the current settings folder.</summary>
+        /// <summary>
+        /// 1.6.0 renamed GPTuner to GPU Clocksmith, and the settings folder with it. The whole old folder is
+        /// copied (profiles, curve calibrations, recordings, logs), except its browser cache, as long as the
+        /// new folder has no settings yet. The old settings file is then set aside so it isn't imported twice.
+        /// </summary>
+        private static void CopyRenamedFolder(string target, List<string> log)
+        {
+            string old = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GPTuner");
+            string oldSettings = Path.Combine(old, "settings.json");
+            if (!File.Exists(oldSettings) || File.Exists(Path.Combine(target, "settings.json"))) return;
+
+            Directory.CreateDirectory(target);
+            CopyTree(old, target, top: true);
+            log.Add($"  renamed app: copied {old} to {target}");
+            File.Delete(Path.Combine(target, "migration.txt"));    // the old version's marker
+            try { File.Move(oldSettings, oldSettings + ".migrated"); log.Add($"  renamed app: renamed {oldSettings} -> settings.json.migrated"); }
+            catch (Exception ex) { log.Add($"  renamed app: couldn't rename {oldSettings}: {ex.Message}"); }
+        }
+
+        private static void CopyTree(string from, string to, bool top)
+        {
+            Directory.CreateDirectory(to);
+            foreach (var f in Directory.EnumerateFiles(from))
+            {
+                string dest = Path.Combine(to, Path.GetFileName(f));
+                if (!File.Exists(dest)) File.Copy(f, dest);
+            }
+            foreach (var d in Directory.EnumerateDirectories(from))
+            {
+                string name = Path.GetFileName(d);
+                if (top && (name.Equals("WebView2", StringComparison.OrdinalIgnoreCase) || name.Equals("WebView2-gpu", StringComparison.OrdinalIgnoreCase)
+                            || name.Equals("EBWebView", StringComparison.OrdinalIgnoreCase))) continue;
+                CopyTree(d, Path.Combine(to, name), top: false);
+            }
+        }
+
+        /// <summary>Every place an older install may have kept its files, except the current settings folder.</summary>
         private static IEnumerable<string> OldFolders(string? exeDir)
         {
             string Sf(Environment.SpecialFolder f) => Environment.GetFolderPath(f);
-            var list = new List<string?>
+            var list = new List<string?> { exeDir };
+            foreach (var n in Names)
             {
-                exeDir,
-                Path.Combine(Sf(Environment.SpecialFolder.ProgramFiles), "GPTuner"),
-                Path.Combine(Sf(Environment.SpecialFolder.ProgramFilesX86), "GPTuner"),
-                Path.Combine(Sf(Environment.SpecialFolder.LocalApplicationData), "GPTuner"),
-                Path.Combine(Sf(Environment.SpecialFolder.LocalApplicationData), "Programs", "GPTuner"),
-                Path.Combine(Sf(Environment.SpecialFolder.CommonApplicationData), "GPTuner"),
-                Path.Combine(Sf(Environment.SpecialFolder.MyDocuments), "GPTuner"),
-            };
+                list.Add(Path.Combine(Sf(Environment.SpecialFolder.ProgramFiles), n));
+                list.Add(Path.Combine(Sf(Environment.SpecialFolder.ProgramFilesX86), n));
+                list.Add(Path.Combine(Sf(Environment.SpecialFolder.LocalApplicationData), n));
+                list.Add(Path.Combine(Sf(Environment.SpecialFolder.LocalApplicationData), "Programs", n));
+                list.Add(Path.Combine(Sf(Environment.SpecialFolder.CommonApplicationData), n));
+                list.Add(Path.Combine(Sf(Environment.SpecialFolder.MyDocuments), n));
+                list.Add(Path.Combine(Sf(Environment.SpecialFolder.ApplicationData), n));
+            }
             string current = Norm(AppSettings.Folder);
             return list.Where(p => !string.IsNullOrEmpty(p))
                        .Select(p => Norm(p!))
@@ -81,7 +127,7 @@ namespace GPTuner.Shell
 
         private static string Norm(string p) => Path.GetFullPath(p).TrimEnd('\\');
 
-        /// <summary>A file counts as old GPTuner settings only if it's a JSON object with GPTuner's own keys.</summary>
+        /// <summary>A file counts as old settings only if it's a JSON object with the app's own keys.</summary>
         private static bool LooksLikeSettings(string file)
         {
             try
@@ -126,7 +172,7 @@ namespace GPTuner.Shell
         }
 
         /// <summary>
-        /// Removes old program folders: ones with a GPTuner.exe that isn't the running one. The folder the
+        /// Removes old program folders: ones with a GPTuner.exe or GPUClocksmith.exe that isn't the running one. The folder the
         /// installer manages (this exe's folder) is never touched, and nor is the settings folder.
         /// </summary>
         private static void RemoveOldPrograms(string target, string? exeDir, List<string> oldFolders, List<string> log)
@@ -137,7 +183,7 @@ namespace GPTuner.Shell
                 if (me != null && dir.Equals(me, StringComparison.OrdinalIgnoreCase)) continue;
 
                 // An old copy of the program.
-                if (File.Exists(Path.Combine(dir, "GPTuner.exe")))
+                if (ExeNames.Any(e => File.Exists(Path.Combine(dir, e))))
                 {
                     if (IsRunningFrom(dir)) { log.Add($"  program: {dir} is in use, left for next time"); continue; }
                     // Keep anything that isn't the program itself (a renamed settings file, logs).
@@ -168,7 +214,7 @@ namespace GPTuner.Shell
             try
             {
                 int me = Environment.ProcessId;
-                foreach (var p in System.Diagnostics.Process.GetProcessesByName("GPTuner"))
+                foreach (var p in ExeNames.SelectMany(e => System.Diagnostics.Process.GetProcessesByName(Path.GetFileNameWithoutExtension(e))))
                 {
                     using (p)
                     {
@@ -202,8 +248,8 @@ namespace GPTuner.Shell
                     foreach (var name in key.GetValueNames())
                     {
                         string data = key.GetValue(name)?.ToString() ?? "";
-                        if (name.Equals("GPTuner", StringComparison.OrdinalIgnoreCase)
-                            || data.Contains("GPTuner.exe", StringComparison.OrdinalIgnoreCase))
+                        if (Names.Any(n => name.Equals(n, StringComparison.OrdinalIgnoreCase))
+                            || ExeNames.Any(e => data.Contains(e, StringComparison.OrdinalIgnoreCase)))
                         {
                             key.DeleteValue(name, throwOnMissingValue: false);
                             hadOne = true;
@@ -220,7 +266,19 @@ namespace GPTuner.Shell
             }
         }
 
-        /// <summary>Removes GPTuner shortcuts (desktop, Start menu, Startup folder) that point to a missing file.</summary>
+        /// <summary>
+        /// Before 1.6.0 the sign-in task was called "GPTuner" and started GPTuner.exe. If it exists, start-with-Windows
+        /// was on: the old task is removed and the current one created in its place.
+        /// </summary>
+        private static void ReplaceOldTask(List<string> log)
+        {
+            if (!StartupTask.Exists("GPTuner")) return;
+            StartupTask.Delete("GPTuner");
+            string? err = StartupTask.IsEnabled() ? null : StartupTask.Set(true);
+            log.Add(err == null ? "  startup: replaced the old GPTuner sign-in task" : "  startup: " + err);
+        }
+
+        /// <summary>Removes shortcuts under either name (desktop, Start menu, Startup folder) that point to a missing file.</summary>
         private static void RemoveDeadShortcuts(List<string> log)
         {
             Type? shellType = Type.GetTypeFromProgID("WScript.Shell");
@@ -243,8 +301,8 @@ namespace GPTuner.Shell
                 {
                     if (string.IsNullOrEmpty(root) || !Directory.Exists(root)) continue;
                     var links = Directory.EnumerateFiles(root, "*.lnk", deep ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly)
-                                         .Where(f => Path.GetFileName(f).Contains("GPTuner", StringComparison.OrdinalIgnoreCase)
-                                                     || (Path.GetDirectoryName(f) ?? "").EndsWith("GPTuner", StringComparison.OrdinalIgnoreCase))
+                                         .Where(f => Names.Any(n => Path.GetFileName(f).Contains(n, StringComparison.OrdinalIgnoreCase)
+                                                     || (Path.GetDirectoryName(f) ?? "").EndsWith(n, StringComparison.OrdinalIgnoreCase)))
                                          .ToList();
                     foreach (var lnk in links)
                     {

@@ -4,7 +4,7 @@ using System.IO;
 using System.IO.MemoryMappedFiles;
 using System.Text;
 
-namespace GPTuner.Monitoring
+namespace GpuClocksmith.Monitoring
 {
     public sealed class HwReading
     {

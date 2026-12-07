@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using GPTuner.Gpu;
-using GPTuner.Monitoring;
+using GpuClocksmith.Gpu;
+using GpuClocksmith.Monitoring;
 
-namespace GPTuner
+namespace GpuClocksmith
 {
     /// <summary>Settings for one fan when the fans are controlled separately.</summary>
     public sealed class FanSetting
@@ -190,7 +190,7 @@ namespace GPTuner
         }
     }
 
-    /// <summary>Saved to %AppData%\GPTuner\settings.json.</summary>
+    /// <summary>Saved to %AppData%\GPU Clocksmith\settings.json.</summary>
     public sealed class MemTestResult
     {
         public DateTime At { get; set; }
@@ -210,7 +210,7 @@ namespace GPTuner
         public const int ProfileCount = 5;
 
         public static string Folder =>
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GPTuner");
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GPU Clocksmith");
 
         private static string FilePath => Path.Combine(Folder, "settings.json");
 
@@ -219,14 +219,14 @@ namespace GPTuner
 
         /// <summary>
         /// On/off choices from Settings → Graphics cards, by GpuEntry.Key. A card with no entry uses its default:
-        /// on for cards GPTuner can tune, off for monitor-only cards (see GpuDefaultOn). Off = never shown, read,
+        /// on for cards GPU Clocksmith can tune, off for monitor-only cards (see GpuDefaultOn). Off = never shown, read,
         /// tuned or fan-controlled.
         /// </summary>
         public Dictionary<string, bool> GpuEnabled { get; set; } = new Dictionary<string, bool>();
 
         /// <summary>
         /// Tunable cards start on, monitor-only cards start off. A PC with no tunable card at all starts with
-        /// its discrete cards on (or every card, if it has none), so GPTuner isn't empty on first run.
+        /// its discrete cards on (or every card, if it has none), so GPU Clocksmith isn't empty on first run.
         /// </summary>
         public static bool GpuDefaultOn(GpuEntry g, IReadOnlyList<GpuEntry> all)
         {
@@ -254,7 +254,7 @@ namespace GPTuner
 
         public Profile?[] Profiles { get; set; } = new Profile?[ProfileCount];
 
-        /// <summary>The card's own temperature target, read before GPTuner ever changed it.</summary>
+        /// <summary>The card's own temperature target, read before GPU Clocksmith ever changed it.</summary>
         public Dictionary<string, int> FactoryTempLimit { get; set; } = new Dictionary<string, int>();
 
         public OsdSettings Osd { get; set; } = new OsdSettings();
@@ -271,7 +271,7 @@ namespace GPTuner
         public Dictionary<string, double> MemScale { get; set; } = new Dictionary<string, double>();
 
         /// <summary>Voltage/frequency curve self-test results per GPU (by UUID).</summary>
-        public Dictionary<string, GPTuner.Gpu.VfCalibration> VfCalibrations { get; set; } = new Dictionary<string, GPTuner.Gpu.VfCalibration>();
+        public Dictionary<string, GpuClocksmith.Gpu.VfCalibration> VfCalibrations { get; set; } = new Dictionary<string, GpuClocksmith.Gpu.VfCalibration>();
 
         public int PollMs { get; set; } = 1000;
         public bool LogEnabled { get; set; }
@@ -286,7 +286,7 @@ namespace GPTuner
         /// <summary>Go back to the previous settings if the display driver crashes soon after an apply.</summary>
         public bool CrashGuard { get; set; } = true;
 
-        /// <summary>Seconds after sign-in before GPTuner starts (Start with Windows).</summary>
+        /// <summary>Seconds after sign-in before GPU Clocksmith starts (Start with Windows).</summary>
         public int StartupDelaySec { get; set; } = 10;
 
         public bool CloseToTray { get; set; } = true;
@@ -305,7 +305,7 @@ namespace GPTuner
         public bool AutoReapply { get; set; }
 
         public static string DefaultLogFolder =>
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "GPTuner Logs");
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "GPU Clocksmith Logs");
 
         public static readonly string[] HotkeyIds = { "osd", "profile1", "profile2", "profile3", "profile4", "profile5", "reset", "nextGpu", "curve", "boostLock", "perfRecord" };
 
@@ -376,7 +376,7 @@ namespace GPTuner
             StartupDelaySec = Math.Clamp(StartupDelaySec, 0, 300);
             Graphs = (Graphs ?? new List<string>()).Where(Metrics.IsKnown).Distinct().Take(64).ToList();
             MemScale ??= new Dictionary<string, double>();
-            VfCalibrations ??= new Dictionary<string, GPTuner.Gpu.VfCalibration>();
+            VfCalibrations ??= new Dictionary<string, GpuClocksmith.Gpu.VfCalibration>();
             if (string.IsNullOrWhiteSpace(LogFolder)) LogFolder = DefaultLogFolder;
         }
 

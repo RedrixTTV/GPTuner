@@ -1,6 +1,6 @@
 # Third-party notices and credits
 
-GPTuner is licensed under the GNU General Public License v3.0 (see [LICENSE](LICENSE)). It uses, or was informed by, the following third-party work. Each remains under its own licence.
+GPU Clocksmith is licensed under the GNU General Public License v3.0 (see [LICENSE](LICENSE)). It uses, or was informed by, the following third-party work. Each remains under its own licence.
 
 ## Packages bundled in the built app
 
@@ -12,28 +12,28 @@ GPTuner is licensed under the GNU General Public License v3.0 (see [LICENSE](LIC
 | System.Diagnostics.EventLog | .NET Foundation | MIT | Crash guard (display-driver events) |
 | Microsoft.Win32.SystemEvents | .NET Foundation | MIT | Sleep and resume notifications |
 
-The licence text of each package ships inside its NuGet package. The WebView2 SDK, including its redistributable `WebView2Loader.dll`, is under a BSD 3-Clause licence. The TraceEvent package also contains two closed-source Microsoft helper DLLs (`KernelTraceControl.dll`, `msdia140.dll`); GPTuner's frame capture never uses them, so the build leaves them out and the CI build checks that they are absent. Every file bundled in GPTuner is therefore under an open-source licence.
+The licence text of each package ships inside its NuGet package. The WebView2 SDK, including its redistributable `WebView2Loader.dll`, is under a BSD 3-Clause licence. The TraceEvent package also contains two closed-source Microsoft helper DLLs (`KernelTraceControl.dll`, `msdia140.dll`); GPU Clocksmith's frame capture never uses them, so the build leaves them out and the CI build checks that they are absent. Every file bundled in GPU Clocksmith is therefore under an open-source licence.
 
 ## Not bundled, called at run time
 
 | Component | Notes |
 |---|---|
-| NVIDIA NVML (`nvml.dll`) and NVAPI (`nvapi64.dll`) | Installed with the NVIDIA display driver. GPTuner does not include or redistribute any NVIDIA file. |
+| NVIDIA NVML (`nvml.dll`) and NVAPI (`nvapi64.dll`) | Installed with the NVIDIA display driver. GPU Clocksmith does not include or redistribute any NVIDIA file. |
 | Microsoft Edge WebView2 Runtime | Part of Windows 11; installed separately on Windows 10. |
-| HWiNFO shared memory | Read only when the user runs HWiNFO with "Shared Memory Support" on. GPTuner reads the sizes and offsets HWiNFO writes into its own header; no HWiNFO code is included. If GPTuner is ever sold, check HWiNFO's terms for commercial use of its shared memory first. |
+| HWiNFO shared memory | Read only when the user runs HWiNFO with "Shared Memory Support" on. GPU Clocksmith reads the sizes and offsets HWiNFO writes into its own header; no HWiNFO code is included. If GPU Clocksmith is ever sold, check HWiNFO's terms for commercial use of its shared memory first. |
 
 ## Interface information from other projects
 
-| Project | Licence | What GPTuner uses |
+| Project | Licence | What GPU Clocksmith uses |
 |---|---|---|
-| [nvapi-rs](https://github.com/arcnmx/nvapi-rs) by arcnmx | MIT | The function IDs and structure layouts of NVAPI functions that NVIDIA does not publish (voltage/frequency curve, voltage, P-states, fan tachometer). No code was copied. These interfaces were originally worked out by the authors of nvapi-rs and similar projects; GPTuner relies on that published work and does no reverse engineering of its own. |
+| [nvapi-rs](https://github.com/arcnmx/nvapi-rs) by arcnmx | MIT | The function IDs and structure layouts of NVAPI functions that NVIDIA does not publish (voltage/frequency curve, voltage, P-states, fan tachometer). No code was copied. These interfaces were originally worked out by the authors of nvapi-rs and similar projects; GPU Clocksmith relies on that published work and does no reverse engineering of its own. |
 | [msiaf / aiup](https://github.com/hekmon/aiup) by hekmon | MIT | The documented layout of MSI Afterburner's curve (`VFCurve`) and fan-curve data, for the Afterburner import. No code was copied. |
 
-The MIT licence of both projects requires their copyright notice to accompany copies of their software. No part of their software is copied into GPTuner; they are credited here because GPTuner depends on the information they published.
+The MIT licence of both projects requires their copyright notice to accompany copies of their software. No part of their software is copied into GPU Clocksmith; they are credited here because GPU Clocksmith depends on the information they published.
 
 ## Platform interfaces
 
-Function signatures and structure layouts of public Windows and NVIDIA APIs (D3DKMT adapter queries, PDH counters, Task Scheduler XML, Event Tracing for Windows provider GUIDs and event IDs, NVML functions) are declared in GPTuner's own code from the vendors' public documentation, as any program calling those APIs must. No header files or SDK code are included.
+Function signatures and structure layouts of public Windows and NVIDIA APIs (D3DKMT adapter queries, PDH counters, Task Scheduler XML, Event Tracing for Windows provider GUIDs and event IDs, NVML functions) are declared in GPU Clocksmith's own code from the vendors' public documentation, as any program calling those APIs must. No header files or SDK code are included.
 
 ## Build tools (not distributed)
 
@@ -45,8 +45,8 @@ Function signatures and structure layouts of public Windows and NVIDIA APIs (D3D
 
 ## Original work
 
-Everything else in this repository was written for GPTuner: the C# code, the XAML theme and control templates, the HTML, CSS and JavaScript, every icon (hand-drawn SVG and XAML paths), the app icon and the installer script. No code was copied from MSI Afterburner, RivaTuner, HWiNFO, NVIDIA SDKs or any other closed-source product, and no application was decompiled or disassembled to make it. Fonts are the Windows system fonts (Segoe UI); none are bundled.
+Everything else in this repository was written for GPU Clocksmith: the C# code, the XAML theme and control templates, the HTML, CSS and JavaScript, every icon (hand-drawn SVG and XAML paths), the app icon and the installer script. No code was copied from MSI Afterburner, RivaTuner, HWiNFO, NVIDIA SDKs or any other closed-source product, and no application was decompiled or disassembled to make it. Fonts are the Windows system fonts (Segoe UI); none are bundled.
 
 ## Trademarks
 
-NVIDIA, GeForce, NVML and NVAPI are trademarks of NVIDIA Corporation. MSI Afterburner is a product of Micro-Star International. RivaTuner is a product of Guru3D. HWiNFO is a product of Martin Malik / REALiX. AMD, Radeon, Intel and Arc are trademarks of their owners. GPTuner is not affiliated with or endorsed by any of them; names are used only to describe compatibility.
+NVIDIA, GeForce, NVML and NVAPI are trademarks of NVIDIA Corporation. MSI Afterburner is a product of Micro-Star International. RivaTuner is a product of Guru3D. HWiNFO is a product of Martin Malik / REALiX. AMD, Radeon, Intel and Arc are trademarks of their owners. GPU Clocksmith is not affiliated with or endorsed by any of them; names are used only to describe compatibility.

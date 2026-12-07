@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using GPTuner.Gpu;
+using GpuClocksmith.Gpu;
 using Microsoft.Win32;
 
-namespace GPTuner.Import
+namespace GpuClocksmith.Import
 {
     public sealed class AbImportResult
     {
@@ -96,7 +96,7 @@ namespace GPTuner.Import
                 {
                     result.FanCurve = ParseFanCurve(hex.Trim());
                     if (result.FanCurve == null)
-                        result.Notes.Add("Afterburner's fan curve is in a format GPTuner doesn't recognise, so your current GPTuner curve was kept.");
+                        result.Notes.Add("Afterburner's fan curve is in a format GPU Clocksmith doesn't recognise, so your current GPU Clocksmith curve was kept.");
                 }
             }
             else if (mainConfig == null)
@@ -117,7 +117,7 @@ namespace GPTuner.Import
             return result;
         }
 
-        /// <summary>One Afterburner section → GPTuner settings. Null when the section is empty.</summary>
+        /// <summary>One Afterburner section → GPU Clocksmith settings. Null when the section is empty.</summary>
         private static TuneState? ToState(Dictionary<string, string> s, TuneState current, int? factoryTemp, GpuLimits? limits,
                                           bool swFan, List<FanPoint>? curve, HashSet<string> notes)
         {

@@ -3,7 +3,7 @@
 const $ = sel => document.querySelector(sel);
 const $$ = sel => Array.from(document.querySelectorAll(sel));
 
-// Embedded in GPTuner's native window (index.html?embed=1&native=settings,…): the native sidebar is used,
+// Embedded in GPU Clocksmith's native window (index.html?embed=1&native=settings,…): the native sidebar is used,
 // and pages already drawn natively are handed back to it.
 const PAGE_PARAMS = new URLSearchParams(location.search);
 const EMBED = PAGE_PARAMS.get('embed') === '1';
@@ -466,7 +466,7 @@ function renderFan() {
   $$('#fanMode button').forEach(b => { b.disabled = !(l && (l.canFan || b.dataset.mode === 'auto')); });
   drawMiniCurve();
   const using = state.applied.fanMode === 'curve';
-  $('#curveStatus').textContent = using ? 'In use now: GPTuner is running this curve.' : 'Used when the fan mode is Curve.';
+  $('#curveStatus').textContent = using ? 'In use now: GPU Clocksmith is running this curve.' : 'Used when the fan mode is Curve.';
   $('#useCurveBtn').disabled = f.mode === 'curve';
   $('#useCurveBtn').textContent = f.mode === 'curve' ? (using ? 'Curve in use' : 'Curve selected') : 'Use this curve';
 }
@@ -486,7 +486,7 @@ function renderFanTabs() {
   hint.hidden = false;
   hint.textContent = rpmCount > n
     ? `The driver exposes ${n} fan control channels for ${rpmCount} fans, so two fans share a channel and always run together.`
-    : `The driver exposes ${n} fan control channels. If your card has 3 fans, two of them share a channel and run together: that's how the board is wired, not a GPTuner limit.`;
+    : `The driver exposes ${n} fan control channels. If your card has 3 fans, two of them share a channel and run together: that's how the board is wired, not a GPU Clocksmith limit.`;
   if (btns.dataset.html !== html) {
     btns.innerHTML = html;
     btns.dataset.html = html;
@@ -1138,7 +1138,7 @@ function renderSettings(s) {
 
   renderHotkeys();
   $('#navVersion').textContent = s.version ? 'v' + s.version : '';
-  $('#aboutVersion').textContent = `GPTuner version ${s.version || ''}` + (s.admin ? '' : ' · not running as administrator: changes and frame rates are unavailable');
+  $('#aboutVersion').textContent = `GPU Clocksmith version ${s.version || ''}` + (s.admin ? '' : ' · not running as administrator: changes and frame rates are unavailable');
 }
 
 // ---------- GPU switcher (bottom left) ----------
@@ -1179,7 +1179,7 @@ function renderGpuSwitch(s) {
   }));
 }
 
-// ---------- Settings: graphics cards GPTuner uses ----------
+// ---------- Settings: graphics cards GPU Clocksmith uses ----------
 
 function gpuUseNote(g) {
   const kind = g.tunable ? 'Tuning + monitoring' : 'Monitor only';
@@ -1196,7 +1196,7 @@ function renderGpuList(s) {
         <span class="vendor-chip ${g.vendor}">${VENDOR_CHIP[g.vendor] || 'GPU'}</span>
         <div class="row-text"><span>${escapeHtml(shortName(g.name))}</span><small class="hint">${escapeHtml(gpuSubtitle(Object.assign({}, g, { tunable: true })))} · ${escapeHtml(gpuUseNote(g))}</small></div>
       </div>
-      <label class="switch" title="${g.ignored ? 'Show this card in GPTuner' : 'Hide this card and leave it alone'}"><input type="checkbox" data-key="${escapeHtml(g.key)}" ${g.ignored ? '' : 'checked'} aria-label="Show ${escapeHtml(g.name)}"><span class="track"><span class="thumb"></span></span></label>
+      <label class="switch" title="${g.ignored ? 'Show this card in GPU Clocksmith' : 'Hide this card and leave it alone'}"><input type="checkbox" data-key="${escapeHtml(g.key)}" ${g.ignored ? '' : 'checked'} aria-label="Show ${escapeHtml(g.name)}"><span class="track"><span class="thumb"></span></span></label>
     </div>`).join('');
   list.querySelectorAll('input[data-key]').forEach(i => i.addEventListener('change', () =>
     send({ type: 'ignoreGpu', key: i.dataset.key, value: !i.checked })));
@@ -1273,7 +1273,7 @@ $('#boostLockBtn').addEventListener('click', e => {
   $('#boostMhz').max = state.limits ? Math.max(state.limits.clockMax, peak) : 4000;
   const viaPoint = state.vf && state.vf.status === 'ready' && state.vf.canLock;
   $('#boostHint').textContent = `Peak with your applied settings: ${peak} MHz` + (state.applied.tune.maxClock ? ` (capped at ${state.applied.tune.maxClock} MHz)` : '') + '. '
-    + (viaPoint ? 'GPTuner holds the lowest curve point that reaches this clock, so the card stays at that voltage and clock (like Afterburner\'s L key). Power and temperature limits can still pull it down.'
+    + (viaPoint ? 'GPU Clocksmith holds the lowest curve point that reaches this clock, so the card stays at that voltage and clock (like Afterburner\'s L key). Power and temperature limits can still pull it down.'
                 : 'Uses the driver\'s clock lock. Power and temperature limits can still pull it down.');
   pop.hidden = false;
   $('#boostMhz').focus();
@@ -1553,7 +1553,7 @@ function renderImportPreview(m) {
   html += row('Startup', m.startup, 'Not set in Afterburner');
   m.profiles.forEach((p, i) => {
     const existing = state.profiles[i];
-    html += row('Profile ' + (i + 1), p, existing ? 'Empty in Afterburner: your GPTuner profile stays' : 'Empty in Afterburner');
+    html += row('Profile ' + (i + 1), p, existing ? 'Empty in Afterburner: your GPU Clocksmith profile stays' : 'Empty in Afterburner');
   });
   html += row('Fan curve', null, '');
   html += '</div>';
@@ -1565,11 +1565,11 @@ function renderImportPreview(m) {
       '<div class="import-row empty"><b>Fan curve</b><span>Not found: your current curve is kept</span></div>');
   }
   if (m.notes && m.notes.length) html += `<ul class="import-notes">${m.notes.map(n => `<li>${escapeHtml(n)}</li>`).join('')}</ul>`;
-  html += `<p class="hint">Numbers are copied exactly as Afterburner saved them. The first time a memory offset is applied, GPTuner checks it against NVIDIA's own P-state offset (the value Afterburner writes) and corrects its units if the driver counts differently.</p>`;
+  html += `<p class="hint">Numbers are copied exactly as Afterburner saved them. The first time a memory offset is applied, GPU Clocksmith checks it against NVIDIA's own P-state offset (the value Afterburner writes) and corrects its units if the driver counts differently.</p>`;
   if (m.startup) {
     html += `<div class="import-opts">
       <label class="check"><input type="checkbox" id="impApplyNow" checked><span class="box"></span>Apply Afterburner's startup settings now</label>
-      <label class="check"><input type="checkbox" id="impStartup" checked><span class="box"></span>Apply them every time GPTuner starts</label>
+      <label class="check"><input type="checkbox" id="impStartup" checked><span class="box"></span>Apply them every time GPU Clocksmith starts</label>
     </div>`;
   }
   $('#importBody').innerHTML = html;
@@ -1732,7 +1732,7 @@ function renderPP() {
   let msg = null, action = null;
   if (!vf) msg = 'Per-point editing needs an NVIDIA card whose driver offers the voltage/frequency curve.';
   else if (vf.status === 'unavailable') msg = vf.reason || 'This card or driver doesn\'t offer the curve.';
-  else if (vf.status === 'needsTest') { msg = 'Before the first edit on this card and driver, GPTuner runs a two-second self-test: it lowers one curve point by 15 MHz (lower is always safe), checks the driver stored exactly that, learns its units, then puts the original back.'; action = 'Run self-test'; }
+  else if (vf.status === 'needsTest') { msg = 'Before the first edit on this card and driver, GPU Clocksmith runs a two-second self-test: it lowers one curve point by 15 MHz (lower is always safe), checks the driver stored exactly that, learns its units, then puts the original back.'; action = 'Run self-test'; }
   else if (vf.status === 'failed') { msg = 'Editing is off: ' + (vf.reason || 'the self-test failed.') + ' Nothing was left changed.'; action = 'Run self-test again'; }
   status.hidden = !msg;
   status.classList.toggle('bad', !!vf && vf.status === 'failed');
@@ -2192,7 +2192,7 @@ function renderVerify(v, tunable) {
   $('#verifyText').textContent = text;
   $('#verifyTime').textContent = time;
   $('#verifyPill').title = v.status === 'idle'
-    ? 'Apply settings and GPTuner reads them back from the driver to confirm they took effect.'
+    ? 'Apply settings and GPU Clocksmith reads them back from the driver to confirm they took effect.'
     : 'Read back from the driver' + (v.at ? ' at ' + v.at : '') + '. Click for details.';
   $('#verifyPopSub').textContent = v.at ? 'Read back at ' + v.at : '';
   const items = v.items || [];
@@ -2490,7 +2490,7 @@ function mtSetOffset(mhz) {
   return new Promise(resolve => {
     mtOffsetResolve = resolve;
     send({ type: 'memTestOffset', mhz });
-    setTimeout(() => { if (mtOffsetResolve === resolve) { mtOffsetResolve = null; resolve({ ok: false, error: 'no answer from GPTuner' }); } }, 8000);
+    setTimeout(() => { if (mtOffsetResolve === resolve) { mtOffsetResolve = null; resolve({ ok: false, error: 'no answer from GPU Clocksmith' }); } }, 8000);
   });
 }
 
@@ -2528,7 +2528,7 @@ async function mtStart() {
   if (mt.running || !state) return;
   const live = window.chrome && window.chrome.webview;
   if (!VramTester.available() && live) {
-    mtSet('fail', 'WebGPU unavailable', 'This copy of WebView2 has no WebGPU, so the GPU can\'t be tested from GPTuner. Update the Microsoft Edge WebView2 Runtime and try again.');
+    mtSet('fail', 'WebGPU unavailable', 'This copy of WebView2 has no WebGPU, so the GPU can\'t be tested from GPU Clocksmith. Update the Microsoft Edge WebView2 Runtime and try again.');
     return;
   }
   const tester = VramTester.available() && live ? new VramTester() : new FakeVramTester();
@@ -2854,7 +2854,7 @@ function createMockHost() {
     ? { available: true, tunable: true, error: null, key: g.key, vendor: g.vendor, name: g.name, integrated: g.integrated, driver: '566.36', vbios: '95.03.45.40.A7', pcie: 'PCIe 4.0 x16' }
     : { available: true, tunable: false, error: null, key: g.key, vendor: g.vendor, name: g.name, integrated: g.integrated, driver: null, vbios: null, pcie: null };
   const s = {
-    type: 'state', version: '1.5.0', admin: true, verifyIntervalSec: 30, autoReapply: false, accent: accents.nvidia, gpus, allGpus: allGpusState(),
+    type: 'state', version: '1.6.0', admin: true, verifyIntervalSec: 30, autoReapply: false, accent: accents.nvidia, gpus, allGpus: allGpusState(),
     details, clockLock: null, fanCount: 2, syncSimilar: true, similarCount: 0, reapplyOnResume: true, crashGuard: true, startupDelaySec: 10,
     gpu: gpuState(gpus[0]),
     limits: nvLimits,
@@ -2873,7 +2873,7 @@ function createMockHost() {
     osd: { enabled: true, items: ['fps', 'frametime', 'low1', 'gpuTemp', 'gpuUsage', 'coreClock', 'memClock', 'power', 'vram', 'cpu'], corner: 'tl', offsetX: 16, offsetY: 16, scale: 1, opacity: 0.6, accent: 'auto', mode: 'pinned', locked: false, floatX: 60, floatY: 60, track: '', graph: true, onlyInGames: true, hideFromCapture: false, compatibleWindow: false, exclude: ['chrome', 'msedge', 'firefox', 'discord'] },
     frameCapture: { running: true, error: null },
     hotkeys: { nextGpu: { mods: 3, key: 71, text: 'Ctrl + Alt + G' }, osd: { mods: 3, key: 79, text: 'Ctrl + Alt + O' }, profile1: { mods: 3, key: 49, text: 'Ctrl + Alt + 1' }, profile2: { mods: 3, key: 50, text: 'Ctrl + Alt + 2' }, profile3: { mods: 3, key: 51, text: 'Ctrl + Alt + 3' }, profile4: { mods: 3, key: 52, text: 'Ctrl + Alt + 4' }, profile5: { mods: 3, key: 53, text: 'Ctrl + Alt + 5' }, reset: { mods: 0, key: 0, text: '' } },
-    hotkeyFailures: [], metrics, pollMs: 1000, vf: null, logEnabled: false, logFolder: 'C:\\Users\\you\\Documents\\GPTuner Logs', logFile: null,
+    hotkeyFailures: [], metrics, pollMs: 1000, vf: null, logEnabled: false, logFolder: 'C:\\Users\\you\\Documents\\GPU Clocksmith Logs', logFile: null,
     startWithWindows: true, startMinimized: false, closeToTray: true, error: null
   };
   // ?nooffsets simulates a driver where NVML can't reach the core/memory offsets.
@@ -3018,7 +3018,7 @@ function createMockHost() {
         case 'vfSelfTest': mockVfStatus = 'ready'; s.vf = vfState(); emit({ type: 'notice', text: 'Self-test passed: per-point curve editing is on for this card', kind: 'ok' }); break;
         case 'vfLock': mockLock = msg.mv; s.vf = vfState(); emit({ type: 'notice', text: msg.mv ? `Locked at ${msg.mv} mV` : 'Voltage lock released', kind: 'ok' }); break;
         case 'runProbe':
-          setTimeout(() => emit({ type: 'probeResult', reportPath: 'C:\\Users\\you\\AppData\\Roaming\\GPTuner\\curve-diagnostic_preview.txt', error: null,
+          setTimeout(() => emit({ type: 'probeResult', reportPath: 'C:\\Users\\you\\AppData\\Roaming\\GPU Clocksmith\\curve-diagnostic_preview.txt', error: null,
             gpus: [{ name: 'NVIDIA GeForce RTX 4080 SUPER', maskOk: true, curveOk: true, tableOk: true, voltageOk: true, points: 74, minMv: 700, maxMv: 1100, minMhz: 645, maxMhz: 3105, voltageMv: 1045,
               verdict: 'Curve readable: 74 points, 700–1100 mV, 645–3105 MHz. (simulated in the browser preview)' }] }), 700);
           return;
@@ -3032,7 +3032,7 @@ function createMockHost() {
         case 'startupProfile': s.startupProfile = msg.value; break;
         case 'osd': s.osd = msg.value; break;
         case 'hotkey': s.hotkeys[msg.id] = { mods: msg.mods, key: msg.key, text: msg.text }; break;
-        case 'logging': s.logEnabled = msg.value; s.logFile = msg.value ? s.logFolder + '\\GPTuner_preview.csv' : null; break;
+        case 'logging': s.logEnabled = msg.value; s.logFile = msg.value ? s.logFolder + '\\GPU Clocksmith_preview.csv' : null; break;
         case 'pollMs': s.pollMs = msg.value; break;
         case 'startWithWindows': s.startWithWindows = msg.value; break;
         case 'startMinimized': s.startMinimized = msg.value; break;

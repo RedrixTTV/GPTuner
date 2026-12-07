@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace GPTuner.Gpu
+namespace GpuClocksmith.Gpu
 {
     /// <summary>One GPU in the switcher: any vendor, integrated or discrete.</summary>
     public sealed class GpuEntry
@@ -31,7 +31,7 @@ namespace GPTuner.Gpu
         public bool Tunable => Nvml != null;
 
         /// <summary>
-        /// Off in Settings → Graphics cards (the default for monitor-only cards): GPTuner lists the card there
+        /// Off in Settings → Graphics cards (the default for monitor-only cards): GPU Clocksmith lists the card there
         /// but doesn't show it in the switcher, read it, tune it or touch its fans.
         /// </summary>
         public bool Ignored { get; set; }

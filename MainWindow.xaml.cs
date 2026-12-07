@@ -11,18 +11,18 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using GPTuner.Gpu;
-using GPTuner.Import;
-using GPTuner.Monitoring;
-using GPTuner.Osd;
-using GPTuner.Shell;
+using GpuClocksmith.Gpu;
+using GpuClocksmith.Import;
+using GpuClocksmith.Monitoring;
+using GpuClocksmith.Osd;
+using GpuClocksmith.Shell;
 using Microsoft.Web.WebView2.Core;
 
-namespace GPTuner
+namespace GpuClocksmith
 {
     public partial class MainWindow : Window
     {
-        private const string HostName = "gptuner.example";
+        private const string HostName = "gpuclocksmith.example";
 
         public static string AppVersion => typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "";
         private const int HistoryLength = 300;
@@ -56,7 +56,7 @@ namespace GPTuner
 
         /// <summary>Every GPU found, including ones turned off in Settings.</summary>
         private List<GpuEntry> allGpus = new List<GpuEntry>();
-        /// <summary>The GPUs GPTuner works with (not ignored). Replaced, never changed in place: the sampler reads it.</summary>
+        /// <summary>The GPUs GPU Clocksmith works with (not ignored). Replaced, never changed in place: the sampler reads it.</summary>
         private volatile List<GpuEntry> gpus = new List<GpuEntry>();
         private string nvDriver = "";
         private volatile GpuEntry? selected;
@@ -85,7 +85,7 @@ namespace GPTuner
             Height = Math.Min(Height, wa.Height * 0.94);
             MinWidth = Math.Min(MinWidth, Width);
             MinHeight = Math.Min(MinHeight, Height);
-            Title = "GPTuner " + AppVersion;
+            Title = "GPU Clocksmith " + AppVersion;
             Web.DefaultBackgroundColor = System.Drawing.Color.FromArgb(255, 32, 32, 32);
             if (File.Exists(TrayIcon.IconPath)) Icon = BitmapFrame.Create(new Uri(TrayIcon.IconPath));
 
@@ -227,9 +227,9 @@ namespace GPTuner
         }
 
         /// <summary>
-        /// Turns a GPU off (GPTuner stops reading, tuning and controlling its fans) or back on.
+        /// Turns a GPU off (GPU Clocksmith stops reading, tuning and controlling its fans) or back on.
         /// Turning one off hands its fans back to the card and releases any clock or voltage lock first.
-        /// Applied clock offsets stay on the card, as when GPTuner closes.
+        /// Applied clock offsets stay on the card, as when GPU Clocksmith closes.
         /// </summary>
         private void SetGpuIgnored(string key, bool ignore)
         {
@@ -321,7 +321,7 @@ namespace GPTuner
                 previousApplied[e.Key] = (before.Clone(), DateTime.Now);
             if (e.Nvml == null)
             {
-                ShowError($"{e.Name} can be monitored, but GPTuner can only change clocks, power and fans on NVIDIA cards.");
+                ShowError($"{e.Name} can be monitored, but GPU Clocksmith can only change clocks, power and fans on NVIDIA cards.");
                 return;
             }
 
@@ -495,7 +495,7 @@ namespace GPTuner
 
         /// <summary>
         /// Watches Windows' System log for display-driver crashes and resets (nvlddmkm 13/14/153,
-        /// Display 4101). Within 30 minutes of an apply, GPTuner goes back to the settings before it.
+        /// Display 4101). Within 30 minutes of an apply, GPU Clocksmith goes back to the settings before it.
         /// </summary>
         private void StartCrashGuard()
         {
@@ -545,8 +545,8 @@ namespace GPTuner
                 foreach (var g in gpus.Where(g => g.Nvml != null)) ApplyTo(g, settings.AppliedFor(g.Key).Clone(), 0, quiet: true, sync: false);
             }
             lastCrash = reverted.Count > 0
-                ? $"The display driver crashed or reset at {DateTime.Now:HH:mm}, shortly after new settings were applied. GPTuner went back to the previous settings on {string.Join(", ", reverted)}. The last settings were probably unstable."
-                : $"The display driver crashed or reset at {DateTime.Now:HH:mm}. GPTuner re-applied your settings.";
+                ? $"The display driver crashed or reset at {DateTime.Now:HH:mm}, shortly after new settings were applied. GPU Clocksmith went back to the previous settings on {string.Join(", ", reverted)}. The last settings were probably unstable."
+                : $"The display driver crashed or reset at {DateTime.Now:HH:mm}. GPU Clocksmith re-applied your settings.";
             ShowError(lastCrash);
         }
 
@@ -568,7 +568,7 @@ namespace GPTuner
             }));
         }
 
-        /// <summary>Commands from "GPTuner.exe --apply-profile N" etc. while GPTuner is already running.</summary>
+        /// <summary>Commands from "GPUClocksmith.exe --apply-profile N" etc. while GPU Clocksmith is already running.</summary>
         private void StartCommandListener()
         {
             var ev = new EventWaitHandle(false, EventResetMode.AutoReset, App.CommandEventName);
@@ -603,7 +603,7 @@ namespace GPTuner
         }
 
         /// <summary>
-        /// Makes GPTuner's memory offset mean exactly what MSI Afterburner's does: after the first
+        /// Makes GPU Clocksmith's memory offset mean exactly what MSI Afterburner's does: after the first
         /// non-zero apply, NVIDIA's own P-state memory offset (the value Afterburner saves) is compared
         /// with what was asked for, and NVML's units are corrected if they differ (e.g. by ×2).
         /// </summary>
@@ -613,7 +613,7 @@ namespace GPTuner
             if (n == null || vf == null || t.MemOffset == 0 || n.Uuid.Length == 0 || settings.MemScale.ContainsKey(n.Uuid)) return;
             var (_, memKhz) = vf.ReadPstateDeltas();
             if (memKhz == null || memKhz.Value == 0) return;
-            double r = memKhz.Value / 1000.0 / t.MemOffset;              // Afterburner-MHz per GPTuner step
+            double r = memKhz.Value / 1000.0 / t.MemOffset;              // Afterburner-MHz per GPU Clocksmith step
             double want = n.MemScale / r;
             double snapped = new[] { 0.5, 1.0, 2.0 }.OrderBy(x => Math.Abs(x - want)).First();
             if (Math.Abs(snapped - want) > snapped * 0.15) return;        // unclear: leave as is
@@ -655,7 +655,7 @@ namespace GPTuner
 
         private string NotTunableMessage() =>
             selected == null ? (nvmlError ?? "No GPU was found.")
-            : $"{selected.Name} can be monitored, but GPTuner can only change clocks, power and fans on NVIDIA cards.";
+            : $"{selected.Name} can be monitored, but GPU Clocksmith can only change clocks, power and fans on NVIDIA cards.";
 
         // ---------- Sampling (background thread) ----------
 
@@ -1149,8 +1149,8 @@ namespace GPTuner
             catch (Exception ex)
             {
                 MessageBox.Show(this,
-                    "GPTuner needs the Microsoft Edge WebView2 Runtime (built into Windows 11).\n\n" + ex.Message,
-                    "GPTuner", MessageBoxButton.OK, MessageBoxImage.Error);
+                    "GPU Clocksmith needs the Microsoft Edge WebView2 Runtime (built into Windows 11).\n\n" + ex.Message,
+                    "GPU Clocksmith", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
 
@@ -1461,7 +1461,7 @@ namespace GPTuner
                     {
                         var dlg = new Microsoft.Win32.OpenFolderDialog
                         {
-                            Title = "Folder for GPTuner logs",
+                            Title = "Folder for GPU Clocksmith logs",
                             InitialDirectory = Directory.Exists(settings.LogFolder) ? settings.LogFolder : AppSettings.DefaultLogFolder
                         };
                         if (dlg.ShowDialog(this) == true)
@@ -1728,7 +1728,7 @@ namespace GPTuner
                 lastTrayTick = nowTick;
                 lastTrayRec = rec;
             }
-            string tip = "GPTuner " + AppVersion;
+            string tip = "GPU Clocksmith " + AppVersion;
             if (s?.Gpu != null)
             {
                 var g = s.Gpu;
@@ -1737,7 +1737,7 @@ namespace GPTuner
                 if (g.Usage is double u) parts.Add($"{u:0}% load");
                 if (g.CoreClock is double c) parts.Add($"{c:0} MHz");
                 if (g.PowerW is double p) parts.Add($"{p:0} W");
-                if (parts.Count > 0) tip = $"GPTuner {AppVersion} · " + string.Join(" · ", parts);
+                if (parts.Count > 0) tip = $"GPU Clocksmith {AppVersion} · " + string.Join(" · ", parts);
                 if (s.Frames != null) tip += $"\n{s.Frames.ProcessName}: {s.Frames.Fps:0} FPS";
             }
             else if (s == null && lastTip != null)

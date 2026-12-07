@@ -7,7 +7,7 @@ using System.Threading;
 using Microsoft.Diagnostics.Tracing;
 using Microsoft.Diagnostics.Tracing.Session;
 
-namespace GPTuner.Monitoring
+namespace GpuClocksmith.Monitoring
 {
     public sealed class FrameStats
     {
@@ -29,7 +29,7 @@ namespace GPTuner.Monitoring
     /// </summary>
     public sealed class FrameMonitor : IDisposable
     {
-        private const string SessionName = "GPTuner-FrameTimes";
+        private const string SessionName = "GPUClocksmith-FrameTimes";
         private static readonly Guid DxgiProvider = new Guid("CA11C036-0102-4A2D-A6AD-F03CFED5D3C9");
         private static readonly Guid D3D9Provider = new Guid("783ACA0A-790E-4D7F-8451-AA850511C6B9");
         private const int DxgiPresentStart = 42;
@@ -89,14 +89,14 @@ namespace GPTuner.Monitoring
             Error = null;
             if (TraceEventSession.IsElevated() != true)
             {
-                Error = "Frame rate capture needs administrator rights. Restart GPTuner as administrator.";
+                Error = "Frame rate capture needs administrator rights. Restart GPU Clocksmith as administrator.";
                 return;
             }
             try
             {
                 // Small buffers: only present events arrive (below), a few hundred a second at most.
                 var s = new TraceEventSession(SessionName) { StopOnDispose = true, BufferSizeMB = 2 };
-                // Windows filters by event ID before anything reaches GPTuner, so it only wakes for the frame
+                // Windows filters by event ID before anything reaches GPU Clocksmith, so it only wakes for the frame
                 // "Present" events it uses. Unfiltered, every DXGI/D3D9 event of every program on the PC
                 // (hundreds of kinds) was delivered, decoded and thrown away. Event-ID filters need Windows 8.1+;
                 // without them the providers are enabled unfiltered, as before.

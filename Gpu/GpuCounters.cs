@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using GPTuner.Monitoring;
+using GpuClocksmith.Monitoring;
 
-namespace GPTuner.Gpu
+namespace GpuClocksmith.Gpu
 {
     /// <summary>
     /// GPU load and video-memory use for any adapter, from the Windows "GPU Engine" and

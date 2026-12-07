@@ -1,14 +1,14 @@
-# GPTuner
+# GPU Clocksmith
 
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support%20GPTuner-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/redrixgt)
-[![Latest release](https://img.shields.io/github/v/release/RedrixTTV/GPTuner?label=download)](https://github.com/RedrixTTV/GPTuner/releases/latest)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support%20GPU%20Clocksmith-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/redrixgt)
+[![Latest release](https://img.shields.io/github/v/release/RedrixTTV/GPU-Clocksmith?label=download)](https://github.com/RedrixTTV/GPU-Clocksmith/releases/latest)
 [![Licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-blue)](LICENSE)
 
-**Free, open-source GPU overclocking, undervolting and monitoring tool for Windows**, with an in-game FPS overlay. GPTuner does what you'd normally use MSI Afterburner plus RivaTuner for, in one smaller app with a simpler interface: tune NVIDIA GeForce cards, edit the V/F curve point by point, set custom fan curves, and test VRAM overclocks for stability.
+**Free, open-source GPU overclocking, undervolting and monitoring tool for Windows**, with an in-game FPS overlay (formerly called GPTuner). GPU Clocksmith does what you'd normally use MSI Afterburner plus RivaTuner for, in one smaller app with a simpler interface: tune NVIDIA GeForce cards, edit the V/F curve point by point, set custom fan curves, and test VRAM overclocks for stability.
 
-![GPTuner's Tune page](docs/images/tune.png)
+![GPU Clocksmith's Tune page](docs/images/tune.png)
 
-**[Download](https://github.com/RedrixTTV/GPTuner/releases/latest)** · **[Website](https://redrixttv.github.io/GPTuner/)** · **[Full guide](docs/GUIDE.md)** · **[Buy me a coffee](https://buymeacoffee.com/redrixgt)**
+**[Download](https://github.com/RedrixTTV/GPU-Clocksmith/releases/latest)** · **[Website](https://redrixttv.github.io/GPU-Clocksmith/)** · **[Full guide](docs/GUIDE.md)** · **[Buy me a coffee](https://buymeacoffee.com/redrixgt)**
 
 ## Features
 
@@ -39,7 +39,7 @@
 
 ## Quick start
 
-1. Run `GPTuner-Setup-<version>.exe` from the [Releases page](https://github.com/RedrixTTV/GPTuner/releases/latest).
+1. Run `GPU-Clocksmith-Setup-<version>.exe` from the [Releases page](https://github.com/RedrixTTV/GPU-Clocksmith/releases/latest).
 2. Set your offsets and limits on the **Tune** page and press **Apply**.
 3. Save them to a profile slot, and tick **Apply at startup** to keep them.
 4. Turn on the overlay on the **Overlay** page, or press Ctrl + Alt + O in a game.
@@ -69,7 +69,7 @@ Every page is explained, with screenshots, in the **[guide](docs/GUIDE.md)**.
 | Option | Does |
 |---|---|
 | `--status`, `--list-gpus`, `--vf-curve` | Print a report |
-| `--apply-profile N`, `--reset`, `--boost-lock`, `--gpu N` | Control the running GPTuner |
+| `--apply-profile N`, `--reset`, `--boost-lock`, `--gpu N` | Control the running GPU Clocksmith |
 | `--read-only` | Start without applying saved settings (recovery) |
 | `--tray` | Start in the tray |
 
@@ -77,15 +77,15 @@ Every page is explained, with screenshots, in the **[guide](docs/GUIDE.md)**.
 
 - Values are kept inside the range the driver reports, and every write is read back.
 - Curve editing only turns on after a one-time self-test on your card.
-- If the display driver crashes soon after you apply, GPTuner goes back to your previous settings.
-- Fans return to the card's own control when GPTuner closes.
+- If the display driver crashes soon after you apply, GPU Clocksmith goes back to your previous settings.
+- Fans return to the card's own control when GPU Clocksmith closes.
 
-**Use at your own risk.** Overclocking and undervolting can make a system unstable. GPTuner comes with no warranty (see the licence). Builds aren't code-signed yet, so Windows SmartScreen may warn on first run.
+**Use at your own risk.** Overclocking and undervolting can make a system unstable. GPU Clocksmith comes with no warranty (see the licence). Builds aren't code-signed yet, so Windows SmartScreen may warn on first run.
 
 ## Build from source
 
 1. Install the tools once: `winget install Microsoft.DotNet.SDK.8` and `winget install JRSoftware.InnoSetup`.
-2. Double-click `build.bat`. You get `publish\GPTuner.exe` and `dist\GPTuner-Setup-<version>.exe`.
+2. Double-click `build.bat`. You get `publish\GPUClocksmith.exe` and `dist\GPU-Clocksmith-Setup-<version>.exe`.
 3. The version lives in `version.txt`; `bump.bat` raises it.
 
 GitHub Actions builds the same files on every version tag. Signing: [SIGNING.md](SIGNING.md) and [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
@@ -108,12 +108,12 @@ installer/           Inno Setup script
 
 ## Files
 
-Settings and profiles: `%AppData%\GPTuner\settings.json`. Logs (when on): `Documents\GPTuner Logs`.
+Settings and profiles: `%AppData%\GPU Clocksmith\settings.json`. Logs (when on): `Documents\GPU Clocksmith Logs`.
 
 ## Licence and credits
 
 Free software under the [GNU General Public License v3.0](LICENSE). Credits and third-party components: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-GPTuner is not affiliated with or endorsed by NVIDIA, MSI, Guru3D/RivaTuner or HWiNFO. Product names are used only to describe compatibility.
+GPU Clocksmith is not affiliated with or endorsed by NVIDIA, MSI, Guru3D/RivaTuner or HWiNFO. Product names are used only to describe compatibility.
 
-If GPTuner is useful to you, you can [buy me a coffee](https://buymeacoffee.com/redrixgt) (also linked at the top right of the app's Settings page).
+If GPU Clocksmith is useful to you, you can [buy me a coffee](https://buymeacoffee.com/redrixgt) (also linked at the top right of the app's Settings page).

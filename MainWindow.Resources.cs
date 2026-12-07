@@ -6,10 +6,10 @@ using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Web.WebView2.Core;
 
-namespace GPTuner
+namespace GpuClocksmith
 {
     /// <summary>
-    /// Keeps memory and CPU down while GPTuner is in the background, without changing what it does:
+    /// Keeps memory and CPU down while GPU Clocksmith is in the background, without changing what it does:
     /// fans, the overlay, recording, logging and the settings check keep running (they live in this
     /// process, not in the web page).
     /// - Minimised or in the tray: the page stops drawing and is suspended (its timers stop) unless the Memory

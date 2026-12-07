@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace GPTuner.Gpu
+namespace GpuClocksmith.Gpu
 {
     /// <summary>What the driver allows this card to be set to. Read once when the GPU is opened.</summary>
     public sealed class GpuLimits
@@ -192,7 +192,7 @@ namespace GPTuner.Gpu
                 }
                 catch (DllNotFoundException)
                 {
-                    return "No NVIDIA driver found (nvml.dll is missing). Install the GeForce driver and restart GPTuner.";
+                    return "No NVIDIA driver found (nvml.dll is missing). Install the GeForce driver and restart GPU Clocksmith.";
                 }
                 catch (Exception ex)
                 {
@@ -411,7 +411,7 @@ namespace GPTuner.Gpu
         }
 
         /// <summary>
-        /// NVML value per memory-offset step as GPTuner and MSI Afterburner show it. Found on the first
+        /// NVML value per memory-offset step as GPU Clocksmith and MSI Afterburner show it. Found on the first
         /// non-zero memory apply by comparing with NVIDIA's own P-state offset (see MainWindow).
         /// </summary>
         public double MemScale
@@ -859,7 +859,7 @@ namespace GPTuner.Gpu
 
         private static string Explain(int rc) => rc switch
         {
-            Nvml.ERROR_NO_PERMISSION => "Windows refused the change. Run GPTuner as administrator.",
+            Nvml.ERROR_NO_PERMISSION => "Windows refused the change. Run GPU Clocksmith as administrator.",
             Nvml.ERROR_NOT_SUPPORTED => "not supported by this card or driver.",
             _ => Nvml.ErrorText(rc)
         };

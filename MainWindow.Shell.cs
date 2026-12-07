@@ -11,9 +11,9 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using GPTuner.Ui;
+using GpuClocksmith.Ui;
 
-namespace GPTuner
+namespace GpuClocksmith
 {
     /// <summary>
     /// The native window: sidebar, page switching, toasts and the Afterburner import dialog.
@@ -343,7 +343,7 @@ namespace GPTuner
             };
             VerifyTime.Text = at;
             VerifyPill.ToolTip = status == "idle"
-                ? "Apply settings and GPTuner reads them back from the driver to confirm they took effect."
+                ? "Apply settings and GPU Clocksmith reads them back from the driver to confirm they took effect."
                 : "Read back from the driver" + (at.Length > 0 ? " at " + at : "") + ". Click for details.";
             VerifyPopSub.Text = at.Length > 0 ? "Read back at " + at : "";
 
@@ -594,7 +594,7 @@ namespace GPTuner
             {
                 bool have = profiles[i].ValueKind == JsonValueKind.Object;
                 bool mine = i < existing.Count && existing[i].ValueKind == JsonValueKind.Object;
-                Row("Profile " + (i + 1), have ? ProfileSummary(profiles[i]) : mine ? "Empty in Afterburner: your GPTuner profile stays" : "Empty in Afterburner", !have);
+                Row("Profile " + (i + 1), have ? ProfileSummary(profiles[i]) : mine ? "Empty in Afterburner: your GPU Clocksmith profile stays" : "Empty in Afterburner", !have);
             }
             var fan = m.Arr("fanCurve");
             if (m.Has("fanCurve"))
@@ -629,7 +629,7 @@ namespace GPTuner
 
             ImportBody.Children.Add(new TextBlock
             {
-                Text = "Numbers are copied exactly as Afterburner saved them. The first time a memory offset is applied, GPTuner checks it against NVIDIA's own P-state offset (the value Afterburner writes) and corrects its units if the driver counts differently.",
+                Text = "Numbers are copied exactly as Afterburner saved them. The first time a memory offset is applied, GPU Clocksmith checks it against NVIDIA's own P-state offset (the value Afterburner writes) and corrects its units if the driver counts differently.",
                 Style = (Style)FindResource("Hint")
             });
 
@@ -637,7 +637,7 @@ namespace GPTuner
             {
                 var opts = new StackPanel { Margin = new Thickness(0, 6, 0, 0) };
                 impApplyNow = new CheckBox { Content = "Apply Afterburner's startup settings now", IsChecked = true, Style = (Style)FindResource("Check"), Margin = new Thickness(0, 10, 0, 0) };
-                impStartup = new CheckBox { Content = "Apply them every time GPTuner starts", IsChecked = true, Style = (Style)FindResource("Check"), Margin = new Thickness(0, 10, 0, 0) };
+                impStartup = new CheckBox { Content = "Apply them every time GPU Clocksmith starts", IsChecked = true, Style = (Style)FindResource("Check"), Margin = new Thickness(0, 10, 0, 0) };
                 opts.Children.Add(impApplyNow);
                 opts.Children.Add(impStartup);
                 ImportBody.Children.Add(opts);

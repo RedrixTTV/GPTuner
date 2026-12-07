@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace GPTuner.Gpu
+namespace GpuClocksmith.Gpu
 {
     public static class FanModes
     {
@@ -90,7 +90,7 @@ namespace GPTuner.Gpu
         public List<FanPoint> Curve { get; private set; } = FanCurve.Default();
         public int Hysteresis { get; private set; } = 3;
 
-        /// <summary>The duty GPTuner last asked for, or null when the card is on its own curve.</summary>
+        /// <summary>The duty GPU Clocksmith last asked for, or null when the card is on its own curve.</summary>
         public int? Commanded => appliedMode == FanModes.Auto || lastSpeed < 0 ? null : lastSpeed;
 
         public void Configure(string mode, int fixedSpeed, List<FanPoint> curve, int hysteresis)

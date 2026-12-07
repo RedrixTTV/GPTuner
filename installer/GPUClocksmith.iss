@@ -1,16 +1,18 @@
-; GPTuner installer (Inno Setup 6)
+; GPU Clocksmith installer (Inno Setup 6)
 ; Built by build.bat after "dotnet publish" has filled ..\publish
 
-#define AppName "GPTuner"
+#define AppName "GPU Clocksmith"
 #ifndef AppVersion
-  ; Same source as the app: version.txt next to GPTuner.csproj.
+  ; Same source as the app: version.txt next to GPUClocksmith.csproj.
   #define VersionFile FileOpen(ExtractFilePath(RemoveBackslash(SourcePath)) + "version.txt")
   #define AppVersion Trim(FileRead(VersionFile))
   #expr FileClose(VersionFile)
 #endif
-#define AppExe "GPTuner.exe"
+#define AppExe "GPUClocksmith.exe"
 ; Never change this GUID: it is how a new installer recognises an existing install.
-#define AppGuid "5AF9DA4E-7C95-4240-A2E9-D1EBAF969F97"
+; (New in 1.6.0 with the rename from GPTuner. GPTuner installs, under the old GUID, are found by name and
+; removed in PrepareToInstall below.)
+#define AppGuid "A0B4F9CF-F70F-4AE2-8F68-DF0017D42505"
 
 [Setup]
 AppId={{{#AppGuid}}
@@ -26,13 +28,13 @@ UsePreviousTasks=yes
 VersionInfoVersion={#AppVersion}
 DefaultGroupName={#AppName}
 AllowNoIcons=yes
-; GPTuner itself runs as administrator, so it is installed for all users.
+; GPU Clocksmith itself runs as administrator, so it is installed for all users.
 PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.19041
 ; Setup closes the running app before replacing it, and reopens it after an update.
-AppMutex=GPTuner.SingleInstance
+AppMutex=GpuClocksmith.SingleInstance,GPTuner.SingleInstance
 CloseApplications=force
 RestartApplications=yes
 SetupIconFile=..\Assets\app.ico
@@ -50,7 +52,7 @@ SignTool=signcmd
 SignedUninstaller=yes
 #endif
 OutputDir=..\dist
-OutputBaseFilename=GPTuner-Setup-{#AppVersion}
+OutputBaseFilename=GPU-Clocksmith-Setup-{#AppVersion}
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -64,7 +66,11 @@ Name: "startup";       Description: "Start {#AppName} when I sign in (in the tra
 ; Clear the old UI files on update so nothing stale is left behind. Settings live in %AppData% and are kept.
 Type: filesandordirs; Name: "{app}\wwwroot"
 ; Shortcuts older per-user installs made. This installer makes its own (all users) when asked, so these
-; would only be duplicates or point at a removed copy. GPTuner also removes any shortcut whose target is gone.
+; would only be duplicates or point at a removed copy. GPU Clocksmith also removes any shortcut whose target is gone.
+Type: files; Name: "{userdesktop}\GPU Clocksmith.lnk"
+Type: files; Name: "{userstartup}\GPU Clocksmith.lnk"
+Type: filesandordirs; Name: "{userprograms}\GPU Clocksmith"
+; The same, from when the app was called GPTuner.
 Type: files; Name: "{userdesktop}\GPTuner.lnk"
 Type: files; Name: "{userstartup}\GPTuner.lnk"
 Type: filesandordirs; Name: "{userprograms}\GPTuner"
@@ -80,10 +86,12 @@ Name: "{autodesktop}\{#AppName}";     Filename: "{app}\{#AppExe}"; IconFilename:
 [Run]
 ; Creates the same sign-in task as the app's own "Start with Windows" setting.
 Filename: "{app}\{#AppExe}"; Parameters: "--register-startup"; Flags: runhidden waituntilterminated; Tasks: startup
+; GPTuner's sign-in task was on before the upgrade: keep start-with-Windows on under the new name.
+Filename: "{app}\{#AppExe}"; Parameters: "--register-startup"; Flags: runhidden waituntilterminated; Tasks: not startup; Check: HadOldTask
 Filename: "{app}\{#AppExe}"; Description: "Launch {#AppName} now"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
-Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /F /TN ""GPTuner"""; Flags: runhidden; RunOnceId: "RemoveStartupTask"
+Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /F /TN ""GPU Clocksmith"""; Flags: runhidden; RunOnceId: "RemoveStartupTask"
 
 [Code]
 function InitializeSetup: Boolean;
@@ -99,22 +107,42 @@ begin
 end;
 
 // ---------- Older installs ----------
-// Earlier GPTuner builds may have been installed differently (another installer ID, per-user, MSI).
-// Before installing, each one is uninstalled silently. Settings in %AppData%\GPTuner are backed up
-// first and put back if an old uninstaller removed them; GPTuner itself then imports settings from any
-// other old location on its first start.
+// Earlier builds may have been installed differently (another installer ID, per-user, MSI), and before
+// 1.6.0 the app was called GPTuner. Before installing, each old install is uninstalled silently. Settings
+// in %AppData%\GPU Clocksmith and %AppData%\GPTuner are backed up first and put back if an old uninstaller
+// removed them; on its first start the app copies %AppData%\GPTuner into its own folder and imports
+// settings from any other old location.
 
 const
   OurKey = '{{#AppGuid}}_is1';
 
 function SettingsFile: String;
 begin
+  Result := ExpandConstant('{userappdata}\GPU Clocksmith\settings.json');
+end;
+
+function OldSettingsFile: String;
+begin
   Result := ExpandConstant('{userappdata}\GPTuner\settings.json');
+end;
+
+function OldBackupFile: String;
+begin
+  Result := ExpandConstant('{userappdata}\GPTuner\settings.before-{#AppVersion}.json');
+end;
+
+var
+  OldTask: Boolean;
+
+// True when GPTuner's sign-in task existed before its uninstaller removed it.
+function HadOldTask: Boolean;
+begin
+  Result := OldTask;
 end;
 
 function BackupFile: String;
 begin
-  Result := ExpandConstant('{userappdata}\GPTuner\settings.before-{#AppVersion}.json');
+  Result := ExpandConstant('{userappdata}\GPU Clocksmith\settings.before-{#AppVersion}.json');
 end;
 
 // "C:\x\unins000.exe" -> silent switches for Inno; MsiExec /I{...} -> MsiExec /X{...} /qn.
@@ -144,7 +172,7 @@ begin
   begin
     if CompareText(Keys[I], OurKey) = 0 then continue;
     if not RegQueryStringValue(Root, Path + '\' + Keys[I], 'DisplayName', Name) then continue;
-    if Pos('GPTUNER', Uppercase(Name)) <> 1 then continue;
+    if (Pos('GPTUNER', Uppercase(Name)) <> 1) and (Pos('GPU CLOCKSMITH', Uppercase(Name)) <> 1) then continue;
 
     Dir := '';
     RegQueryStringValue(Root, Path + '\' + Keys[I], 'InstallLocation', Dir);
@@ -161,7 +189,7 @@ begin
     // Whatever an old uninstaller left behind, unless it's where this install goes.
     Dir := RemoveBackslash(Dir);
     if (Dir <> '') and DirExists(Dir) and (CompareText(Dir, RemoveBackslash(WizardDirValue)) <> 0)
-       and FileExists(Dir + '\GPTuner.exe') then
+       and (FileExists(Dir + '\GPUClocksmith.exe') or FileExists(Dir + '\GPTuner.exe')) then
       DelTree(Dir, True, True, True);
     // An uninstaller that didn't clean up its own entry would be found again next time.
     RegDeleteKeyIncludingSubkeys(Root, Path + '\' + Keys[I]);
@@ -169,27 +197,33 @@ begin
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Code: Integer;
 begin
   Result := '';
   if FileExists(SettingsFile) then
     FileCopy(SettingsFile, BackupFile, False);
+  if FileExists(OldSettingsFile) then
+    FileCopy(OldSettingsFile, OldBackupFile, False);
+  Exec(ExpandConstant('{sys}\schtasks.exe'), '/Query /TN "GPTuner"', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  OldTask := (Code = 0);
 
   RemoveOldInstallsIn(HKLM64, 'Software\Microsoft\Windows\CurrentVersion\Uninstall');
   RemoveOldInstallsIn(HKLM32, 'Software\Microsoft\Windows\CurrentVersion\Uninstall');
   RemoveOldInstallsIn(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall');
 
   // A per-user copy that was never registered as an install.
-  if DirExists(ExpandConstant('{localappdata}\Programs\GPTuner')) and
-     FileExists(ExpandConstant('{localappdata}\Programs\GPTuner\GPTuner.exe')) and
-     (CompareText(ExpandConstant('{localappdata}\Programs\GPTuner'), RemoveBackslash(WizardDirValue)) <> 0) then
+  if DirExists(ExpandConstant('{localappdata}\Programs\GPU Clocksmith')) and
+     FileExists(ExpandConstant('{localappdata}\Programs\GPU Clocksmith\GPUClocksmith.exe')) and
+     (CompareText(ExpandConstant('{localappdata}\Programs\GPU Clocksmith'), RemoveBackslash(WizardDirValue)) <> 0) then
   begin
-    // Keep its settings for GPTuner to import, remove the program.
-    if FileExists(ExpandConstant('{localappdata}\Programs\GPTuner\settings.json')) and not FileExists(SettingsFile) then
+    // Keep its settings for GPU Clocksmith to import, remove the program.
+    if FileExists(ExpandConstant('{localappdata}\Programs\GPU Clocksmith\settings.json')) and not FileExists(SettingsFile) then
     begin
-      ForceDirectories(ExpandConstant('{userappdata}\GPTuner'));
-      FileCopy(ExpandConstant('{localappdata}\Programs\GPTuner\settings.json'), SettingsFile, True);
+      ForceDirectories(ExpandConstant('{userappdata}\GPU Clocksmith'));
+      FileCopy(ExpandConstant('{localappdata}\Programs\GPU Clocksmith\settings.json'), SettingsFile, True);
     end;
-    DelTree(ExpandConstant('{localappdata}\Programs\GPTuner'), True, True, True);
+    DelTree(ExpandConstant('{localappdata}\Programs\GPU Clocksmith'), True, True, True);
   end;
 
   // An old uninstaller that deleted the settings: put them back.
@@ -197,12 +231,25 @@ begin
   begin
     if not FileExists(SettingsFile) then
     begin
-      ForceDirectories(ExpandConstant('{userappdata}\GPTuner'));
+      ForceDirectories(ExpandConstant('{userappdata}\GPU Clocksmith'));
       FileCopy(BackupFile, SettingsFile, True);
       Log('Restored settings from ' + BackupFile);
     end;
     DeleteFile(BackupFile);
   end;
+  if FileExists(OldBackupFile) then
+  begin
+    if not FileExists(OldSettingsFile) then
+    begin
+      ForceDirectories(ExpandConstant('{userappdata}\GPTuner'));
+      FileCopy(OldBackupFile, OldSettingsFile, True);
+      Log('Restored GPTuner settings from ' + OldBackupFile);
+    end;
+    DeleteFile(OldBackupFile);
+  end;
+  // In case an old uninstaller left GPTuner's sign-in task behind.
+  if OldTask then
+    Exec(ExpandConstant('{sys}\schtasks.exe'), '/Delete /F /TN "GPTuner"', '', SW_HIDE, ewWaitUntilTerminated, Code);
 end;
 
 // The WebView2 runtime draws the app's window. Windows 11 has it built in; warn on Windows 10 if missing.
@@ -220,7 +267,7 @@ end;
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if (CurStep = ssPostInstall) and (not WebView2Installed) and (not WizardSilent) then
-    MsgBox('GPTuner needs the Microsoft Edge WebView2 Runtime, which was not found.' + #13#10 +
+    MsgBox('GPU Clocksmith needs the Microsoft Edge WebView2 Runtime, which was not found.' + #13#10 +
            'Download the "Evergreen Bootstrapper" from Microsoft''s WebView2 page and run it.',
            mbInformation, MB_OK);
 end;
@@ -229,8 +276,8 @@ procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usPostUninstall then
   begin
-    if MsgBox('Also delete your GPTuner settings (profiles, fan curve, overlay)?',
+    if MsgBox('Also delete your GPU Clocksmith settings (profiles, fan curve, overlay)?',
               mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
-      DelTree(ExpandConstant('{userappdata}\GPTuner'), True, True, True);
+      DelTree(ExpandConstant('{userappdata}\GPU Clocksmith'), True, True, True);
   end;
 end;

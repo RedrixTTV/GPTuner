@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
-namespace GPTuner.Monitoring
+namespace GpuClocksmith.Monitoring
 {
     /// <summary>
     /// Windows performance counters through PDH, the API Task Manager and perfmon use.

@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using GPTuner.Gpu;
-using GPTuner.Monitoring;
+using GpuClocksmith.Gpu;
+using GpuClocksmith.Monitoring;
 
-namespace GPTuner
+namespace GpuClocksmith
 {
     /// <summary>
     /// Performance recording and Benchmark compare. Everything here is behind settings.PerfRecording:
@@ -38,7 +38,7 @@ namespace GPTuner
             if (t.MaxClock > 0) d["Clock cap"] = t.MaxClock + " MHz";
             if (t.MinClock > 0) d["Clock floor"] = t.MinClock + " MHz";
             if (clockLocks.TryGetValue(e.Key, out int? lk) && lk.HasValue) d["Boost lock"] = lk + " MHz";
-            d["Fans"] = st.FanMode == FanModes.Auto ? "card's own curve" : st.FanMode == FanModes.Fixed ? st.FanFixed + " %" : "GPTuner curve";
+            d["Fans"] = st.FanMode == FanModes.Auto ? "card's own curve" : st.FanMode == FanModes.Fixed ? st.FanFixed + " %" : "GPU Clocksmith curve";
             if (activeProfiles.TryGetValue(e.Key, out int ap) && ap > 0) d["Profile"] = "Profile " + ap;
             return d;
         }

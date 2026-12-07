@@ -336,7 +336,7 @@ button:focus-visible, input:focus-visible + .track { outline: 2px solid var(--te
 .about .hint { margin-top: 12px; }
 
 /* =====================================================================
-   GPTuner additions (same tokens and shapes as above)
+   GPU Clocksmith additions (same tokens and shapes as above)
    ===================================================================== */
 
 input[type="number"], .text-in {

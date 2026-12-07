@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-namespace GPTuner.Monitoring
+namespace GpuClocksmith.Monitoring
 {
     /// <summary>Writes every sample to a CSV file that opens straight in Excel.</summary>
     internal sealed class CsvLogger : IDisposable
@@ -21,7 +21,7 @@ namespace GPTuner.Monitoring
             try
             {
                 Directory.CreateDirectory(folder);
-                FilePath = Path.Combine(folder, $"GPTuner_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.csv");
+                FilePath = Path.Combine(folder, $"GPU-Clocksmith_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.csv");
                 writer = new StreamWriter(FilePath, false, new UTF8Encoding(true)) { AutoFlush = false };
                 writer.WriteLine("Time," + string.Join(",", Metrics.All.Select(m => Quote($"{m.Name} ({m.Unit})"))) + ",Limited by,Game");
                 writer.Flush();
