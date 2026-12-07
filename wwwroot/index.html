@@ -35,6 +35,10 @@
       <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="1.6" fill="currentColor"/><path d="M10 8.4C9 5.6 9.6 3 11.6 3c1.8 0 2 2.4.1 4.3M11.6 10c2.8-1 5.4-.4 5.4 1.6 0 1.8-2.4 2-4.3.1M10 11.6c1 2.8.4 5.4-1.6 5.4-1.8 0-2-2.4-.1-4.3M8.4 10C5.6 11 3 10.4 3 8.4 3 6.6 5.4 6.4 7.3 8.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
       Fan curve
     </button>
+    <button class="nav-item" data-page="casefans">
+      <svg viewBox="0 0 20 20"><rect x="2.5" y="2.5" width="15" height="15" rx="1.7" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="10" cy="10" r="1.1" fill="currentColor"/><path d="M10 8.9C9.3 6.9 9.7 5.1 11.1 5.1c1.3 0 1.4 1.7.1 3M11.1 10c2-.7 3.8-.3 3.8 1.1 0 1.3-1.7 1.4-3 .1M10 11.1c.7 2 .3 3.8-1.1 3.8-1.3 0-1.4-1.7-.1-3M8.9 10C6.9 10.7 5.1 10.3 5.1 8.9c0-1.3 1.7-1.4 3-.1" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>
+      Case fans
+    </button>
     <button class="nav-item" data-page="monitor">
       <svg viewBox="0 0 20 20"><path d="M2.5 13.5l3.5-4 3 2.5 4-6 4.5 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 17h15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
       Monitor
@@ -307,6 +311,48 @@
       </div>
     </section>
 
+    <!-- ================= Case fans ================= -->
+    <section class="page" id="page-casefans">
+      <header class="page-head">
+        <h1>Case fans</h1>
+        <p>Control the fans on your motherboard's fan headers and fan hubs. Changes take effect straight away. GPU fans stay on the Tune and Fan curve pages.</p>
+      </header>
+
+      <div class="notice info" id="cfPawn" hidden>
+        <span>Fan header control and CPU and motherboard sensors need the free PawnIO driver. Install it, then restart GPU Clocksmith.</span>
+        <button class="ghost-btn small" id="cfPawnBtn">Get PawnIO</button>
+      </div>
+      <div class="notice info" id="cfOff" hidden>
+        <span>System sensors are off, so case fans can't be read or controlled.</span>
+        <button class="ghost-btn small" data-goto="sensors">Turn on</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="row-text">
+            <span class="card-title">All case fans</span>
+            <small class="hint" id="cfModeHint">Each fan follows its own setting below.</small>
+          </div>
+        </div>
+        <div class="segmented wide" id="cfOverride" role="radiogroup" aria-label="Case fan mode">
+          <button role="radio" data-mode="normal">Normal</button>
+          <button role="radio" data-mode="quiet">Quiet</button>
+          <button role="radio" data-mode="full">Full speed</button>
+        </div>
+        <div class="setting tight">
+          <div class="row-text"><span>Quiet speed</span><small class="hint">Every case fan runs at this speed in quiet mode. Also in the tray menu.</small></div>
+          <div class="inline-slider"><input type="range" class="slider" id="cfQuiet" min="20" max="100" step="1"><span class="value" id="cfQuietVal">35 %</span></div>
+        </div>
+        <div class="setting tight">
+          <div class="row-text"><span>Quiet mode steps aside at</span><small class="hint">While the CPU or GPU is this hot, fans follow their own settings again.</small></div>
+          <div class="inline-slider"><input type="range" class="slider" id="cfLimit" min="60" max="95" step="1"><span class="value" id="cfLimitVal">80 °C</span></div>
+        </div>
+      </div>
+
+      <div id="cfChannels"><div class="charts-empty">Looking for fan headers…</div></div>
+      <small class="hint" id="cfStatus"></small>
+    </section>
+
     <!-- ================= Monitor ================= -->
     <section class="page" id="page-monitor">
       <header class="page-head">
@@ -333,13 +379,17 @@
     <section class="page" id="page-sensors">
       <header class="page-head">
         <h1>Sensors</h1>
-        <p>Every reading GPU Clocksmith can see. Tick what you want in the overlay or as a graph on the Monitor page.</p>
+        <p>Every reading GPU Clocksmith can see. Tick what you want in the overlay, as a graph on the Monitor page, or as its own icon in the notification area.</p>
       </header>
 
       <div class="card">
         <div class="setting tight">
-          <div class="row-text"><span>HWiNFO sensors</span><small class="hint" id="hwStatus">CPU and motherboard temperatures, GPU hot spot and memory junction, VRM, fan RPMs and more. Run HWiNFO with "Shared Memory Support" turned on in its settings.</small></div>
+          <div class="row-text"><span>System sensors</span><small class="hint" id="hwStatus">CPU and motherboard temperatures, GPU hot spot and memory junction, VRM, fans, drives and more, read by LibreHardwareMonitor.</small></div>
           <label class="switch"><input type="checkbox" id="hwToggle"><span class="track"><span class="thumb"></span></span></label>
+        </div>
+        <div class="setting tight" id="pawnRow" hidden>
+          <div class="row-text"><span>PawnIO driver</span><small class="hint">Not installed. CPU and motherboard sensors and case fan control need this free, open-source driver. Restart GPU Clocksmith after installing it.</small></div>
+          <button class="ghost-btn" id="pawnBtn">Get PawnIO</button>
         </div>
       </div>
 

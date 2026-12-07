@@ -98,7 +98,8 @@ namespace GpuClocksmith
             IsVisibleChanged += (_, _) => { if (IsVisible) PushHistory(); };
             InitResourceSaving();
 
-            tray = new TrayIcon(ShowFromTray, LoadProfile, ResetToDefaults, ToggleOsd, ExitApp, TogglePerfRecording);
+            tray = new TrayIcon(ShowFromTray, LoadProfile, ResetToDefaults, ToggleOsd, ExitApp, TogglePerfRecording,
+                                mode => Dispatcher.BeginInvoke(new Action(() => SetCaseOverride(mode, toggle: true))));
             saveTimer.Tick += (_, _) => { saveTimer.Stop(); settings.Save(); };
 
             InitPerf();
@@ -111,6 +112,7 @@ namespace GpuClocksmith
             {
                 lock (fanLock)
                     foreach (var g in gpus) ReleaseFans(g);
+                hardware.ReleaseFans(300);
             };
             StartCrashGuard();
             Microsoft.Win32.SystemEvents.PowerModeChanged += OnPowerModeChanged;
@@ -684,23 +686,20 @@ namespace GpuClocksmith
                     ram = system.Memory();
                     extra = new Dictionary<string, double?>();
                     try { sysSensors.Read(extra); } catch { /* optional readings */ }
-                    if (settings.HwInfo)
-                    {
-                        hw = HwInfo.Read(out string st);
-                        hwStatus = st;
-                    }
-                    else { hw = null; hwStatus = "Off"; }
+                    try { hw = ReadHardware(extra); }
+                    catch { hw = null; }
                     if (snap != null && sel != null)
                     {
                         try { FillVoltageAndRpm(sel, snap, hw); }
                         catch { /* optional readings */ }
                     }
                     RunFans(sel, snap);
+                    RunCaseFans(hw, snap, extra);
 
-                    // One finished, read-only copy per full sample (system sensors + HWiNFO), shared by
+                    // One finished, read-only copy per full sample (system sensors + hardware sensors), shared by
                     // every sample until the next full one instead of copied four times a second.
                     var holder = new Sample { Extra = new Dictionary<string, double?>(extra) };
-                    if (hw != null) Metrics.AddHwInfo(hw, holder);
+                    if (hw != null) Metrics.AddHardware(hw, holder);
                     sharedExtra = holder.Extra;
                 }
 
@@ -738,8 +737,8 @@ namespace GpuClocksmith
 
         /// <summary>
         /// Core voltage and fan RPM, each from the first source that answers:
-        /// voltage: NVAPI → HWiNFO (GPU Core Voltage) → estimate from the V/F curve and live clock;
-        /// RPM: NVML per fan → HWiNFO (all GPU fans, e.g. 3 on a 3-fan card) → NVAPI tachometer.
+        /// voltage: NVAPI → system sensors (GPU Core Voltage) → estimate from the V/F curve and live clock;
+        /// RPM: NVML per fan → system sensors (all GPU fans, e.g. 3 on a 3-fan card) → NVAPI tachometer.
         /// </summary>
         private void FillVoltageAndRpm(GpuEntry sel, GpuSnapshot snap, List<HwReading>? hw)
         {
@@ -749,7 +748,7 @@ namespace GpuClocksmith
             if (vf != null && vf.ReadVoltageMv() is double mv) { snap.VoltageMv = mv; snap.VoltageSource = "NVAPI"; }
             else if (gpuHw?.FirstOrDefault(r => r.Unit.Trim() == "V" && r.Name.Contains("Core Voltage", StringComparison.OrdinalIgnoreCase)) is HwReading hv
                      && hv.Value > 0.4 && hv.Value < 1.3)
-            { snap.VoltageMv = Math.Round(hv.Value * 1000, 1); snap.VoltageSource = "HWiNFO"; }
+            { snap.VoltageMv = Math.Round(hv.Value * 1000, 1); snap.VoltageSource = "system sensors"; }
             else if (vf != null && snap.CoreClock is double clk)
             {
                 var t = settings.AppliedFor(sel.Key).Tune;
@@ -757,14 +756,14 @@ namespace GpuClocksmith
                 { snap.VoltageMv = est; snap.VoltageSource = "estimate"; }
             }
 
-            // HWiNFO sees every fan, including fans that share a control channel.
+            // The system sensors see every fan, including fans that share a control channel.
             var hwFans = gpuHw?.Where(r => r.Unit.Trim().Equals("RPM", StringComparison.OrdinalIgnoreCase) && r.Value >= 0 && r.Value < 20000)
                               .Select(r => Math.Round(r.Value)).ToList();
             if (hwFans != null && hwFans.Count > (snap.FanRpms?.Count ?? 0))
             {
                 snap.FanRpms = hwFans;
                 snap.FanRpm = hwFans[0];
-                snap.FanRpmSource = "HWiNFO";
+                snap.FanRpmSource = "system sensors";
             }
             if (snap.FanRpm == null && vf != null && vf.ReadFanRpm() is uint rpm)
             {
@@ -774,7 +773,7 @@ namespace GpuClocksmith
             }
         }
 
-        /// <summary>HWiNFO names GPU sensor groups like "GPU [#0]: NVIDIA GeForce RTX 4080 SUPER: …".</summary>
+        /// <summary>System sensor groups for GPUs are named like "GPU: NVIDIA GeForce RTX 4080 SUPER".</summary>
         private bool IsThisGpuGroup(string group, GpuEntry sel)
         {
             if (!group.StartsWith("GPU", StringComparison.OrdinalIgnoreCase)) return false;
@@ -864,6 +863,7 @@ namespace GpuClocksmith
                 }
 
                 UpdateTray(s);
+                UpdateTraySensors(s);
 
                 // Nothing is sent to a page nobody can see: it would only wake it up to draw.
                 if (UiReady && IsVisible && WindowState != WindowState.Minimized)
@@ -892,6 +892,7 @@ namespace GpuClocksmith
                         apps = SafeLiveApps()
                     });
                     if (sensorsPageOpen) PushSensors(s);
+                    if (caseFansPageOpen) PushCaseFans();
                 }
             }
 
@@ -903,9 +904,9 @@ namespace GpuClocksmith
             try { return frames.LiveApps(); } catch { return new List<string>(); }
         }
 
-        /// <summary>HWiNFO keys in use by the overlay or graphs (only those are sent and logged).</summary>
+        /// <summary>Hardware sensor keys in use by the overlay, graphs or tray (only those are sent and logged).</summary>
         private List<string> UsedExtraKeys() =>
-            settings.Osd.Items.Concat(settings.Graphs).Where(k => k.StartsWith("hw:", StringComparison.Ordinal)).Distinct().ToList();
+            settings.Osd.Items.Concat(settings.Graphs).Concat(settings.TrayItems).Where(k => k.StartsWith("hw:", StringComparison.Ordinal)).Distinct().ToList();
 
         private void PushSensors(Sample s)
         {
@@ -1221,6 +1222,7 @@ namespace GpuClocksmith
                 using var doc = JsonDocument.Parse(json);
                 var m = doc.RootElement;
                 string type = m.GetProperty("type").GetString() ?? "";
+                if (HandleHardwareMessage(type, m)) return;
                 switch (type)
                 {
                     case "ready":
@@ -1401,10 +1403,6 @@ namespace GpuClocksmith
                         PushState();
                         break;
 
-                    case "hwInfo":
-                        settings.HwInfo = m.GetProperty("value").GetBoolean();
-                        PushState();
-                        break;
 
                     case "sensorsPage":
                         sensorsPageOpen = m.GetProperty("open").GetBoolean();
@@ -1631,8 +1629,12 @@ namespace GpuClocksmith
                 crashGuard = settings.CrashGuard,
                 startupDelaySec = settings.StartupDelaySec,
                 graphs = settings.Graphs,
-                hwInfo = settings.HwInfo,
+                hardwareSensors = settings.HardwareSensors,
                 hwStatus,
+                legacySensorsRemoved = settings.LegacySensorsRemoved,
+                pawnIo = HardwareMonitor.PawnIoInstalled,
+                trayItems = settings.TrayItems,
+                caseFans = CaseFanState(),
                 metricNames = Metrics.DynamicMetrics
                     .Where(m => settings.Osd.Items.Contains(m.Key) || settings.Graphs.Contains(m.Key))
                     .Select(m => new { key = m.Key, name = m.Name, shortName = m.Short, unit = m.Unit }),
@@ -1748,7 +1750,8 @@ namespace GpuClocksmith
             var e = selected;
             int active = e != null && activeProfiles.TryGetValue(e.Key, out int ap) ? ap : 0;
             if (perf?.Recording == true) tip = "● REC · " + tip;
-            tray.Update(settings.Profiles, active, settings.Osd.Enabled, tip, perf == null ? (bool?)null : perf.Recording);
+            tray.Update(settings.Profiles, active, settings.Osd.Enabled, tip, perf == null ? (bool?)null : perf.Recording,
+                        caseChannels.Count > 0 ? settings.CaseFans.Override : null, settings.CaseFans.QuietPercent);
         }
 
         private void ScheduleSave()
@@ -1811,6 +1814,7 @@ namespace GpuClocksmith
                 App.EmergencyRelease = null;
                 frames.Stop();
                 sysSensors.Dispose();
+                DisposeHardware();
                 counters.Dispose();
                 logger.Close();
                 hotkeys?.Dispose();

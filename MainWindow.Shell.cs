@@ -57,7 +57,7 @@ namespace GpuClocksmith
 
         private void InitShell()
         {
-            foreach (var rb in new[] { Nav_tune, Nav_fan, Nav_monitor, Nav_sensors, Nav_memory, Nav_osd, Nav_compare, Nav_settings })
+            foreach (var rb in new[] { Nav_tune, Nav_fan, Nav_casefans, Nav_monitor, Nav_sensors, Nav_memory, Nav_osd, Nav_compare, Nav_settings })
             {
                 var page = (string)rb.Tag;
                 navButtons[page] = rb;

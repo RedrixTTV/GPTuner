@@ -188,10 +188,13 @@ namespace GpuClocksmith.Shell
         private readonly Forms.NotifyIcon icon;
         private readonly Forms.ToolStripMenuItem osdItem;
         private readonly Forms.ToolStripMenuItem perfItem;
+        private readonly Forms.ToolStripMenuItem quietItem;
+        private readonly Forms.ToolStripMenuItem fullItem;
+        private readonly Forms.ToolStripSeparator caseSep;
         private readonly Forms.ToolStripMenuItem[] profileItems = new Forms.ToolStripMenuItem[AppSettings.ProfileCount];
         private bool hintShown;
 
-        public TrayIcon(Action open, Action<int> loadProfile, Action reset, Action toggleOsd, Action exit, Action? togglePerf = null)
+        public TrayIcon(Action open, Action<int> loadProfile, Action reset, Action toggleOsd, Action exit, Action? togglePerf = null, Action<string>? caseFans = null)
         {
             var menu = DarkMenu.Create();
             menu.Items.Add("Open GPU Clocksmith", null, (_, _) => open());
@@ -208,6 +211,13 @@ namespace GpuClocksmith.Shell
             menu.Items.Add(osdItem);
             perfItem = new Forms.ToolStripMenuItem("Start performance recording", null, (_, _) => togglePerf?.Invoke()) { Visible = false };
             menu.Items.Add(perfItem);
+            // Case fans: quiet and full speed are toggles; turning the ticked one off goes back to normal.
+            caseSep = new Forms.ToolStripSeparator { Visible = false };
+            menu.Items.Add(caseSep);
+            quietItem = new Forms.ToolStripMenuItem("Case fans: quiet", null, (_, _) => caseFans?.Invoke("quiet")) { Visible = false };
+            fullItem = new Forms.ToolStripMenuItem("Case fans: full speed", null, (_, _) => caseFans?.Invoke("full")) { Visible = false };
+            menu.Items.Add(quietItem);
+            menu.Items.Add(fullItem);
             menu.Items.Add(new Forms.ToolStripSeparator());
             menu.Items.Add("Exit", null, (_, _) => exit());
 
@@ -234,8 +244,13 @@ namespace GpuClocksmith.Shell
         }
 
         /// <summary>perf: null hides the recording item (feature off); true while recording.</summary>
-        public void Update(Profile?[] profiles, int activeProfile, bool osdOn, string tooltip, bool? perf = null)
+        /// <summary>caseMode: null hides the case fan items (no case fans); else normal, quiet or full.</summary>
+        public void Update(Profile?[] profiles, int activeProfile, bool osdOn, string tooltip, bool? perf = null, string? caseMode = null, int quietPercent = 35)
         {
+            caseSep.Visible = quietItem.Visible = fullItem.Visible = caseMode != null;
+            quietItem.Checked = caseMode == "quiet";
+            fullItem.Checked = caseMode == "full";
+            quietItem.Text = $"Case fans: quiet ({quietPercent} %)";
             perfItem.Visible = perf.HasValue;
             perfItem.Text = perf == true ? "Stop performance recording" : "Start performance recording";
             for (int i = 0; i < profileItems.Length; i++)

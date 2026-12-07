@@ -161,6 +161,7 @@ let currentPage = 'tune';
 function showPage(name) {
   if (EMBED && NATIVE_PAGES.has(name)) { send({ type: 'navigate', page: name }); return; }
   if ((currentPage === 'sensors') !== (name === 'sensors')) send({ type: 'sensorsPage', open: name === 'sensors' });
+  if ((currentPage === 'casefans') !== (name === 'casefans')) send({ type: 'caseFansPage', open: name === 'casefans' });
   const from = currentPage;
   currentPage = name;
   document.body.dataset.page = name;
@@ -170,6 +171,7 @@ function showPage(name) {
   if (name === 'fan') drawCurve();
   if (name === 'monitor') renderCharts(true);
   if (name === 'osd') renderPreview();
+  if (name === 'casefans') renderCaseFans(true);
 }
 $$('.nav-item').forEach(btn => btn.addEventListener('click', () => showPage(btn.dataset.page)));
 $$('[data-goto]').forEach(b => b.addEventListener('click', () => showPage(b.dataset.goto)));
@@ -719,14 +721,14 @@ $('#logToggle').addEventListener('change', e => send({ type: 'logging', value: e
 $('#logOpen').addEventListener('click', () => send({ type: 'openLogFolder' }));
 $('#logChoose').addEventListener('click', () => send({ type: 'chooseLogFolder' }));
 
-const sensorMeta = new Map(); // HWiNFO keys seen on the Sensors page
+const sensorMeta = new Map(); // system sensor keys seen on the Sensors page
 
 function metaFor(key) {
   if (!state) return null;
   return state.metrics.find(m => m.key === key)
     || (state.metricNames || []).find(m => m.key === key)
     || sensorMeta.get(key)
-    || (key.startsWith('hw:') ? { key, name: 'HWiNFO sensor (not running)', shortName: 'HWiNFO', unit: '' } : null);
+    || (key.startsWith('hw:') ? { key, name: 'System sensor (not reading)', shortName: 'Sensor', unit: '' } : null);
 }
 
 function chartMetrics() {
@@ -1585,7 +1587,8 @@ function renderImportPreview(m) {
 let sensorGroups = [];
 let sensorKeysSig = '';
 
-$('#hwToggle').addEventListener('change', e => send({ type: 'hwInfo', value: e.target.checked }));
+$('#hwToggle').addEventListener('change', e => send({ type: 'hardwareSensors', value: e.target.checked }));
+$('#pawnBtn').addEventListener('click', () => send({ type: 'openPawnIo' }));
 $('#sensorSearch').addEventListener('input', () => renderSensors(true));
 
 function renderSensors(force) {
@@ -1603,18 +1606,24 @@ function renderSensors(force) {
     box.innerHTML = groups.map((g, gi) => `
       <details class="sensor-group" data-group="${escapeHtml(g.name)}" ${open.has(g.name) || q || gi < 3 ? 'open' : ''}>
         <summary>${escapeHtml(g.name)}<span class="hint">${g.items.length}</span></summary>
-        <div class="sensor-row sensor-head"><span>Reading</span><span class="val">Now</span><span>Overlay</span><span>Graph</span></div>
+        <div class="sensor-row sensor-head"><span>Reading</span><span class="val">Now</span><span>Overlay</span><span>Graph</span><span>Add to tray</span></div>
         ${g.items.map(i => `
           <div class="sensor-row" data-key="${escapeHtml(i.key)}">
             <span>${escapeHtml(i.name)}</span>
             <span class="val"><b>–</b><i>${escapeHtml(i.unit)}</i></span>
             <label class="check"><input type="checkbox" data-kind="osd"><span class="box"></span>Show</label>
             <label class="check"><input type="checkbox" data-kind="graph"><span class="box"></span>Graph</label>
+            <label class="check" title="Show this reading as its own icon in the notification area"><input type="checkbox" data-kind="tray"><span class="box"></span>Tray</label>
           </div>`).join('')}
       </details>`).join('');
     box.querySelectorAll('.sensor-row[data-key] input').forEach(inp => inp.addEventListener('change', e => {
       const key = e.target.closest('.sensor-row').dataset.key;
-      if (e.target.dataset.kind === 'osd') {
+      if (e.target.dataset.kind === 'tray') {
+        const keys = (state.trayItems || []).filter(k => k !== key);
+        if (e.target.checked) keys.push(key);
+        if (keys.length > 12) { e.target.checked = false; toast('Up to 12 readings can be in the tray', 'error'); return; }
+        send({ type: 'trayItems', keys });
+      } else if (e.target.dataset.kind === 'osd') {
         const o = osd();
         o.items = e.target.checked ? [...o.items.filter(k => k !== key), key] : o.items.filter(k => k !== key);
         sendOsd(o);
@@ -1634,14 +1643,196 @@ function renderSensors(force) {
     row.querySelector('.val b').textContent = fmt(i.value, i.decimals || 0);
     row.querySelector('[data-kind="osd"]').checked = state.osd.items.includes(i.key);
     row.querySelector('[data-kind="graph"]').checked = (state.graphs || []).includes(i.key);
+    row.querySelector('[data-kind="tray"]').checked = (state.trayItems || []).includes(i.key);
   });
 }
 
 function renderSensorMessage(m) {
   sensorGroups = m.groups || [];
   sensorGroups.forEach(g => g.items.forEach(i => { if (i.key.startsWith('hw:')) sensorMeta.set(i.key, i); }));
-  if (state && state.hwInfo) $('#hwStatus').textContent = m.status || '';
+  if (state && state.hardwareSensors) $('#hwStatus').textContent = sensorStatusText(m.status);
   renderSensors(false);
+}
+
+function sensorStatusText(status) {
+  let t = status || '';
+  if (state && state.legacySensorsRemoved > 0)
+    t += ` ${state.legacySensorsRemoved} HWiNFO reading${state.legacySensorsRemoved > 1 ? 's were' : ' was'} removed from your overlay or graphs (system sensors replaced HWiNFO): tick the matching readings below.`;
+  return t;
+}
+
+// ---------- Case fans ----------
+
+let caseState = null;
+let caseSig = '';
+const cfTimers = new Map();
+const CF = { w: 760, h: 230, l: 36, r: 10, t: 10, b: 24, tMin: 20, tMax: 100 };
+
+$('#cfPawnBtn').addEventListener('click', () => send({ type: 'openPawnIo' }));
+$$('#cfOverride button').forEach(b => b.addEventListener('click', () => send({ type: 'caseOverride', value: b.dataset.mode })));
+$('#cfQuiet').addEventListener('input', e => { $('#cfQuietVal').textContent = e.target.value + ' %'; setFill(e.target); });
+$('#cfQuiet').addEventListener('change', e => send({ type: 'caseQuiet', percent: Number(e.target.value) }));
+$('#cfLimit').addEventListener('input', e => { $('#cfLimitVal').textContent = e.target.value + ' °C'; setFill(e.target); });
+$('#cfLimit').addEventListener('change', e => send({ type: 'caseQuiet', limit: Number(e.target.value) }));
+
+/** Sends a channel change after a short pause, so dragging a slider sends one message. */
+function cfSend(id, change, wait = 0) {
+  const ch = caseState && caseState.channels.find(c => c.id === id);
+  if (ch) Object.assign(ch, change);
+  clearTimeout(cfTimers.get(id));
+  cfTimers.set(id, setTimeout(() => send(Object.assign({ type: 'caseFan', id }, change)), wait));
+}
+
+function cfSourceName(key) {
+  if (key === 'cpu') return 'CPU temperature';
+  if (key === 'gpu') return 'GPU temperature';
+  if (key === 'max') return 'Hotter of CPU and GPU';
+  const s = caseState && caseState.sources.find(x => x.key === key);
+  return s ? `${s.name} (${s.group})` : 'Sensor not reading';
+}
+
+function renderCaseFans(force) {
+  const cs = caseState;
+  if (!cs) return;
+  $('#cfPawn').hidden = !cs.available || !!cs.pawnIo;
+  $('#cfOff').hidden = !!cs.available;
+  $$('#cfOverride button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.mode === cs.override)));
+  if (document.activeElement !== $('#cfQuiet')) { $('#cfQuiet').value = cs.quietPercent; $('#cfQuietVal').textContent = cs.quietPercent + ' %'; setFill($('#cfQuiet')); }
+  if (document.activeElement !== $('#cfLimit')) { $('#cfLimit').value = cs.quietLimit; $('#cfLimitVal').textContent = cs.quietLimit + ' °C'; setFill($('#cfLimit')); }
+  $('#cfModeHint').textContent = cs.override === 'full' ? 'Every case fan runs at full speed.'
+    : cs.override === 'quiet' ? (cs.quietSuspended ? `Quiet mode is paused: the CPU or GPU reached ${cs.quietLimit} °C, so each fan follows its own setting.` : `Every case fan runs at ${cs.quietPercent} %.`)
+    : 'Each fan follows its own setting below.';
+  $('#cfStatus').textContent = cs.status || '';
+
+  const box = $('#cfChannels');
+  const sig = cs.channels.map(c => c.id + ':' + c.mode + ':' + c.source).join('|') + '|' + cs.sources.length + '|' + cs.override;
+  if (force || sig !== caseSig) {
+    caseSig = sig;
+    if (!cs.channels.length) {
+      box.innerHTML = `<div class="charts-empty">${!cs.available ? 'System sensors are off.' : !cs.pawnIo ? 'No fan headers can be reached without the PawnIO driver.' : 'No controllable fan headers were found. Some boards only allow fan control in the BIOS.'}</div>`;
+      return;
+    }
+    const opts = c => ['cpu', 'gpu', 'max'].concat(cs.sources.map(s => s.key)).concat(cs.sources.some(s => s.key === c.source) || ['cpu', 'gpu', 'max'].includes(c.source) ? [] : [c.source])
+      .map(k => `<option value="${escapeHtml(k)}" ${k === c.source ? 'selected' : ''}>${escapeHtml(cfSourceName(k))}</option>`).join('');
+    box.innerHTML = cs.channels.map(c => `
+      <div class="card cf-card" data-id="${escapeHtml(c.id)}">
+        <div class="card-head">
+          <div class="row-text"><span class="card-title">${escapeHtml(c.name)}</span><small class="hint">${escapeHtml(c.device)}</small></div>
+          <div class="cf-live"><b class="cf-pct">–</b><i>%</i><b class="cf-rpm">–</b><i>RPM</i></div>
+        </div>
+        <div class="segmented wide cf-mode" role="radiogroup" aria-label="Fan mode">
+          <button role="radio" data-mode="auto" aria-checked="${c.mode === 'auto'}">Auto</button>
+          <button role="radio" data-mode="fixed" aria-checked="${c.mode === 'fixed'}">Fixed</button>
+          <button role="radio" data-mode="curve" aria-checked="${c.mode === 'curve'}">Curve</button>
+        </div>
+        <small class="hint cf-auto" ${c.mode === 'auto' ? '' : 'hidden'}>The motherboard's own fan control (as set in the BIOS).</small>
+        <div class="setting tight cf-fixed" ${c.mode === 'fixed' ? '' : 'hidden'}>
+          <div class="row-text"><span>Speed</span></div>
+          <div class="inline-slider"><input type="range" class="slider cf-fixed-in" min="${Math.round(c.min)}" max="${Math.round(c.max)}" step="1" value="${c.fixed}"><span class="value cf-fixed-val">${c.fixed} %</span></div>
+        </div>
+        <div class="cf-curve" ${c.mode === 'curve' ? '' : 'hidden'}>
+          <div class="setting tight">
+            <div class="row-text"><span>Follows</span></div>
+            <select class="cf-source">${opts(c)}</select>
+          </div>
+          <svg class="curve cf-svg" viewBox="0 0 ${CF.w} ${CF.h}"></svg>
+          <div class="curve-foot">
+            <div class="inline-slider"><span class="hint">Hysteresis</span><input type="range" class="slider cf-hyst" min="0" max="10" step="1" value="${c.hysteresis}"><span class="value cf-hyst-val">${c.hysteresis} °C</span></div>
+            <div class="actions"><button class="ghost-btn small cf-default">Default curve</button></div>
+          </div>
+          <small class="hint">Drag points to set speed by temperature. Double-click empty space to add a point, double-click a point to remove it.</small>
+        </div>
+        <div class="cf-foot"><button class="ghost-btn small cf-all">Use this setting for every case fan</button></div>
+      </div>`).join('');
+    box.querySelectorAll('.cf-card').forEach(card => wireCaseCard(card));
+  }
+  cs.channels.forEach(c => {
+    const card = box.querySelector(`.cf-card[data-id="${CSS.escape(c.id)}"]`);
+    if (!card) return;
+    card.querySelector('.cf-pct').textContent = fmt(c.percent, 0);
+    card.querySelector('.cf-rpm').textContent = fmt(c.rpm, 0);
+    card.querySelectorAll('.slider').forEach(setFill);
+    if (c.mode === 'curve') drawCaseCurve(card, c);
+  });
+}
+
+function wireCaseCard(card) {
+  const id = card.dataset.id;
+  const ch = () => caseState.channels.find(c => c.id === id);
+  card.querySelectorAll('.cf-mode button').forEach(b => b.addEventListener('click', () => {
+    cfSend(id, { mode: b.dataset.mode });
+    caseSig = ''; renderCaseFans(true);
+  }));
+  const fx = card.querySelector('.cf-fixed-in');
+  fx.addEventListener('input', () => { card.querySelector('.cf-fixed-val').textContent = fx.value + ' %'; setFill(fx); cfSend(id, { fixed: Number(fx.value) }, 250); });
+  const hy = card.querySelector('.cf-hyst');
+  hy.addEventListener('input', () => { card.querySelector('.cf-hyst-val').textContent = hy.value + ' °C'; setFill(hy); cfSend(id, { hysteresis: Number(hy.value) }, 250); });
+  card.querySelector('.cf-source').addEventListener('change', e => cfSend(id, { source: e.target.value }));
+  card.querySelector('.cf-default').addEventListener('click', () => {
+    cfSend(id, { curve: [[30, 30], [50, 40], [60, 50], [70, 65], [80, 85], [90, 100]].map(([temp, speed]) => ({ temp, speed })) });
+    drawCaseCurve(card, ch());
+  });
+  card.querySelector('.cf-all').addEventListener('click', () => { send({ type: 'caseFanAll', id }); toast('Every case fan now uses this setting', 'ok'); });
+
+  // Curve editing: drag, double-click to add or remove.
+  const svg = card.querySelector('.cf-svg');
+  const X = t => CF.l + (t - CF.tMin) / (CF.tMax - CF.tMin) * (CF.w - CF.l - CF.r);
+  const Y = v => CF.t + (1 - v / 100) * (CF.h - CF.t - CF.b);
+  const toPt = e => {
+    const r = svg.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width * CF.w, y = (e.clientY - r.top) / r.height * CF.h;
+    return { temp: Math.round(clamp(CF.tMin + (x - CF.l) / (CF.w - CF.l - CF.r) * (CF.tMax - CF.tMin), 0, 100)), speed: Math.round(clamp((1 - (y - CF.t) / (CF.h - CF.t - CF.b)) * 100, 0, 100)) };
+  };
+  let drag = -1;
+  svg.addEventListener('mousedown', e => {
+    const c = ch(); if (!c) return;
+    const p = toPt(e);
+    drag = c.curve.findIndex(q => Math.abs(X(q.temp) - X(p.temp)) < 10 && Math.abs(Y(q.speed) - Y(p.speed)) < 10);
+  });
+  window.addEventListener('mousemove', e => {
+    if (drag < 0) return;
+    const c = ch(); if (!c) { drag = -1; return; }
+    const p = toPt(e), pts = c.curve.map(q => ({ temp: q.temp, speed: q.speed }));
+    const lo = drag > 0 ? pts[drag - 1].temp + 1 : 0, hi = drag < pts.length - 1 ? pts[drag + 1].temp - 1 : 100;
+    pts[drag] = { temp: clamp(p.temp, lo, hi), speed: p.speed };
+    for (let i = 1; i < pts.length; i++) if (pts[i].speed < pts[i - 1].speed) { if (i > drag) pts[i].speed = pts[i - 1].speed; else pts[i - 1].speed = pts[i].speed; }
+    c.curve = pts;
+    drawCaseCurve(card, c);
+  });
+  window.addEventListener('mouseup', () => { if (drag >= 0) { drag = -1; const c = ch(); if (c) cfSend(id, { curve: c.curve }); } });
+  svg.addEventListener('dblclick', e => {
+    const c = ch(); if (!c) return;
+    const p = toPt(e);
+    const hit = c.curve.findIndex(q => Math.abs(X(q.temp) - X(p.temp)) < 10 && Math.abs(Y(q.speed) - Y(p.speed)) < 10);
+    let pts = c.curve.slice();
+    if (hit >= 0) { if (pts.length > 2) pts.splice(hit, 1); }
+    else if (pts.length < 12 && !pts.some(q => q.temp === p.temp)) pts = pts.concat([p]).sort((a, b) => a.temp - b.temp);
+    cfSend(id, { curve: pts });
+    drawCaseCurve(card, ch());
+  });
+}
+
+function drawCaseCurve(card, c) {
+  const svg = card.querySelector('.cf-svg');
+  if (!svg || !c) return;
+  svg.innerHTML = '';
+  const X = t => CF.l + (t - CF.tMin) / (CF.tMax - CF.tMin) * (CF.w - CF.l - CF.r);
+  const Y = v => CF.t + (1 - v / 100) * (CF.h - CF.t - CF.b);
+  for (let v = 0; v <= 100; v += 25) {
+    svgEl('line', { x1: CF.l, x2: CF.w - CF.r, y1: Y(v), y2: Y(v), class: 'grid-line' }, svg);
+    svgEl('text', { x: CF.l - 6, y: Y(v) + 4, 'text-anchor': 'end', class: 'axis-label' }, svg).textContent = v + '%';
+  }
+  for (let t = 20; t <= 100; t += 20) svgEl('text', { x: X(t), y: CF.h - 6, 'text-anchor': 'middle', class: 'axis-label' }, svg).textContent = t + '°';
+  const pts = c.curve.map(p => [X(clamp(p.temp, CF.tMin, CF.tMax)), Y(p.speed)]);
+  const d = `M${CF.l} ${pts[0][1]} L` + pts.map(p => p.join(' ')).join(' L') + ` L${CF.w - CF.r} ${pts[pts.length - 1][1]}`;
+  svgEl('path', { d: d + ` L${CF.w - CF.r} ${Y(0)} L${CF.l} ${Y(0)} Z`, class: 'area' }, svg);
+  svgEl('path', { d, class: 'line' }, svg);
+  const temp = c.source === 'gpu' ? metricValue('gpuTemp') : c.source === 'cpu' ? metricValue('cpuTemp') : c.source === 'max' ? Math.max(metricValue('cpuTemp') ?? -1, metricValue('gpuTemp') ?? -1) : metricValue(c.source);
+  if (temp != null && temp >= 0) {
+    const xx = X(clamp(temp, CF.tMin, CF.tMax));
+    svgEl('line', { x1: xx, x2: xx, y1: CF.t, y2: Y(0), class: 'now-line' }, svg);
+  }
+  pts.forEach(p => svgEl('circle', { cx: p[0], cy: p[1], r: 6, class: 'pt' }, svg));
 }
 
 // ---------- Per-point voltage/frequency curve ----------
@@ -2146,9 +2337,11 @@ function render(s) {
     ? `${g.name} is shown for monitoring: load, memory, clocks and temperature where its driver reports them. Clock, power and fan control are available for NVIDIA cards.`
     : '';
   $('#openCurve').disabled = !g.tunable;
-  $('#hwToggle').checked = !!s.hwInfo;
-  if (!s.hwInfo) $('#hwStatus').textContent = 'Off. Turn on to read CPU and motherboard temperatures, GPU hot spot, memory junction, VRM and fan RPMs from HWiNFO.';
-  else if (s.hwStatus) $('#hwStatus').textContent = s.hwStatus;
+  $('#hwToggle').checked = !!s.hardwareSensors;
+  if (!s.hardwareSensors) $('#hwStatus').textContent = 'Off. Turn on to read CPU and motherboard temperatures, GPU hot spot, memory junction, VRM, fans and drives.';
+  else if (s.hwStatus) $('#hwStatus').textContent = sensorStatusText(s.hwStatus);
+  $('#pawnRow').hidden = !s.hardwareSensors || !!s.pawnIo;
+  if (s.caseFans) { caseState = s.caseFans; if (currentPage === 'casefans') renderCaseFans(false); }
   document.body.classList.toggle('monitor-only', g.available && !g.tunable);
   $('#fanMonitorOnly').textContent = g.available && !g.tunable ? `Fan control isn't available for ${g.name}. It's available for NVIDIA cards.` : '';
   $('#importBtn').disabled = !g.tunable;
@@ -2242,7 +2435,7 @@ function renderSample(m) {
   setText($('#tCore'), fmt(v.coreClock));
   setText($('#tPower'), fmt(v.power));
   setText($('#tVolt'), v.gpuVoltage != null ? fmt(v.gpuVoltage) : '–');
-  setTitle($('#tileVolt'), v.gpuVoltage == null ? 'Core voltage: not reported. Turn on HWiNFO sensors in Settings for a reading.'
+  setTitle($('#tileVolt'), v.gpuVoltage == null ? 'Core voltage: not reported. Turn on system sensors on the Sensors page for a reading.'
     : 'Core voltage from ' + (m.voltageSource === 'estimate' ? 'the V/F curve and live clock (estimate)' : (m.voltageSource || 'the driver')));
   setText($('#tVolt').parentElement.querySelector('i'), m.voltageSource === 'estimate' ? 'mV est.' : 'mV');
   {
@@ -2250,7 +2443,7 @@ function renderSample(m) {
     setText($('#tRpm'), r.length ? r.map(x => fmt(x)).join(' / ') : (v.fanRpm != null ? fmt(v.fanRpm) : '–'));
     setText($('#tRpmLabel'), r.length > 1 ? `Fans (${r.length})` : 'Fan');
     $('#tRpm').classList.toggle('multi', r.length > 1);
-    setTitle($('#tileRpm'), r.length ? `Fan RPM from ${m.fanRpmSource}` : 'Fan RPM: not reported. Turn on HWiNFO sensors in Settings to read every fan.');
+    setTitle($('#tileRpm'), r.length ? `Fan RPM from ${m.fanRpmSource}` : 'Fan RPM: not reported. Turn on system sensors on the Sensors page to read every fan.');
   }
   setText($('#navTemp'), v.gpuTemp != null ? fmt(v.gpuTemp) + ' °C' : '–');
   setText($('#navLoad'), v.gpuUsage != null ? fmt(v.gpuUsage) + ' %' : '–');
@@ -2263,7 +2456,7 @@ function renderSample(m) {
 
   const volt = v.gpuVoltage != null ? ` · ${fmt(v.gpuVoltage)} mV${m.voltageSource === 'estimate' ? ' (est.)' : ''}` : '';
   setText($('#coreNow'), m.coreOffset != null ? `Now ${signed(m.coreOffset)} · ${fmt(v.coreClock)} MHz${volt}` : '');
-  setTitle($('#coreNow'), m.voltageSource ? `Voltage from ${m.voltageSource === 'estimate' ? 'the V/F curve and live clock (estimate: the driver and HWiNFO gave no reading)' : m.voltageSource}` : '');
+  setTitle($('#coreNow'), m.voltageSource ? `Voltage from ${m.voltageSource === 'estimate' ? 'the V/F curve and live clock (estimate: the driver and system sensors gave no reading)' : m.voltageSource}` : '');
   renderCurveLive();
   setText($('#memNow'), m.memOffset != null ? `Now ${signed(m.memOffset)} · ${fmt(v.memClock)} MHz` : '');
   setText($('#powerNow'), m.powerLimitW != null ? `${fmt(m.powerLimitW)} W limit · drawing ${fmt(v.power)} W` : '');
@@ -2272,7 +2465,7 @@ function renderSample(m) {
   setText($('#fanNow'), v.fan != null
     ? `${fmt(v.fan)}% now` + (m.fanCommanded != null ? ` · set ${m.fanCommanded}%` : '') + (rpms.length ? ` · ${rpms.map(r => fmt(r)).join(' / ')} RPM` : '')
     : '–');
-  setTitle($('#fanNow'), rpms.length ? `RPM from ${m.fanRpmSource}` : 'No fan RPM reported. Turn on HWiNFO sensors in Settings to read every fan.');
+  setTitle($('#fanNow'), rpms.length ? `RPM from ${m.fanRpmSource}` : 'No fan RPM reported. Turn on system sensors on the Sensors page to read every fan.');
 
   if ($('#page-fan').classList.contains('active') && dragPoint < 0) drawCurve();
   if (pending && currentPage === 'tune' && F().mode === 'curve') drawMiniCurve();
@@ -2792,6 +2985,7 @@ host.addEventListener('message', e => {
   else if (m.type === 'importMissing') renderImportMissing(m.reason);
   else if (m.type === 'probeResult') renderProbe(m);
   else if (m.type === 'sensors') renderSensorMessage(m);
+  else if (m.type === 'caseFans') { caseState = m.state; if (state) state.caseFans = m.state; if (currentPage === 'casefans') renderCaseFans(false); }
   else if (m.type === 'openCurve') openCurve();
   else if (m.type === 'showPage') showPage(m.page);       // embedded: the native sidebar switched page ('none' = a native page)
   else if (m.type === 'syncNext') syncNext = true;       // embedded: GPU switched or settings imported natively
@@ -2817,7 +3011,7 @@ function createMockHost() {
     ['fan', 'Fan speed', 'Fan', '%'], ['vram', 'VRAM used', 'VRAM', 'MB'], ['memLoad', 'Memory controller load', 'Mem load', '%'],
     ['video', 'Video engine load', 'Video', '%'], ['cpu', 'CPU usage', 'CPU', '%'], ['ram', 'RAM used', 'RAM', 'MB'],
     ['low01', '0.1% low frame rate', '0.1% low', 'FPS'], ['fpsPerWatt', 'Frames per watt', 'FPS/W', 'FPS/W'], ['gpuVoltage', 'Core voltage', 'Voltage', 'mV'],
-    ['fanRpm', 'Fan speed (RPM)', 'Fan', 'RPM'], ['cpuClock', 'CPU clock', 'CPU clock', 'MHz'], ['cpuMaxCore', 'Busiest CPU core', 'CPU core', '%']
+    ['fanRpm', 'Fan speed (RPM)', 'Fan', 'RPM'], ['cpuClock', 'CPU clock', 'CPU clock', 'MHz'], ['cpuTemp', 'CPU temperature', 'CPU temp', '°C'], ['cpuMaxCore', 'Busiest CPU core', 'CPU core', '%']
   ].map(([key, name, shortName, unit]) => ({ key, name, shortName, unit }));
   const curve = DEFAULT_CURVE.map(([temp, speed]) => ({ temp, speed }));
   const tuneDefault = { coreOffset: 0, memOffset: 0, powerPct: 100, tempLimit: 83, maxClock: 0, minClock: 0 };
@@ -2854,7 +3048,7 @@ function createMockHost() {
     ? { available: true, tunable: true, error: null, key: g.key, vendor: g.vendor, name: g.name, integrated: g.integrated, driver: '566.36', vbios: '95.03.45.40.A7', pcie: 'PCIe 4.0 x16' }
     : { available: true, tunable: false, error: null, key: g.key, vendor: g.vendor, name: g.name, integrated: g.integrated, driver: null, vbios: null, pcie: null };
   const s = {
-    type: 'state', version: '1.6.0', admin: true, verifyIntervalSec: 30, autoReapply: false, accent: accents.nvidia, gpus, allGpus: allGpusState(),
+    type: 'state', version: '1.7.0', admin: true, verifyIntervalSec: 30, autoReapply: false, accent: accents.nvidia, gpus, allGpus: allGpusState(),
     details, clockLock: null, fanCount: 2, syncSimilar: true, similarCount: 0, reapplyOnResume: true, crashGuard: true, startupDelaySec: 10,
     gpu: gpuState(gpus[0]),
     limits: nvLimits,
@@ -2867,9 +3061,10 @@ function createMockHost() {
       null, null, null
     ],
     applyAtStartup: true, startupProfile: 0, boostPeak: 3030, boostLockMv: null, perfEnabled: true, perf: { recording: false, startedAt: 0, samples: 0, a: null, b: null },
-    graphs: ['fps', 'frametime', 'low1', 'gpuTemp', 'gpuUsage', 'coreClock', 'gpuVoltage', 'memClock', 'power', 'fan', 'vram', 'cpu', 'cpuClock', 'ram', 'hw:F0000300-0-07000000'],
-    hwInfo: true, hwStatus: 'HWiNFO: 214 readings from 18 sensors.',
-    metricNames: [{ key: 'hw:F0000300-0-07000000', name: 'GPU Hot Spot Temperature', shortName: 'Hot spot', unit: '°C' }],
+    graphs: ['fps', 'frametime', 'low1', 'gpuTemp', 'gpuUsage', 'coreClock', 'gpuVoltage', 'memClock', 'power', 'fan', 'vram', 'cpu', 'cpuClock', 'ram', 'hw:/gpu-nvidia/0/temperature/2'],
+    hardwareSensors: true, hwStatus: '214 readings from 18 devices.', pawnIo: true, legacySensorsRemoved: 0, trayItems: ['cpuTemp', 'gpuTemp'],
+    metricNames: [{ key: 'hw:/gpu-nvidia/0/temperature/2', name: 'GPU Hot Spot', shortName: 'GPU Hot Spot', unit: '°C' }],
+    caseFans: null,
     osd: { enabled: true, items: ['fps', 'frametime', 'low1', 'gpuTemp', 'gpuUsage', 'coreClock', 'memClock', 'power', 'vram', 'cpu'], corner: 'tl', offsetX: 16, offsetY: 16, scale: 1, opacity: 0.6, accent: 'auto', mode: 'pinned', locked: false, floatX: 60, floatY: 60, track: '', graph: true, onlyInGames: true, hideFromCapture: false, compatibleWindow: false, exclude: ['chrome', 'msedge', 'firefox', 'discord'] },
     frameCapture: { running: true, error: null },
     hotkeys: { nextGpu: { mods: 3, key: 71, text: 'Ctrl + Alt + G' }, osd: { mods: 3, key: 79, text: 'Ctrl + Alt + O' }, profile1: { mods: 3, key: 49, text: 'Ctrl + Alt + 1' }, profile2: { mods: 3, key: 50, text: 'Ctrl + Alt + 2' }, profile3: { mods: 3, key: 51, text: 'Ctrl + Alt + 3' }, profile4: { mods: 3, key: 52, text: 'Ctrl + Alt + 4' }, profile5: { mods: 3, key: 53, text: 'Ctrl + Alt + 5' }, reset: { mods: 0, key: 0, text: '' } },
@@ -2901,6 +3096,27 @@ function createMockHost() {
     return { status: problems ? 'problem' : 'ok', at: now.toTimeString().slice(0, 8), problems, verified: items.filter(i => i.state === 'ok').length, unreadable: items.filter(i => i.state === 'sent').length, items };
   };
   s.verify = mockVerify();
+  // Case fans: a motherboard with four headers and a fan hub, as LibreHardwareMonitor reports them.
+  const cfCurve = () => [[30, 30], [50, 40], [60, 50], [70, 65], [80, 85], [90, 100]].map(([temp, speed]) => ({ temp, speed }));
+  const cfChan = (id, name, device, mode, fixed, rpmAt100) => ({ id, name, device, percent: null, rpm: null, min: 0, max: 100, commanded: null, mode, fixed, curve: cfCurve(), hysteresis: 3, source: 'cpu', rpmAt100 });
+  const board = 'MSI MAG X670E TOMAHAWK WIFI (MS-7E12) · Nuvoton NCT6687D';
+  s.caseFans = {
+    available: true, pawnIo: true, pawnIoVersion: '2.2.0', status: '214 readings from 18 devices.', override: 'normal', quietPercent: 35, quietLimit: 80, quietSuspended: false,
+    channels: [cfChan('/lpc/nct6687d/0/control/0', 'CPU Fan', board, 'curve', 50, 1900), cfChan('/lpc/nct6687d/0/control/1', 'Pump Fan', board, 'fixed', 80, 2800),
+               cfChan('/lpc/nct6687d/0/control/2', 'System Fan #1', board, 'curve', 50, 1500), cfChan('/lpc/nct6687d/0/control/3', 'System Fan #2', board, 'auto', 50, 1500)],
+    sources: [{ key: 'hw:/amdcpu/0/temperature/2', name: 'Core (Tctl/Tdie)', group: 'CPU: AMD Ryzen 7 7800X3D' }, { key: 'hw:/gpu-nvidia/0/temperature/2', name: 'GPU Hot Spot', group: 'GPU: NVIDIA GeForce RTX 4080 SUPER' }, { key: 'hw:/lpc/nct6687d/0/temperature/2', name: 'VRM MOS', group: 'Motherboard: ' + board }]
+  };
+  const caseTick = () => {
+    const cf = s.caseFans, cpuT = 66;
+    cf.channels.forEach(c => {
+      let pct = cf.override === 'full' ? 100 : cf.override === 'quiet' ? cf.quietPercent
+        : c.mode === 'fixed' ? c.fixed : c.mode === 'curve' ? (() => { const p = c.curve; if (cpuT <= p[0].temp) return p[0].speed; for (let i = 1; i < p.length; i++) if (cpuT <= p[i].temp) return p[i - 1].speed + (p[i].speed - p[i - 1].speed) * (cpuT - p[i - 1].temp) / (p[i].temp - p[i - 1].temp); return p[p.length - 1].speed; })() : 42;
+      c.commanded = c.mode === 'auto' && cf.override === 'normal' ? null : Math.round(pct);
+      c.percent = Math.round(pct);
+      c.rpm = Math.round(c.rpmAt100 * pct / 100 + Math.random() * 12);
+    });
+    return { type: 'caseFans', state: cf };
+  };
   // Benchmark compare: two pretend runs, B with +150 core and +1000 memory.
   const mockPerfRuns = { a: null, b: null };
   const mockRun = (tuned, secs) => {
@@ -2936,10 +3152,10 @@ function createMockHost() {
     return {
       type: 'sample', t: t0 + tick * 1000,
       values: s.gpu.tunable
-        ? { 'hw:F0000300-0-07000000': temp + 11.5, low01: fps * 0.7, fpsPerWatt: fps / power, gpuVoltage: mockLock || Math.min(1100, 1040 + Math.random() * 15), fanRpm: fan * 30, cpuClock: 4850 + Math.random() * 100, cpuMaxCore: 70 + Math.random() * 20, fps, frametime: 1000 / fps, low1: fps * 0.82, gpuTemp: temp, gpuUsage: load, coreClock: Math.min(a.maxClock || 9999, 2700 + a.coreOffset * 0.9 + Math.random() * 30), memClock: 11501 + a.memOffset / 2, power, powerPct: power / 3.2, fan, vram: 9100 + Math.random() * 200, memLoad: 40 + Math.random() * 8, video: 0, cpu: 30 + Math.random() * 15, ram: 17800 + Math.random() * 100 }
+        ? { 'hw:/gpu-nvidia/0/temperature/2': temp + 11.5, cpuTemp: 62 + Math.random() * 6, low01: fps * 0.7, fpsPerWatt: fps / power, gpuVoltage: mockLock || Math.min(1100, 1040 + Math.random() * 15), fanRpm: fan * 30, cpuClock: 4850 + Math.random() * 100, cpuMaxCore: 70 + Math.random() * 20, fps, frametime: 1000 / fps, low1: fps * 0.82, gpuTemp: temp, gpuUsage: load, coreClock: Math.min(a.maxClock || 9999, 2700 + a.coreOffset * 0.9 + Math.random() * 30), memClock: 11501 + a.memOffset / 2, power, powerPct: power / 3.2, fan, vram: 9100 + Math.random() * 200, memLoad: 40 + Math.random() * 8, video: 0, cpu: 30 + Math.random() * 15, ram: 17800 + Math.random() * 100 }
         : { fps, frametime: 1000 / fps, low1: fps * 0.82, gpuTemp: s.gpu.vendor === 'intel' ? 48 + Math.random() : null, gpuUsage: load, coreClock: s.gpu.vendor === 'intel' ? 2400 : null, memClock: null, power: null, powerPct: s.gpu.vendor === 'intel' ? 21 : null, fan: null, vram: 1200 + Math.random() * 40, memLoad: null, video: 0, cpu: 30 + Math.random() * 15, ram: 17800 + Math.random() * 100 },
       limits: power > 330 ? ['Power'] : [], pstate: 0, coreOffset: a.coreOffset, memOffset: a.memOffset, tempLimit: a.tempLimit,
-      powerLimitW: a.powerW || 3.2 * a.powerPct, vramTotal: 16376, ramTotal: 32704, fanTarget: fan, fanCommanded: s.applied.fanMode === 'auto' ? null : Math.round(fan), voltageSource: 'NVAPI', fanRpmSource: 'HWiNFO', fanRpms: [fan * 30, fan * 30 + 12, fan * 29.5],
+      powerLimitW: a.powerW || 3.2 * a.powerPct, vramTotal: 16376, ramTotal: 32704, fanTarget: fan, fanCommanded: s.applied.fanMode === 'auto' ? null : Math.round(fan), voltageSource: 'NVAPI', fanRpmSource: 'system sensors', fanRpms: [fan * 30, fan * 30 + 12, fan * 29.5],
       game: { name: 'Cyberpunk2077', fps },
       apps: ['Cyberpunk2077', 'obs64']
     };
@@ -2949,17 +3165,17 @@ function createMockHost() {
   const sensorsMsg = () => {
     const v = sample().values;
     const builtin = metrics.map(m => ({ key: m.key, name: m.name, shortName: m.shortName, unit: m.unit, decimals: m.key === 'frametime' ? 1 : 0, value: v[m.key] ?? null }));
-    const hw = (name, items) => ({ name: 'HWiNFO · ' + name, items: items.map(([id, n, u, val, d]) => ({ key: 'hw:' + id, name: n, shortName: n.slice(0, 16), unit: u, decimals: d || 0, value: val })) });
+    const hw = (name, items) => ({ name: 'Hardware · ' + name, items: items.map(([id, n, u, val, d]) => ({ key: 'hw:' + id, name: n, shortName: n.slice(0, 16), unit: u, decimals: d || 0, value: val })) });
     return { type: 'sensors', status: s.hwStatus, groups: [
       { name: 'Frame rate', items: builtin.filter(m => ['fps', 'frametime', 'low1', 'low01', 'fpsPerWatt'].includes(m.key)) },
-      { name: 'GPU', items: builtin.filter(m => !['fps', 'frametime', 'low1', 'low01', 'fpsPerWatt', 'cpu', 'ram', 'cpuClock', 'cpuMaxCore'].includes(m.key)) },
-      { name: 'CPU and system', items: builtin.filter(m => ['cpu', 'ram', 'cpuClock', 'cpuMaxCore'].includes(m.key)) },
-      hw('CPU [#0]: AMD Ryzen 7 7800X3D: Enhanced', [['F0000100-0-01000000', 'CPU (Tctl/Tdie)', '°C', 71.4, 1], ['F0000100-0-01000001', 'CPU CCD1 (Tdie)', '°C', 68.9, 1], ['F0000100-0-02000000', 'CPU Core Voltage (SVI3 TFN)', 'V', 1.112, 3], ['F0000100-0-05000000', 'CPU Package Power', 'W', 74.2, 1]]),
-      hw('GPU [#0]: NVIDIA GeForce RTX 4080 SUPER', [['F0000300-0-07000000', 'GPU Hot Spot Temperature', '°C', 74.5, 1], ['F0000300-0-07000001', 'GPU Memory Junction Temperature', '°C', 70, 0], ['F0000300-0-05000001', 'GPU 16-pin HVPWR Power', 'W', 302.1, 1]]),
-      hw('MSI MAG X670E TOMAHAWK WIFI (MS-7E12)', [['F0000200-0-01000000', 'System', '°C', 38, 0], ['F0000200-0-01000001', 'VRM MOS', '°C', 52, 0], ['F0000200-0-03000000', 'CPU Fan', 'RPM', 1180, 0]])
+      { name: 'GPU', items: builtin.filter(m => !['fps', 'frametime', 'low1', 'low01', 'fpsPerWatt', 'cpu', 'ram', 'cpuClock', 'cpuMaxCore', 'cpuTemp'].includes(m.key)) },
+      { name: 'CPU and system', items: builtin.filter(m => ['cpu', 'ram', 'cpuClock', 'cpuMaxCore', 'cpuTemp'].includes(m.key)) },
+      hw('CPU: AMD Ryzen 7 7800X3D', [['/amdcpu/0/temperature/2', 'Core (Tctl/Tdie)', '°C', 71.4, 1], ['/amdcpu/0/temperature/3', 'CCD1 (Tdie)', '°C', 68.9, 1], ['/amdcpu/0/voltage/0', 'Core (SVI2 TFN)', 'V', 1.112, 3], ['/amdcpu/0/power/0', 'Package', 'W', 74.2, 1]]),
+      hw('GPU: NVIDIA GeForce RTX 4080 SUPER', [['/gpu-nvidia/0/temperature/2', 'GPU Hot Spot', '°C', 74.5, 1], ['/gpu-nvidia/0/temperature/3', 'GPU Memory Junction', '°C', 70, 1], ['/gpu-nvidia/0/power/0', 'GPU Package', 'W', 302.1, 1]]),
+      hw('Motherboard: MSI MAG X670E TOMAHAWK WIFI (MS-7E12) · Nuvoton NCT6687D', [['/lpc/nct6687d/0/temperature/1', 'System', '°C', 38, 1], ['/lpc/nct6687d/0/temperature/2', 'VRM MOS', '°C', 52, 1], ['/lpc/nct6687d/0/fan/0', 'CPU Fan', 'RPM', 1180, 0], ['/lpc/nct6687d/0/fan/2', 'System Fan #1', 'RPM', 820, 0]])
     ] };
   };
-  setInterval(() => { emit(sample()); if (sensorsOpen) emit(sensorsMsg()); }, 1000);
+  setInterval(() => { emit(sample()); if (sensorsOpen) emit(sensorsMsg()); emit(caseTick()); }, 1000);
   return {
     addEventListener: (_, fn) => listeners.push(fn),
     postMessage(msg) {
@@ -3014,7 +3230,14 @@ function createMockHost() {
         case 'startupDelay': s.startupDelaySec = msg.value; break;
         case 'sensorsPage': sensorsOpen = msg.open; if (sensorsOpen) emit(sensorsMsg()); return;
         case 'graphs': s.graphs = msg.keys; break;
-        case 'hwInfo': s.hwInfo = msg.value; break;
+        case 'hardwareSensors': s.hardwareSensors = msg.value; s.caseFans.available = msg.value; break;
+        case 'trayItems': s.trayItems = msg.keys; break;
+        case 'openPawnIo': return;
+        case 'caseFansPage': if (msg.open) emit(caseTick()); return;
+        case 'caseOverride': s.caseFans.override = msg.value; emit({ type: 'notice', text: msg.value === 'full' ? 'Case fans: full speed' : msg.value === 'quiet' ? `Case fans: quiet (${s.caseFans.quietPercent} %)` : 'Case fans: back to their own settings', kind: 'ok' }); break;
+        case 'caseQuiet': if (msg.percent != null) s.caseFans.quietPercent = msg.percent; if (msg.limit != null) s.caseFans.quietLimit = msg.limit; break;
+        case 'caseFan': { const c = s.caseFans.channels.find(x => x.id === msg.id); if (c) Object.assign(c, Object.fromEntries(Object.entries(msg).filter(([k]) => k !== 'type' && k !== 'id'))); break; }
+        case 'caseFanAll': { const c = s.caseFans.channels.find(x => x.id === msg.id); s.caseFans.channels.forEach(x => { if (x !== c) Object.assign(x, { mode: c.mode, fixed: c.fixed, curve: c.curve.slice(), hysteresis: c.hysteresis, source: c.source }); }); break; }
         case 'vfSelfTest': mockVfStatus = 'ready'; s.vf = vfState(); emit({ type: 'notice', text: 'Self-test passed: per-point curve editing is on for this card', kind: 'ok' }); break;
         case 'vfLock': mockLock = msg.mv; s.vf = vfState(); emit({ type: 'notice', text: msg.mv ? `Locked at ${msg.mv} mV` : 'Voltage lock released', kind: 'ok' }); break;
         case 'runProbe':

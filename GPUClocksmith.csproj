@@ -40,6 +40,8 @@
     <!-- Performance counters (CPU, disk, network, AMD/Intel GPU load and VRAM) are read through PDH directly:
          Monitoring/Pdh.cs. The System.Diagnostics.PerformanceCounter package is no longer needed. -->
     <!-- Display-driver crash events (crash guard) and sleep/resume notifications. -->
+    <!-- System sensors and case fan control (MPL-2.0). CPU, motherboard and fan headers need the PawnIO driver. -->
+    <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
     <PackageReference Include="System.Diagnostics.EventLog" Version="8.0.*" />
     <PackageReference Include="Microsoft.Win32.SystemEvents" Version="8.0.*" />
   </ItemGroup>

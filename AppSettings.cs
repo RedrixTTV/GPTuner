@@ -261,11 +261,21 @@ namespace GpuClocksmith
 
         public Dictionary<string, HotkeySetting> Hotkeys { get; set; } = DefaultHotkeys();
 
-        /// <summary>Readings shown as graphs on the Monitor page (built-in and HWiNFO keys).</summary>
+        /// <summary>Readings shown as graphs on the Monitor page (built-in and system sensor keys).</summary>
         public List<string> Graphs { get; set; } = new List<string> { "fps", "frametime", "low1", "gpuTemp", "gpuUsage", "coreClock", "gpuVoltage", "memClock", "power", "fan", "vram", "cpu", "cpuClock", "ram" };
 
-        /// <summary>Read HWiNFO's shared sensors (CPU temperatures, hot spot, VRM…).</summary>
-        public bool HwInfo { get; set; } = true;
+        /// <summary>Read every system sensor (CPU and motherboard temperatures, hot spot, VRM, fans…) through LibreHardwareMonitor.</summary>
+        public bool HardwareSensors { get; set; } = true;
+
+        /// <summary>Case fan channels (motherboard headers, fan hubs) and the tray's quiet / full-speed override.</summary>
+        public CaseFanSettings CaseFans { get; set; } = new CaseFanSettings();
+
+        /// <summary>Readings shown as their own icon in the notification area, by metric key.</summary>
+        public List<string> TrayItems { get; set; } = new List<string>();
+
+        /// <summary>Sensors from HWiNFO (used before 1.7.0) that were on the overlay or graphs and had to be dropped.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public int LegacySensorsRemoved { get; private set; }
 
         /// <summary>NVML memory-offset units per GPU (by UUID), learned from NVIDIA's P-state offsets.</summary>
         public Dictionary<string, double> MemScale { get; set; } = new Dictionary<string, double>();
@@ -367,6 +377,8 @@ namespace GpuClocksmith
             StartupProfile = Math.Clamp(StartupProfile, 0, ProfileCount);
             FactoryTempLimit ??= new Dictionary<string, int>();
             Osd ??= new OsdSettings();
+            int before = (Osd.Items?.Count(Metrics.IsLegacyKey) ?? 0) + (Graphs?.Count(Metrics.IsLegacyKey) ?? 0);
+            LegacySensorsRemoved = before;
             Osd.Sanitize();
             Hotkeys ??= DefaultHotkeys();
             foreach (var id in HotkeyIds)
@@ -375,6 +387,9 @@ namespace GpuClocksmith
             VerifyIntervalSec = VerifyIntervalSec == 0 ? 0 : Math.Clamp(VerifyIntervalSec, 5, 3600);
             StartupDelaySec = Math.Clamp(StartupDelaySec, 0, 300);
             Graphs = (Graphs ?? new List<string>()).Where(Metrics.IsKnown).Distinct().Take(64).ToList();
+            CaseFans ??= new CaseFanSettings();
+            CaseFans.Sanitize();
+            TrayItems = (TrayItems ?? new List<string>()).Where(Metrics.IsKnown).Distinct().Take(12).ToList();
             MemScale ??= new Dictionary<string, double>();
             VfCalibrations ??= new Dictionary<string, GpuClocksmith.Gpu.VfCalibration>();
             if (string.IsNullOrWhiteSpace(LogFolder)) LogFolder = DefaultLogFolder;

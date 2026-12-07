@@ -54,6 +54,7 @@ jobs:
           $bad = Get-ChildItem check -Recurse -Include KernelTraceControl.dll, msdia140.dll
           if ($bad) { $bad | ForEach-Object { Write-Error "Closed-source file in the build: $($_.FullName)" }; exit 1 }
           "Bundled native and managed files: $((Get-ChildItem check -Recurse -File -Include *.dll).Count) DLLs, none closed-source."
+          Get-ChildItem check -Recurse -File -Include *.dll | Where-Object { $_.Name -notmatch '^(System\.|Microsoft\.(?!Diagnostics|Web)|mscor|netstandard|WindowsBase|Presentation|UIAutomation|ReachFramework|DirectWriteForwarder|wpfgfx|PenImc|vcruntime|clr|hostfxr|hostpolicy|coreclr|D3DCompiler|Accessibility|api-ms-|ucrtbase|msquic|Windows\.)' } | ForEach-Object { "Bundled: $($_.Name)" }
 
       - name: Upload unsigned exe for signing
         id: upload-exe

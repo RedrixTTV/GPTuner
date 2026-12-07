@@ -17,7 +17,7 @@ namespace GpuClocksmith.Monitoring
         public double? RamTotalMb { get; set; }
         public FrameStats? Frames { get; set; }
 
-        /// <summary>System counters and HWiNFO readings, by metric key.</summary>
+        /// <summary>System counters and hardware sensor readings, by metric key.</summary>
         public Dictionary<string, double?> Extra { get; set; } = new Dictionary<string, double?>();
 
         public double? X(string key) => Extra.TryGetValue(key, out var v) ? v : null;
@@ -44,7 +44,7 @@ namespace GpuClocksmith.Monitoring
 
     /// <summary>
     /// Every value GPU Clocksmith can graph, log and show in the on-screen display: the built-in readings
-    /// plus any sensor HWiNFO publishes (keys starting with "hw:").
+    /// plus every system sensor LibreHardwareMonitor reads (keys starting with "hw:" and the sensor's id).
     /// </summary>
     public static class Metrics
     {
@@ -84,6 +84,7 @@ namespace GpuClocksmith.Monitoring
             new Metric("cpu",        "CPU usage",              "CPU",        "%",    0, Sys, s => s.Cpu),
             new Metric("cpuMaxCore", "Busiest CPU core",       "CPU core",   "%",    0, Sys, s => s.X("cpuMaxCore")),
             new Metric("cpuClock",   "CPU clock",              "CPU clock",  "MHz",  0, Sys, s => s.X("cpuClock")),
+            new Metric("cpuTemp",    "CPU temperature",        "CPU temp",   "°C",   0, Sys, s => s.X("cpuTemp")),
             new Metric("ram",        "RAM used",               "RAM",        "MB",   0, Sys, s => s.RamUsedMb),
             new Metric("ramPct",     "RAM used (%)",           "RAM",        "%",    0, Sys, s => s.RamTotalMb > 0 && s.RamUsedMb.HasValue ? Math.Round(s.RamUsedMb.Value * 100 / s.RamTotalMb.Value) : null),
             new Metric("diskRead",   "Disk read",              "Disk read",  "MB/s", 1, Sys, s => s.X("diskRead")),
@@ -95,13 +96,18 @@ namespace GpuClocksmith.Monitoring
         private static readonly Dictionary<string, Metric> ByKey = All.ToDictionary(m => m.Key);
         private static readonly ConcurrentDictionary<string, Metric> Dynamic = new ConcurrentDictionary<string, Metric>();
 
-        public static bool IsKnown(string? key) => key != null && (ByKey.ContainsKey(key) || key.StartsWith("hw:", StringComparison.Ordinal));
+        public static bool IsKnown(string? key) =>
+            key != null && (ByKey.ContainsKey(key) || (key.StartsWith("hw:", StringComparison.Ordinal) && !IsLegacyKey(key)));
+
+        /// <summary>A HWiNFO sensor key from before 1.7.0 ("hw:F0000300-0-07000000"); the sensors now come from LibreHardwareMonitor ("hw:/amdcpu/0/temperature/2").</summary>
+        public static bool IsLegacyKey(string? key) =>
+            key != null && key.StartsWith("hw:", StringComparison.Ordinal) && key.Length > 3 && key[3] != '/';
 
         public static Metric? Find(string key) =>
             ByKey.TryGetValue(key, out var m) ? m : Dynamic.TryGetValue(key, out var d) ? d : null;
 
-        /// <summary>Registers HWiNFO readings as metrics and copies their values into the sample.</summary>
-        public static void AddHwInfo(IEnumerable<HwReading> readings, Sample into)
+        /// <summary>Registers hardware sensor readings as metrics and copies their values into the sample.</summary>
+        public static void AddHardware(IEnumerable<HwReading> readings, Sample into)
         {
             foreach (var r in readings)
             {
@@ -110,13 +116,13 @@ namespace GpuClocksmith.Monitoring
                 string key = r.Key;
                 int decimals = r.Type switch { 2 => 3, 4 => 2, 5 => 1, _ => r.Value % 1 == 0 ? 0 : 1 };
                 string shortName = r.Name.Length > 16 ? r.Name.Substring(0, 16) : r.Name;
-                Dynamic[key] = new Metric(key, r.Name, shortName, r.Unit, decimals, "HWiNFO · " + r.Group, s => s.X(key));
+                Dynamic[key] = new Metric(key, r.Name, shortName, r.Unit, decimals, "Hardware · " + r.Group, s => s.X(key));
             }
         }
 
         public static IEnumerable<Metric> DynamicMetrics => Dynamic.Values;
 
-        /// <summary>Built-in values plus the listed extra keys (the HWiNFO sensors in use).</summary>
+        /// <summary>Built-in values plus the listed extra keys (the hardware sensors in use).</summary>
         public static Dictionary<string, double?> Values(Sample s, IEnumerable<string>? extraKeys = null)
         {
             var d = All.ToDictionary(m => m.Key, m => m.Get(s));

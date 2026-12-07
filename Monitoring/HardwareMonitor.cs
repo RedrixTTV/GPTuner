@@ -1,0 +1,346 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using LibreHardwareMonitor.Hardware;
+
+namespace GpuClocksmith.Monitoring
+{
+    /// <summary>One sensor reading, in the units GPU Clocksmith shows everywhere.</summary>
+    public sealed class HwReading
+    {
+        public string Key { get; set; } = "";
+        public string Group { get; set; } = "";
+        public string Name { get; set; } = "";
+        public string Unit { get; set; } = "";
+        /// <summary>1 temperature, 2 voltage, 3 fan, 4 current, 5 power, 6 clock, 7 usage, 8 other (sets the decimals).</summary>
+        public int Type { get; set; }
+        public double Value { get; set; }
+    }
+
+    /// <summary>One fan header or fan controller channel that software can drive (motherboard, fan hub, AIO).</summary>
+    public sealed class CaseFanChannel
+    {
+        public string Id { get; set; } = "";
+        public string Name { get; set; } = "";
+        public string Device { get; set; } = "";
+        /// <summary>Duty the channel reports now, in %.</summary>
+        public double? Percent { get; set; }
+        public double? Rpm { get; set; }
+        public double Min { get; set; }
+        public double Max { get; set; } = 100;
+    }
+
+    /// <summary>
+    /// Every system sensor (CPU and motherboard temperatures, voltages, fans, drives, memory, GPU hot spot and
+    /// memory junction…) and every case fan channel, through LibreHardwareMonitor (MPL-2.0).
+    ///
+    /// CPU, motherboard and fan-header access needs the PawnIO driver; without it those parts are simply
+    /// missing and everything else still works. Opening the library takes a few seconds, so it opens on a
+    /// background task the first time readings are asked for. All library calls go through one lock: the
+    /// sampler thread reads and drives the fans, the UI thread only releases fans on exit.
+    /// </summary>
+    public sealed class HardwareMonitor : IDisposable
+    {
+        private readonly object sync = new object();
+        private Computer? computer;
+        private Task? opening;
+        private volatile bool ready;
+        private string? openError;
+        private readonly Updater updater = new Updater();
+
+        /// <summary>Channels GPU Clocksmith has put under software control (id → control).</summary>
+        private readonly Dictionary<string, IControl> driven = new Dictionary<string, IControl>();
+        private Dictionary<string, IControl> controls = new Dictionary<string, IControl>();
+
+        public static bool PawnIoInstalled
+        {
+            get
+            {
+                try { return LibreHardwareMonitor.PawnIo.PawnIo.IsInstalled; }
+                catch { return false; }
+            }
+        }
+
+        public static string? PawnIoVersion
+        {
+            get
+            {
+                try { return LibreHardwareMonitor.PawnIo.PawnIo.Version?.ToString(); }
+                catch { return null; }
+            }
+        }
+
+        /// <summary>Starts opening the library in the background (safe to call again).</summary>
+        public void EnsureOpen()
+        {
+            if (opening != null) return;
+            opening = Task.Run(() =>
+            {
+                try
+                {
+                    var c = new Computer
+                    {
+                        IsCpuEnabled = true,
+                        IsGpuEnabled = true,
+                        IsMemoryEnabled = true,
+                        IsMotherboardEnabled = true,
+                        IsControllerEnabled = true,
+                        IsStorageEnabled = true,
+                        IsNetworkEnabled = true,
+                        IsPsuEnabled = true,
+                        IsBatteryEnabled = true,
+                        IsPowerMonitorEnabled = true
+                    };
+                    c.Open();
+                    lock (sync) computer = c;
+                    ready = true;
+                }
+                catch (Exception ex)
+                {
+                    openError = ex.Message;
+                }
+            });
+        }
+
+        /// <summary>
+        /// Refreshes every sensor and returns the readings (null while starting or on failure), plus the case fan
+        /// channels found. Call from the sampler thread.
+        /// </summary>
+        public List<HwReading>? Read(out string status, out List<CaseFanChannel> fans)
+        {
+            fans = new List<CaseFanChannel>();
+            EnsureOpen();
+            if (openError != null) { status = "Couldn't start the sensor library: " + openError; return null; }
+            if (!ready) { status = "Starting system sensors…"; return null; }
+
+            lock (sync)
+            {
+                var c = computer;
+                if (c == null) { status = "System sensors are off."; return null; }
+                try
+                {
+                    c.Accept(updater);
+                    var list = new List<HwReading>(512);
+                    var found = new Dictionary<string, IControl>();
+                    foreach (var hw in c.Hardware) Collect(hw, null, list, fans, found);
+                    controls = found;
+                    status = $"{list.Count} readings from {CountHardware(c)} devices"
+                        + (PawnIoInstalled ? "." : ". Install PawnIO for CPU and motherboard sensors and case fan control.");
+                    return list;
+                }
+                catch (Exception ex)
+                {
+                    status = "Couldn't read system sensors: " + ex.Message;
+                    return null;
+                }
+            }
+        }
+
+        private static int CountHardware(Computer c)
+        {
+            int n = 0;
+            foreach (var h in c.Hardware) n += 1 + h.SubHardware.Length;
+            return n;
+        }
+
+        private static void Collect(IHardware hw, IHardware? parent, List<HwReading> list, List<CaseFanChannel> fans, Dictionary<string, IControl> found)
+        {
+            string group = GroupName(hw, parent);
+            bool isGpu = IsGpu(hw) || (parent != null && IsGpu(parent));
+
+            // A name used by sensors of different kinds ("Core #1" clock, load and temperature) gets its kind added.
+            var kinds = hw.Sensors.GroupBy(s => s.Name).ToDictionary(g => g.Key, g => g.Select(s => s.SensorType).Distinct().Count());
+
+            foreach (var s in hw.Sensors)
+            {
+                if (s.Value is not float raw || float.IsNaN(raw) || float.IsInfinity(raw)) continue;
+                var (unit, type, value) = Convert(s.SensorType, raw);
+                string name = s.Name;
+                if (kinds.TryGetValue(s.Name, out int k) && k > 1) name += " " + KindWord(s.SensorType);
+                list.Add(new HwReading
+                {
+                    Key = "hw:" + s.Identifier,
+                    Group = group,
+                    Name = name,
+                    Unit = unit,
+                    Type = type,
+                    Value = value
+                });
+            }
+
+            // Fan channels software can drive. GPU fans stay with the Tune and Fan curve pages.
+            if (!isGpu)
+            {
+                foreach (var s in hw.Sensors.Where(s => s.SensorType == SensorType.Control && s.Control != null))
+                {
+                    var ctl = s.Control;
+                    string id = s.Identifier.ToString();
+                    found[id] = ctl;
+                    var rpm = hw.Sensors.FirstOrDefault(f => f.SensorType == SensorType.Fan && f.Index == s.Index)?.Value;
+                    fans.Add(new CaseFanChannel
+                    {
+                        Id = id,
+                        Name = s.Name,
+                        Device = parent != null ? parent.Name + " · " + hw.Name : hw.Name,
+                        Percent = s.Value is float p ? Math.Round(p, 1) : null,
+                        Rpm = rpm is float r ? Math.Round(r) : null,
+                        Min = Math.Max(0, ctl.MinSoftwareValue),
+                        Max = ctl.MaxSoftwareValue > 0 ? Math.Min(100, ctl.MaxSoftwareValue) : 100
+                    });
+                }
+            }
+
+            foreach (var sub in hw.SubHardware) Collect(sub, hw, list, fans, found);
+        }
+
+        private static bool IsGpu(IHardware h) =>
+            h.HardwareType == HardwareType.GpuNvidia || h.HardwareType == HardwareType.GpuAmd || h.HardwareType == HardwareType.GpuIntel;
+
+        /// <summary>"GPU: NVIDIA GeForce RTX 4080 SUPER", "Motherboard: ASUS … · Nuvoton NCT6799D", "CPU: AMD Ryzen 7 7800X3D".</summary>
+        private static string GroupName(IHardware hw, IHardware? parent)
+        {
+            var top = parent ?? hw;
+            string kind = top.HardwareType switch
+            {
+                HardwareType.Cpu => "CPU",
+                HardwareType.GpuNvidia or HardwareType.GpuAmd or HardwareType.GpuIntel => "GPU",
+                HardwareType.Motherboard => "Motherboard",
+                HardwareType.SuperIO => "Motherboard",
+                HardwareType.Memory => "Memory",
+                HardwareType.Storage => "Drive",
+                HardwareType.Network => "Network",
+                HardwareType.Cooler => "Cooler",
+                HardwareType.EmbeddedController => "Embedded controller",
+                HardwareType.Psu => "Power supply",
+                HardwareType.Battery => "Battery",
+                HardwareType.PowerMonitor => "Power monitor",
+                _ => "Device"
+            };
+            return parent != null ? $"{kind}: {parent.Name} · {hw.Name}" : $"{kind}: {hw.Name}";
+        }
+
+        private static string KindWord(SensorType t) => t switch
+        {
+            SensorType.Voltage => "voltage",
+            SensorType.Current => "current",
+            SensorType.Power => "power",
+            SensorType.Clock => "clock",
+            SensorType.Temperature => "temperature",
+            SensorType.Load => "load",
+            SensorType.Frequency => "frequency",
+            SensorType.Fan => "speed",
+            SensorType.Flow => "flow",
+            SensorType.Control => "duty",
+            SensorType.Level => "level",
+            SensorType.Factor => "factor",
+            SensorType.Data or SensorType.SmallData => "data",
+            SensorType.Throughput => "rate",
+            SensorType.TimeSpan => "time",
+            SensorType.Timing => "timing",
+            SensorType.Energy => "energy",
+            SensorType.Noise => "noise",
+            SensorType.Conductivity => "conductivity",
+            SensorType.Humidity => "humidity",
+            _ => ""
+        };
+
+        /// <summary>
+        /// The library's units turned into the ones GPU Clocksmith already uses (and HWiNFO used): °C, V, A, W,
+        /// MHz, %, RPM, MB, GB, MB/s, Wh. Bytes per second become MB/s and milliwatt-hours become Wh.
+        /// </summary>
+        public static (string unit, int type, double value) Convert(SensorType t, float v) => t switch
+        {
+            SensorType.Temperature => ("°C", 1, Math.Round(v, 1)),
+            SensorType.Voltage => ("V", 2, Math.Round(v, 3)),
+            SensorType.Fan => ("RPM", 3, Math.Round(v)),
+            SensorType.Current => ("A", 4, Math.Round(v, 2)),
+            SensorType.Power => ("W", 5, Math.Round(v, 1)),
+            SensorType.Clock => ("MHz", 6, Math.Round(v, 1)),
+            SensorType.Load => ("%", 7, Math.Round(v, 1)),
+            SensorType.Control => ("%", 7, Math.Round(v, 1)),
+            SensorType.Level => ("%", 7, Math.Round(v, 1)),
+            SensorType.Humidity => ("%", 7, Math.Round(v, 1)),
+            SensorType.Frequency => ("Hz", 8, Math.Round(v, 1)),
+            SensorType.Flow => ("L/h", 8, Math.Round(v, 1)),
+            SensorType.Factor => ("x", 8, Math.Round(v, 3)),
+            SensorType.Data => ("GB", 8, Math.Round(v, 2)),
+            SensorType.SmallData => ("MB", 8, Math.Round(v)),
+            SensorType.Throughput => ("MB/s", 8, Math.Round(v / 1048576.0, 2)),
+            SensorType.TimeSpan => ("s", 8, Math.Round(v)),
+            SensorType.Timing => ("ns", 8, Math.Round(v, 2)),
+            SensorType.Energy => ("Wh", 8, Math.Round(v / 1000.0, 3)),
+            SensorType.Noise => ("dBA", 8, Math.Round(v, 1)),
+            SensorType.Conductivity => ("µS/cm", 8, Math.Round(v, 1)),
+            _ => ("", 8, Math.Round(v, 2))
+        };
+
+        /// <summary>Sets a channel to a duty in % (clamped to what the channel allows), or back to the board's own control (null).</summary>
+        public bool SetFan(string id, double? percent)
+        {
+            lock (sync)
+            {
+                if (!controls.TryGetValue(id, out var ctl)) return false;
+                try
+                {
+                    if (percent is double p)
+                    {
+                        float min = Math.Max(0, ctl.MinSoftwareValue);
+                        float max = ctl.MaxSoftwareValue > 0 ? Math.Min(100, ctl.MaxSoftwareValue) : 100;
+                        float v = (float)Math.Clamp(p, min, max);
+                        if (ctl.ControlMode != ControlMode.Software || Math.Abs(ctl.SoftwareValue - v) >= 0.5f) ctl.SetSoftware(v);
+                        driven[id] = ctl;
+                    }
+                    else if (driven.Remove(id))
+                    {
+                        ctl.SetDefault();
+                    }
+                    return true;
+                }
+                catch { return false; }
+            }
+        }
+
+        /// <summary>Every channel GPU Clocksmith drove goes back to the board's own control. Safe from any thread.</summary>
+        public void ReleaseFans(int waitMs = 1000)
+        {
+            if (!Monitor.TryEnter(sync, waitMs)) return;
+            try
+            {
+                foreach (var ctl in driven.Values)
+                {
+                    try { ctl.SetDefault(); } catch { /* best effort */ }
+                }
+                driven.Clear();
+            }
+            finally { Monitor.Exit(sync); }
+        }
+
+        public void Dispose()
+        {
+            ReleaseFans();
+            lock (sync)
+            {
+                try { computer?.Close(); } catch { /* closing */ }
+                computer = null;
+                ready = false;
+            }
+        }
+
+        /// <summary>Updates every device and its sub-devices (the library's own update walk).</summary>
+        private sealed class Updater : IVisitor
+        {
+            public void VisitComputer(IComputer computer) => computer.Traverse(this);
+
+            public void VisitHardware(IHardware hardware)
+            {
+                hardware.Update();
+                foreach (var sub in hardware.SubHardware) sub.Accept(this);
+            }
+
+            public void VisitSensor(ISensor sensor) { }
+            public void VisitParameter(IParameter parameter) { }
+        }
+    }
+}

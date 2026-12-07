@@ -29,7 +29,7 @@ namespace GpuClocksmith.Monitoring
     /// </summary>
     public sealed class PerfRecorder
     {
-        /// <summary>What gets recorded (when the reading exists). HWiNFO hot spot / memory junction are added if present.</summary>
+        /// <summary>What gets recorded (when the reading exists). Hardware sensors (hot spot, memory junction…) are added when they're on the overlay or graphs.</summary>
         public static readonly string[] Keys =
         {
             "fps", "frametime", "low1", "low01", "fpsPerWatt",
@@ -78,7 +78,7 @@ namespace GpuClocksmith.Monitoring
 
         private static bool Keep(string key) =>
             Array.IndexOf(Keys, key) >= 0
-            || key.StartsWith("hw:", StringComparison.Ordinal); // only HWiNFO keys already in use reach the values
+            || key.StartsWith("hw:", StringComparison.Ordinal); // only hardware sensor keys already in use reach the values
 
         /// <summary>Stops and saves: the first run becomes A, every later run replaces B. Returns the slot.</summary>
         public string? Stop()
