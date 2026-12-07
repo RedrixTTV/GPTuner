@@ -134,7 +134,8 @@ namespace GpuClocksmith.Monitoring
                     c.Accept(updater);
                     var list = new List<HwReading>(512);
                     var found = new Dictionary<string, IControl>();
-                    foreach (var hw in c.Hardware) Collect(hw, null, list, fans, found);
+                    var seen = new HashSet<string>();
+                    foreach (var hw in c.Hardware) Collect(hw, null, list, fans, found, seen);
                     controls = found;
                     status = $"{list.Count} readings from {CountHardware(c)} devices"
                         + (PawnIoInstalled ? "." : ". Install PawnIO for CPU and motherboard sensors and case fan control.");
@@ -155,7 +156,7 @@ namespace GpuClocksmith.Monitoring
             return n;
         }
 
-        private static void Collect(IHardware hw, IHardware? parent, List<HwReading> list, List<CaseFanChannel> fans, Dictionary<string, IControl> found)
+        private static void Collect(IHardware hw, IHardware? parent, List<HwReading> list, List<CaseFanChannel> fans, Dictionary<string, IControl> found, HashSet<string> seen)
         {
             string group = GroupName(hw, parent);
             bool isGpu = IsGpu(hw) || (parent != null && IsGpu(parent));
@@ -169,9 +170,18 @@ namespace GpuClocksmith.Monitoring
                 var (unit, type, value) = Convert(s.SensorType, raw);
                 string name = s.Name;
                 if (kinds.TryGetValue(s.Name, out int k) && k > 1) name += " " + KindWord(s.SensorType);
+                // The library sometimes gives two sensors the same id (NVIDIA load sensors, for one). The second
+                // gets its name added, which stays the same from run to run, so every reading has its own key.
+                string key = "hw:" + s.Identifier;
+                if (!seen.Add(key))
+                {
+                    string baseKey = key + "/" + new string(s.Name.Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
+                    key = baseKey;
+                    for (int n = 2; !seen.Add(key); n++) key = baseKey + "-" + n;
+                }
                 list.Add(new HwReading
                 {
-                    Key = "hw:" + s.Identifier,
+                    Key = key,
                     Group = group,
                     Name = name,
                     Unit = unit,
@@ -202,7 +212,7 @@ namespace GpuClocksmith.Monitoring
                 }
             }
 
-            foreach (var sub in hw.SubHardware) Collect(sub, hw, list, fans, found);
+            foreach (var sub in hw.SubHardware) Collect(sub, hw, list, fans, found, seen);
         }
 
         private static bool IsGpu(IHardware h) =>

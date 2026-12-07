@@ -75,6 +75,15 @@ namespace GpuClocksmith
         {
             base.OnStartup(e);
 
+            // The app runs with invariant globalization (no culture data), but WPF tags every element "en-US"
+            // and some bindings (pop-ups closing on a click) then fail to find that culture. Use the invariant one.
+            try
+            {
+                FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement),
+                    new FrameworkPropertyMetadata(System.Windows.Markup.XmlLanguage.Empty));
+            }
+            catch { /* already set */ }
+
             // Bring settings from older installs into %AppData%\GPU Clocksmith and clear their leftovers (once per version).
             try { GpuClocksmith.Shell.Migration.Run(typeof(App).Assembly.GetName().Version?.ToString(3) ?? ""); }
             catch { /* never block startup */ }
