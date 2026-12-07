@@ -90,7 +90,7 @@ namespace GpuClocksmith.Gpu
         public double? EnergyWh { get; set; }
         public double? VramPct { get; set; }
         public double? VoltageMv { get; set; }
-        /// <summary>Where VoltageMv came from: "NVAPI", "HWiNFO" or "estimate" (from the V/F curve and live clock).</summary>
+        /// <summary>Where VoltageMv came from: "NVAPI", "system sensors" or "estimate" (from the V/F curve and live clock).</summary>
         public string? VoltageSource { get; set; }
         public double? FanRpm { get; set; }
         /// <summary>Every fan's RPM that any source reported (a 3-fan card can show 3 even with 2 control channels).</summary>
@@ -477,7 +477,7 @@ namespace GpuClocksmith.Gpu
                 if (n > 0) s.Fan = Math.Round(sum / n);
                 if (tn > 0) s.FanTarget = Math.Round(tsum / tn);
 
-                // RPM per fan (NVML R555+). Missing on older drivers: the sampler tries NVAPI and HWiNFO next.
+                // RPM per fan (NVML R555+). Missing on older drivers: the sampler tries the system sensors and NVAPI next.
                 if (rpmSupported != false)
                 {
                     var rpms = new List<double>();

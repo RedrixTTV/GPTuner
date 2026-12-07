@@ -1666,7 +1666,7 @@ function sensorStatusText(status) {
 let caseState = null;
 let caseSig = '';
 const cfTimers = new Map();
-const CF = { w: 760, h: 230, l: 36, r: 10, t: 10, b: 24, tMin: 20, tMax: 100 };
+const CF = { w: 760, h: 230, l: 36, r: 24, t: 10, b: 24, tMin: 20, tMax: 100 };
 
 $('#cfPawnBtn').addEventListener('click', () => send({ type: 'openPawnIo' }));
 $$('#cfOverride button').forEach(b => b.addEventListener('click', () => send({ type: 'caseOverride', value: b.dataset.mode })));

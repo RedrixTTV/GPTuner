@@ -53,6 +53,16 @@ namespace GpuClocksmith.Monitoring
         /// <summary>Channels GPU Clocksmith has put under software control (id → control).</summary>
         private readonly Dictionary<string, IControl> driven = new Dictionary<string, IControl>();
         private Dictionary<string, IControl> controls = new Dictionary<string, IControl>();
+        /// <summary>When each driven channel was last written. Boards can drop a software duty (sleep, BIOS
+        /// watchdogs), so the duty is written again at least every 30 s even when it hasn't changed.</summary>
+        private readonly Dictionary<string, long> lastWrite = new Dictionary<string, long>();
+        private const long RewriteMs = 30_000;
+
+        /// <summary>Next SetFan writes every channel again (after sleep).</summary>
+        public void RewriteAll()
+        {
+            lock (sync) lastWrite.Clear();
+        }
 
         public static bool PawnIoInstalled
         {
@@ -247,7 +257,7 @@ namespace GpuClocksmith.Monitoring
         };
 
         /// <summary>
-        /// The library's units turned into the ones GPU Clocksmith already uses (and HWiNFO used): °C, V, A, W,
+        /// The library's units turned into the ones GPU Clocksmith already uses: °C, V, A, W,
         /// MHz, %, RPM, MB, GB, MB/s, Wh. Bytes per second become MB/s and milliwatt-hours become Wh.
         /// </summary>
         public static (string unit, int type, double value) Convert(SensorType t, float v) => t switch
@@ -289,11 +299,18 @@ namespace GpuClocksmith.Monitoring
                         float min = Math.Max(0, ctl.MinSoftwareValue);
                         float max = ctl.MaxSoftwareValue > 0 ? Math.Min(100, ctl.MaxSoftwareValue) : 100;
                         float v = (float)Math.Clamp(p, min, max);
-                        if (ctl.ControlMode != ControlMode.Software || Math.Abs(ctl.SoftwareValue - v) >= 0.5f) ctl.SetSoftware(v);
+                        long now = Environment.TickCount64;
+                        bool stale = !lastWrite.TryGetValue(id, out long at) || now - at >= RewriteMs;
+                        if (stale || ctl.ControlMode != ControlMode.Software || Math.Abs(ctl.SoftwareValue - v) >= 0.5f)
+                        {
+                            ctl.SetSoftware(v);
+                            lastWrite[id] = now;
+                        }
                         driven[id] = ctl;
                     }
                     else if (driven.Remove(id))
                     {
+                        lastWrite.Remove(id);
                         ctl.SetDefault();
                     }
                     return true;
@@ -313,6 +330,7 @@ namespace GpuClocksmith.Monitoring
                     try { ctl.SetDefault(); } catch { /* best effort */ }
                 }
                 driven.Clear();
+                lastWrite.Clear();
             }
             finally { Monitor.Exit(sync); }
         }

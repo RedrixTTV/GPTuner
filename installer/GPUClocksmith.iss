@@ -61,6 +61,9 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon";   Description: "Create a &desktop shortcut";    GroupDescription: "Shortcuts:"
 Name: "startmenuicon"; Description: "Create a &Start menu shortcut"; GroupDescription: "Shortcuts:"
 Name: "startup";       Description: "Start {#AppName} when I sign in (in the tray)"; GroupDescription: "Startup:"; Flags: unchecked
+; PawnIO (GPL-2.0, by namazso) is the driver LibreHardwareMonitor uses for CPU and motherboard sensors and fan
+; headers. It is not bundled: when ticked, its official setup is downloaded from its GitHub release and run.
+Name: "pawnio";        Description: "Install the PawnIO driver for CPU and motherboard sensors and case fan control (downloads its official setup from GitHub)"; GroupDescription: "Hardware access:"; Check: not PawnIOInstalled
 
 [InstallDelete]
 ; Clear the old UI files on update so nothing stale is left behind. Settings live in %AppData% and are kept.
@@ -77,6 +80,9 @@ Type: filesandordirs; Name: "{userprograms}\GPTuner"
 
 [Files]
 Source: "..\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Licence and third-party notices (MPL-2.0 and LGPL-2.1 components are named there, with links to their source).
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
+Source: "..\THIRD-PARTY-NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#AppName}";           Filename: "{app}\{#AppExe}"; IconFilename: "{app}\{#AppExe}"; IconIndex: 0; Tasks: startmenuicon
@@ -264,8 +270,34 @@ begin
   if Result then Result := (Version <> '') and (Version <> '0.0.0.0');
 end;
 
+// LibreHardwareMonitor checks the same uninstall entry.
+function PawnIOInstalled: Boolean;
+begin
+  Result := RegKeyExists(HKLM64, 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\PawnIO') or
+            RegKeyExists(HKLM32, 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\PawnIO');
+end;
+
+procedure InstallPawnIO;
+var
+  Code: Integer;
+begin
+  try
+    DownloadTemporaryFile('https://github.com/namazso/PawnIO.Setup/releases/latest/download/PawnIO_setup.exe', 'PawnIO_setup.exe', '', nil);
+    if not Exec(ExpandConstant('{tmp}\PawnIO_setup.exe'), '-install', '', SW_SHOW, ewWaitUntilTerminated, Code) then
+      Log('PawnIO setup could not be started');
+  except
+    Log('PawnIO download failed: ' + GetExceptionMessage);
+    if not WizardSilent then
+      MsgBox('PawnIO could not be downloaded. GPU Clocksmith works without it, but CPU and motherboard sensors and case fan control need it.' + #13#10 +
+             'You can install it later from pawnio.eu (GPU Clocksmith links to it on its Sensors and Case fans pages).',
+             mbInformation, MB_OK);
+  end;
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
+  if (CurStep = ssPostInstall) and WizardIsTaskSelected('pawnio') and (not PawnIOInstalled) then
+    InstallPawnIO;
   if (CurStep = ssPostInstall) and (not WebView2Installed) and (not WizardSilent) then
     MsgBox('GPU Clocksmith needs the Microsoft Edge WebView2 Runtime, which was not found.' + #13#10 +
            'Download the "Evergreen Bootstrapper" from Microsoft''s WebView2 page and run it.',

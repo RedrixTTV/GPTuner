@@ -2,6 +2,14 @@
 
 GPU Clocksmith was called GPTuner up to version 1.5.0.
 
+## 1.7.0
+- **System sensors now come from LibreHardwareMonitor (MPL-2.0) instead of HWiNFO.** Nothing else needs to run: CPU, motherboard, memory, drive, power supply and fan hub sensors, plus GPU hot spot and memory junction, appear under the Sensors page's "Hardware" groups in the same units as before (°C, V, A, W, MHz, %, RPM, MB, GB, MB/s, Wh). The GPU core voltage and per-fan RPM fallbacks work as before. CPU and motherboard sensors need the free PawnIO driver; the installer offers to install it, and the Sensors and Case fans pages link to it. All HWiNFO code is gone. HWiNFO sensors that were on the overlay or graphs are removed (their keys can't be matched); the Sensors page says how many, so you can tick the new ones.
+- New reading: **CPU temperature** (the CPU package or Tctl/Tdie sensor), for the overlay, graphs, logs and tray.
+- **New Case fans page:** control motherboard fan headers and fan hubs. Each fan: Auto (the board's own control), Fixed, or a Curve on the CPU, the GPU, the hotter of the two or any temperature sensor, with hysteresis. "Use this setting for every case fan" copies one fan's setting to the rest. Case fans go back to the motherboard when GPU Clocksmith closes or crashes, and are written again after sleep.
+- **Quiet and full speed for case fans**, on the Case fans page and as toggles in the tray menu. Quiet mode runs every case fan at a speed you choose (default 35 %) and steps aside while the CPU or GPU is at or above a limit (default 80 °C).
+- **Tray readings:** a new "Tray" tick on the Sensors page puts any reading in the notification area as its own icon showing the value (up to 12). Hover for the exact value; right-click to open GPU Clocksmith or remove it.
+- The installer installs `LICENSE.txt` and `THIRD-PARTY-NOTICES.md` next to the program.
+
 ## 1.6.0
 - Renamed from GPTuner to **GPU Clocksmith**, to avoid any confusion with AI chat tools: the app has no connection to them. The program is now `GPUClocksmith.exe`, installed in `Program Files\GPU Clocksmith`, with settings in `%AppData%\GPU Clocksmith` and logs in `Documents\GPU Clocksmith Logs`. Nothing else about how it works has changed.
 - Upgrading from GPTuner is automatic: the installer removes GPTuner (keeping its settings) and keeps start-with-Windows on if it was. On first start, GPU Clocksmith copies your profiles, fan curve, overlay layout, curve calibrations and recordings from `%AppData%\GPTuner`, and replaces the old sign-in task, Run entries and dead shortcuts.

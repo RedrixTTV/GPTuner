@@ -16,9 +16,11 @@
 |---|---|
 | **Tuning** | Core and memory offsets, power limit in exact watts, temperature limit, core voltage, boost lock, clock and memory ranges |
 | **V/F curve** | Per-point editor (Ctrl + F) with tilt, straighten, flatten and voltage ceiling, and an on/off toggle |
-| **Fans** | Auto, fixed or your own curve, per fan channel |
+| **GPU fans** | Auto, fixed or your own curve, per fan channel |
+| **Case fans** | Motherboard fan headers and fan hubs: auto, fixed or a curve on any temperature, plus quiet and full-speed modes from the tray |
 | **Overlay** | Built in, over the game or as a floating window on another monitor. Nothing is injected into games |
-| **Monitoring** | Live graphs, CSV logging, every GPU sensor, plus HWiNFO sensors |
+| **Monitoring** | Live graphs, CSV logging, every GPU sensor, plus CPU, motherboard, drive and memory sensors (LibreHardwareMonitor) |
+| **Tray readings** | Pin any reading (CPU or GPU temperature, fan speed…) to the notification area as its own icon |
 | **Memory test** | Tests a VRAM overclock for errors and can find the highest stable offset |
 | **Benchmark compare** | Record two runs and compare every reading side by side |
 | **Profiles** | Five slots, hotkeys, apply at startup |
@@ -35,7 +37,7 @@
 - Windows 10 (19041 or later) or Windows 11, 64-bit
 - An NVIDIA driver for tuning
 - Administrator rights (asked for at start)
-- Optional: [HWiNFO](https://www.hwinfo.com) with "Shared Memory Support" on, for CPU temperatures and extra sensors
+- Optional: the free [PawnIO](https://pawnio.eu) driver, for CPU and motherboard sensors and case fan control (the installer offers to install it)
 
 ## Quick start
 
@@ -51,6 +53,8 @@
 | ![Per-point curve editor](docs/images/curve-editor.png) | ![Memory test showing a pass](docs/images/memory.png) |
 | **Overlay** | **Benchmark compare** |
 | ![Overlay settings with a live preview](docs/images/overlay.png) | ![Two benchmark runs compared](docs/images/compare.png) |
+| **Case fans** | **Sensors** |
+| ![Case fan control with a curve per fan](docs/images/casefans.png) | ![Every sensor, with overlay, graph and tray ticks](docs/images/sensors.png) |
 
 Every page is explained, with screenshots, in the **[guide](docs/GUIDE.md)**.
 
@@ -78,7 +82,7 @@ Every page is explained, with screenshots, in the **[guide](docs/GUIDE.md)**.
 - Values are kept inside the range the driver reports, and every write is read back.
 - Curve editing only turns on after a one-time self-test on your card.
 - If the display driver crashes soon after you apply, GPU Clocksmith goes back to your previous settings.
-- Fans return to the card's own control when GPU Clocksmith closes.
+- GPU fans return to the card's own control, and case fans to the motherboard's, when GPU Clocksmith closes.
 
 **Use at your own risk.** Overclocking and undervolting can make a system unstable. GPU Clocksmith comes with no warranty (see the licence). Builds aren't code-signed yet, so Windows SmartScreen may warn on first run.
 
@@ -95,7 +99,7 @@ GitHub Actions builds the same files on every version tag. Signing: [SIGNING.md]
 
 ```
 Gpu/                 NVIDIA (NVML, NVAPI), any-vendor adapters, fans, V/F curve
-Monitoring/          FPS (ETW), CPU/RAM, HWiNFO, metrics, CSV log, recording
+Monitoring/          FPS (ETW), CPU/RAM, system sensors and case fans (LibreHardwareMonitor), metrics, CSV log, recording
 Osd/                 the overlay window
 Shell/               tray, hotkeys, start-at-sign-in task, settings migration
 Import/              MSI Afterburner import
@@ -114,6 +118,6 @@ Settings and profiles: `%AppData%\GPU Clocksmith\settings.json`. Logs (when on):
 
 Free software under the [GNU General Public License v3.0](LICENSE). Credits and third-party components: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-GPU Clocksmith is not affiliated with or endorsed by NVIDIA, MSI, Guru3D/RivaTuner or HWiNFO. Product names are used only to describe compatibility.
+GPU Clocksmith is not affiliated with or endorsed by NVIDIA, MSI or Guru3D/RivaTuner. Product names are used only to describe compatibility.
 
 If GPU Clocksmith is useful to you, you can [buy me a coffee](https://buymeacoffee.com/redrixgt) (also linked at the top right of the app's Settings page).

@@ -46,9 +46,9 @@ namespace GpuClocksmith
             var chans = caseChannels;
             if (hw == null || chans.Count == 0) return;
             double? cpu = extra.TryGetValue("cpuTemp", out var c) ? c : null;
-            // The hottest GPU, not just the one on screen: case fans cool all of them.
+            // The hottest GPU (core temperature), not just the one on screen: case fans cool all of them.
             double? gpu = snap?.Temp;
-            foreach (var r in hw.Where(r => r.Type == 1 && r.Group.StartsWith("GPU:", StringComparison.Ordinal) && r.Value > 0 && r.Value < 125))
+            foreach (var r in hw.Where(r => r.Type == 1 && r.Group.StartsWith("GPU:", StringComparison.Ordinal) && r.Name == "GPU Core" && r.Value > 0 && r.Value < 125))
                 gpu = Math.Max(gpu ?? double.MinValue, r.Value);
             var byKey = hw.ToDictionary(r => r.Key, r => r.Value);
             try
@@ -126,7 +126,12 @@ namespace GpuClocksmith
                 {
                     string id = m.Str("id");
                     if (string.IsNullOrWhiteSpace(id)) return true;
-                    var set = settings.CaseFans.For(id);
+                    var cur = settings.CaseFans.For(id);
+                    var set = new CaseFanSetting
+                    {
+                        Mode = cur.Mode, Fixed = cur.Fixed, Hysteresis = cur.Hysteresis, Source = cur.Source,
+                        Curve = cur.Curve.Select(p => new FanPoint(p.Temp, p.Speed)).ToList()
+                    };
                     if (m.TryGetProperty("mode", out var mode)) set.Mode = mode.GetString() ?? FanModes.Auto;
                     if (m.TryGetProperty("fixed", out var fx)) set.Fixed = (int)Math.Round(fx.GetDouble());
                     if (m.TryGetProperty("hysteresis", out var hy)) set.Hysteresis = (int)Math.Round(hy.GetDouble());
@@ -134,7 +139,7 @@ namespace GpuClocksmith
                     if (m.TryGetProperty("curve", out var cv) && cv.ValueKind == JsonValueKind.Array)
                         set.Curve = cv.EnumerateArray().Select(p => new FanPoint((int)Math.Round(p.GetProperty("temp").GetDouble()), (int)Math.Round(p.GetProperty("speed").GetDouble()))).ToList();
                     set.Sanitize();
-                    settings.CaseFans.Channels[id] = set;
+                    settings.CaseFans.Channels = new Dictionary<string, CaseFanSetting>(settings.CaseFans.Channels) { [id] = set };
                     ScheduleSave();
                     PushCaseFans();
                     return true;
@@ -145,15 +150,17 @@ namespace GpuClocksmith
                     // One setting copied to every channel.
                     string from = m.Str("id");
                     var src = settings.CaseFans.For(from);
+                    var all = new Dictionary<string, CaseFanSetting>(settings.CaseFans.Channels);
                     foreach (var ch in caseChannels)
                     {
                         if (ch.Id == from) continue;
-                        settings.CaseFans.Channels[ch.Id] = new CaseFanSetting
+                        all[ch.Id] = new CaseFanSetting
                         {
                             Mode = src.Mode, Fixed = src.Fixed, Hysteresis = src.Hysteresis, Source = src.Source,
                             Curve = src.Curve.Select(p => new FanPoint(p.Temp, p.Speed)).ToList()
                         };
                     }
+                    settings.CaseFans.Channels = all;
                     ScheduleSave();
                     PushCaseFans();
                     return true;

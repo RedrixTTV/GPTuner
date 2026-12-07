@@ -554,6 +554,8 @@ namespace GpuClocksmith
 
         private void OnPowerModeChanged(object? sender, Microsoft.Win32.PowerModeChangedEventArgs e)
         {
+            // Boards drop a software fan duty when they sleep: write every case fan again on wake.
+            if (e.Mode == Microsoft.Win32.PowerModes.Resume) hardware.RewriteAll();
             if (e.Mode != Microsoft.Win32.PowerModes.Resume || !settings.ReapplyOnResume) return;
             Dispatcher.BeginInvoke(new Action(() =>
             {

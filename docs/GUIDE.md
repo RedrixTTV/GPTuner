@@ -1,8 +1,6 @@
-# GPU Clocksmith 1.6.0 — Complete Guide
+# GPU Clocksmith 1.7.0 — Complete Guide
 
-Guide for GPU Clocksmith 1.6.0 · [Download](https://github.com/RedrixTTV/GPU-Clocksmith/releases) · [Support the project](https://buymeacoffee.com/redrixgt)
-
-GPU Clocksmith was called GPTuner up to version 1.5.0. Upgrading keeps all your settings.
+Guide for GPU Clocksmith 1.7.0 · [Download](https://github.com/RedrixTTV/GPU-Clocksmith/releases) · [Support the project](https://buymeacoffee.com/redrixgt)
 
 GPU Clocksmith is one Windows app for GPU tuning, fan control, live monitoring and an in-game overlay. It also tests VRAM overclocks, records and compares benchmark runs, and reads back every setting it applies.
 
@@ -25,9 +23,9 @@ GPU Clocksmith only talks to the GPU. It never changes NVIDIA driver profiles, g
 | Administrator rights | The driver only accepts changes from an elevated app |
 | An NVIDIA driver | For tuning (GPU Clocksmith uses the driver's own files) |
 | WebView2 Runtime | Built into Windows 11; the installer warns if it's missing |
-| HWiNFO (optional) | With "Shared Memory Support" on: CPU temperatures and extra sensors |
+| PawnIO driver (optional) | Free and open source: CPU and motherboard sensors, and case fan control |
 
-**Installer options:** desktop shortcut, Start menu shortcut, start when I sign in (off by default). It removes older GPU Clocksmith installs first and keeps your settings.
+**Installer options:** desktop shortcut, Start menu shortcut, start when I sign in (off by default), and install the PawnIO driver (shown only if it is missing; downloads its official setup from GitHub and runs it). It removes older GPU Clocksmith installs first and keeps your settings.
 
 **Uninstalling** removes the sign-in task and asks whether to delete your settings too (default: keep them).
 
@@ -39,11 +37,11 @@ GPU Clocksmith only talks to the GPU. It never changes NVIDIA driver profiles, g
 
 ## 3. Window, sidebar and tray
 
-The window opens at 1400 × 920 (never bigger than your screen). The sidebar is native; Tune, Fan curve, Monitor, Sensors, Memory, Overlay and Benchmark compare are drawn by WebView2, which starts only when you open one of them.
+The window opens at 1400 × 920 (never bigger than your screen). The sidebar is native; Tune, Fan curve, Case fans, Monitor, Sensors, Memory, Overlay and Benchmark compare are drawn by WebView2, which starts only when you open one of them.
 
 | Sidebar part | What it does |
 | --- | --- |
-| Pages | Tune, Fan curve, Monitor, Sensors, Memory, Overlay, Benchmark compare, Settings |
+| Pages | Tune, Fan curve, Case fans, Monitor, Sensors, Memory, Overlay, Benchmark compare, Settings |
 | Live readings | GPU temperature, load and the game's FPS |
 | Performance recording | Play / stop, a timer, and A and B markers (section 9) |
 | Settings check | "Settings verified" (green) or "N settings not applied" (red). Click for details (section 11) |
@@ -56,8 +54,10 @@ The window opens at 1400 × 920 (never bigger than your screen). The sidebar is 
 **Closing and the tray**
 
 - The close button hides GPU Clocksmith to the tray (Settings → Keep running when closed).
-- Left-click the tray icon to open it. Right-click for: Open, Profile 1–5, Reset to defaults, Show on-screen display, Start/Stop recording, Exit.
+- Left-click the tray icon to open it. Right-click for: Open, Profile 1–5, Reset to defaults, Show on-screen display, Start/Stop recording, Case fans: quiet, Case fans: full speed, Exit.
 - The tray tooltip shows live readings, with "● REC" while recording.
+- **Case fans: quiet** and **Case fans: full speed** are toggles (shown when case fans were found). Pick the ticked one again to go back to each fan's own setting.
+- **Tray readings:** any reading ticked under **Tray** on the Sensors page gets its own icon showing its value (for example 61 for a CPU at 61 °C). Hover for the name and exact value; right-click to open GPU Clocksmith or remove it. Up to 12.
 - **Exit** gives the fans back to the card and releases locks. Clock offsets stay until reset or a restart.
 
 ## 4. Tune page
@@ -127,24 +127,42 @@ Works like Afterburner's Ctrl + F editor, with extra tools. Changes wait for **A
 
 ![The Offset and limits tab](images/curve-limits.png)
 
-## 6. Fan curve, Monitor and Sensors
+## 6. Fan curve, Case fans, Monitor and Sensors
 
 **Fan curve:** fan speed against temperature (20–100 °C). Drag points; double-click to add or remove one. Hysteresis (0–10 °C, default 3) stops the fans hunting. "Use this curve" switches the fan mode to Curve.
 
 ![The Fan curve page](images/fan.png)
 
+**Case fans:** every fan header and fan hub channel LibreHardwareMonitor can drive (needs the PawnIO driver). GPU fans are not listed here; they stay on the Tune and Fan curve pages. Changes take effect at once.
+
+| Setting | What it does |
+| --- | --- |
+| Normal / Quiet / Full speed | Normal: each fan follows its own setting. Quiet: every fan at the quiet speed. Full speed: every fan at 100 %. Also in the tray menu |
+| Quiet speed | 20–100 % (default 35 %) |
+| Quiet mode steps aside at | While the CPU or GPU is at or above this temperature (default 80 °C), fans follow their own settings again |
+| Per fan: Auto | The motherboard's own control (as set in the BIOS) |
+| Per fan: Fixed | One speed, within what the header allows |
+| Per fan: Curve | Speed by temperature with hysteresis. **Follows:** CPU temperature, GPU temperature, the hotter of the two, or any temperature sensor |
+| Use this setting for every case fan | Copies one fan's setting to all of them |
+
+If a curve's temperature stops reading, that fan goes back to the motherboard's control. Every case fan goes back to the motherboard when GPU Clocksmith closes or crashes, and duties are written again after sleep.
+
+![Case fan control with a curve per fan](images/casefans.png)
+
 **Monitor:** graphs of the last five minutes with min, average and max. "Choose graphs…" picks readings on the Sensors page. "Log to file" writes a CSV to `Documents\GPU Clocksmith Logs` (folder changeable).
 
 ![The Monitor page](images/monitor.png)
 
-**Sensors:** every reading, searchable. Tick **Show** for the overlay and **Graph** for the Monitor page.
+**Sensors:** every reading, searchable. Tick **Show** for the overlay, **Graph** for the Monitor page and **Tray** for its own notification-area icon. **System sensors** (on by default) reads CPU, motherboard, memory, drive, power supply and extra GPU sensors through LibreHardwareMonitor; CPU and motherboard sensors need the PawnIO driver, and the page links to it when it is missing.
 
 | Group | Readings |
 | --- | --- |
 | Frames | FPS, frame time, 1 % and 0.1 % lows, frames per watt |
 | GPU | Temperature, load, clocks, voltage, power, fans (% and RPM), VRAM, memory load, video, encoder, decoder, PCIe, energy |
-| System | CPU usage, busiest core, CPU clock, RAM, disk, network |
-| HWiNFO | Everything HWiNFO publishes (CPU temperatures, hot spot, VRM, fans…) |
+| System | CPU usage, busiest core, CPU clock, CPU temperature, RAM, disk, network |
+| Hardware | Every LibreHardwareMonitor sensor: CPU temperatures, clocks, voltages and power; motherboard temperatures, voltages and fans; GPU hot spot and memory junction; memory, drives, network, power supply, fan hubs |
+
+Units match the rest of GPU Clocksmith: °C, V, A, W, MHz, %, RPM, MB, GB, MB/s and Wh.
 
 ![The Sensors page](images/sensors.png)
 
@@ -172,7 +190,7 @@ Shows your chosen readings over games. Toggle with Ctrl + Alt + O, the Overlay p
 | Setting | Options |
 | --- | --- |
 | Mode | Over the game (click-through, in a corner) or Floating window (drag to any monitor) |
-| Items | Tick and order any reading; "More sensors…" adds HWiNFO ones |
+| Items | Tick and order any reading; "More sensors…" adds system sensors |
 | Corner, distance, size, background | Top left by default · 16 px · 100 % · 60 % |
 | Label colour | GPU brand (default) or one of six colours |
 | Lock window position | Floating only: clicks pass through |
@@ -239,8 +257,9 @@ Only NVIDIA's own driver libraries can change the GPU, and every value written i
 | Core and memory offsets | NVML, with two fallbacks; the old value is restored if a write doesn't stick |
 | Power, temperature, fans, clock ranges | NVML |
 | Curve, core voltage, boost lock | NVAPI, after the self-test |
-| Voltage reading | NVAPI, then HWiNFO, then an estimate |
-| Fan RPM | NVML, then HWiNFO, then NVAPI |
+| Voltage reading | NVAPI, then system sensors, then an estimate |
+| Fan RPM | NVML, then system sensors, then NVAPI |
+| System sensors and case fans | LibreHardwareMonitor, through the PawnIO driver for CPU, motherboard and fan headers |
 | Non-NVIDIA cards | Windows counters (read only) |
 
 **Settings check:** 1.5 s after each apply, and then on your chosen interval, every value is read back. Each shows Verified, Differs, Refused or Sent (values the driver can't report, such as clock ranges). The curve is only checked while the V/F curve toggle is on, and checks pause during a memory test.
@@ -298,7 +317,7 @@ Not imported: Afterburner hotkeys, RivaTuner overlay settings, and curve lock da
 | `%AppData%\GPU Clocksmith\perf\` | Recordings, until compared |
 | `Documents\GPU Clocksmith Logs\` | CSV logs |
 
-**Light on resources:** every reading is cheap (filtered frame capture, one counter query per reading, HWiNFO kept open), the reading thread runs below normal priority, and the window's page sleeps in the tray. Numbers always use "." as the decimal point.
+**Light on resources:** every reading is cheap (filtered frame capture, one counter query per reading, the sensor library kept open), the reading thread runs below normal priority, and the window's page sleeps in the tray. Numbers always use "." as the decimal point.
 
 **Building:**
 
@@ -316,5 +335,7 @@ Optional signing: copy `sign.example.bat` to `sign.local.bat` with your certific
 | Unstable after applying | Crash guard reverts; or start with `--read-only` and Reset |
 | "N settings not applied" | Open the pill; another tuner may be overriding GPU Clocksmith |
 | Memory test: WebGPU unavailable | Update the WebView2 Runtime |
+| No CPU temperature or case fans | Install PawnIO (Sensors page → Get PawnIO), then restart GPU Clocksmith |
+| A case fan header isn't listed | Some boards only allow fan control in the BIOS, or set the header to PWM/DC there |
 
-**Limits:** non-NVIDIA cards are monitor-only; exclusive fullscreen hides the overlay; CPU temperatures need HWiNFO; curve editing needs the self-test to pass.
+**Limits:** non-NVIDIA cards are monitor-only; exclusive fullscreen hides the overlay; CPU and motherboard sensors and case fans need the PawnIO driver; curve editing needs the self-test to pass.

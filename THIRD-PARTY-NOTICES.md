@@ -11,8 +11,16 @@ GPU Clocksmith is licensed under the GNU General Public License v3.0 (see [LICEN
 | Microsoft.Diagnostics.Tracing.TraceEvent | Microsoft | MIT | Frame-rate capture through Event Tracing for Windows |
 | System.Diagnostics.EventLog | .NET Foundation | MIT | Crash guard (display-driver events) |
 | Microsoft.Win32.SystemEvents | .NET Foundation | MIT | Sleep and resume notifications |
+| [LibreHardwareMonitorLib](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) 0.9.6 | LibreHardwareMonitor and contributors | MPL-2.0 | System sensors (CPU, motherboard, drives, memory, GPU hot spot…) and case fan control |
+| [PawnIO.Modules](https://github.com/namazso/PawnIO.Modules), inside LibreHardwareMonitorLib | namazso and contributors | LGPL-2.1 | Small signed programs LibreHardwareMonitor loads into the PawnIO driver to read CPU and motherboard chips |
+| [DiskInfoToolkit](https://github.com/Blacktempel/DiskInfoToolkit), [RAMSPDToolkit-NDD](https://github.com/Blacktempel/RAMSPDToolkit), [BlackSharp.Core](https://github.com/Blacktempel/BlackSharp) | Blacktempel (Florian K.) | MPL-2.0 | Drive and memory module sensors (used by LibreHardwareMonitor) |
+| [HidSharp](https://www.zer7.com/software/hidsharp) | James F. Bellinger | Apache-2.0 | USB fan hubs and coolers (used by LibreHardwareMonitor) |
+| Mono.Posix.NETStandard (with MonoPosixHelper) | Mono project | MIT | Dependency of LibreHardwareMonitor |
+| System.Management, System.IO.Ports, System.Threading.AccessControl | .NET Foundation | MIT | Dependencies of LibreHardwareMonitor |
 
 The licence text of each package ships inside its NuGet package. The WebView2 SDK, including its redistributable `WebView2Loader.dll`, is under a BSD 3-Clause licence. The TraceEvent package also contains two closed-source Microsoft helper DLLs (`KernelTraceControl.dll`, `msdia140.dll`); GPU Clocksmith's frame capture never uses them, so the build leaves them out and the CI build checks that they are absent. Every file bundled in GPU Clocksmith is therefore under an open-source licence.
+
+The MPL-2.0 components are used unmodified, as published on NuGet; their source code is at the links above. MPL-2.0 and LGPL-2.1 cover only those components' own files: GPU Clocksmith's code stays under GPL-3.0, which is compatible with both.
 
 ## Not bundled, called at run time
 
@@ -20,7 +28,7 @@ The licence text of each package ships inside its NuGet package. The WebView2 SD
 |---|---|
 | NVIDIA NVML (`nvml.dll`) and NVAPI (`nvapi64.dll`) | Installed with the NVIDIA display driver. GPU Clocksmith does not include or redistribute any NVIDIA file. |
 | Microsoft Edge WebView2 Runtime | Part of Windows 11; installed separately on Windows 10. |
-| HWiNFO shared memory | Read only when the user runs HWiNFO with "Shared Memory Support" on. GPU Clocksmith reads the sizes and offsets HWiNFO writes into its own header; no HWiNFO code is included. If GPU Clocksmith is ever sold, check HWiNFO's terms for commercial use of its shared memory first. |
+| [PawnIO](https://pawnio.eu) driver by namazso | GPL-2.0 (with an exception for programs that talk to it only through its device interface, as LibreHardwareMonitor does). Not bundled: the installer offers to download its official signed setup from [its GitHub release](https://github.com/namazso/PawnIO.Setup/releases), and the app links to [pawnio.eu](https://pawnio.eu). Without it, CPU and motherboard sensors and case fan control are unavailable; everything else works. |
 
 ## Interface information from other projects
 
@@ -45,8 +53,8 @@ Function signatures and structure layouts of public Windows and NVIDIA APIs (D3D
 
 ## Original work
 
-Everything else in this repository was written for GPU Clocksmith: the C# code, the XAML theme and control templates, the HTML, CSS and JavaScript, every icon (hand-drawn SVG and XAML paths), the app icon and the installer script. No code was copied from MSI Afterburner, RivaTuner, HWiNFO, NVIDIA SDKs or any other closed-source product, and no application was decompiled or disassembled to make it. Fonts are the Windows system fonts (Segoe UI); none are bundled.
+Everything else in this repository was written for GPU Clocksmith: the C# code, the XAML theme and control templates, the HTML, CSS and JavaScript, every icon (hand-drawn SVG and XAML paths), the app icon and the installer script. No code was copied from MSI Afterburner, RivaTuner, NVIDIA SDKs or any other closed-source product, and no application was decompiled or disassembled to make it. Fonts are the Windows system fonts (Segoe UI); none are bundled.
 
 ## Trademarks
 
-NVIDIA, GeForce, NVML and NVAPI are trademarks of NVIDIA Corporation. MSI Afterburner is a product of Micro-Star International. RivaTuner is a product of Guru3D. HWiNFO is a product of Martin Malik / REALiX. AMD, Radeon, Intel and Arc are trademarks of their owners. GPU Clocksmith is not affiliated with or endorsed by any of them; names are used only to describe compatibility.
+NVIDIA, GeForce, NVML and NVAPI are trademarks of NVIDIA Corporation. MSI Afterburner is a product of Micro-Star International. RivaTuner is a product of Guru3D. AMD, Radeon, Intel and Arc are trademarks of their owners. GPU Clocksmith is not affiliated with or endorsed by any of them; names are used only to describe compatibility.

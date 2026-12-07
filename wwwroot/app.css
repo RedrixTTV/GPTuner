@@ -962,3 +962,5 @@ body.monitor-only .only-monitor { display: flex; }
 .cf-foot { display: flex; justify-content: flex-end; margin-top: 10px; }
 #page-casefans .notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 #cfStatus { display: block; margin-top: 10px; }
+#page-casefans .card > .setting.tight + .setting.tight { margin-top: 12px; }
+#page-casefans .card > .segmented + .setting.tight { margin-top: 4px; }

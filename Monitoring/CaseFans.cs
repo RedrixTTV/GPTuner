@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using GpuClocksmith.Gpu;
@@ -41,7 +42,7 @@ namespace GpuClocksmith.Monitoring
         /// <summary>Quiet mode steps aside while the CPU or GPU is at or above this temperature.</summary>
         public int QuietLimit { get; set; } = 80;
 
-        /// <summary>Per channel, by the channel's sensor id.</summary>
+        /// <summary>Per channel, by the channel's sensor id. Replaced, never changed in place: the sampler reads it.</summary>
         public Dictionary<string, CaseFanSetting> Channels { get; set; } = new Dictionary<string, CaseFanSetting>();
 
         public static List<FanPoint> DefaultCurve() => new List<FanPoint>
@@ -79,7 +80,7 @@ namespace GpuClocksmith.Monitoring
         private readonly Dictionary<string, ChannelState> states = new Dictionary<string, ChannelState>();
 
         /// <summary>Duty GPU Clocksmith set on each channel this tick (null: the board's own control).</summary>
-        public Dictionary<string, double?> Commanded { get; } = new Dictionary<string, double?>();
+        public ConcurrentDictionary<string, double?> Commanded { get; } = new ConcurrentDictionary<string, double?>();
 
         /// <summary>True while quiet mode is on but stepped aside because the CPU or GPU is hot.</summary>
         public bool QuietSuspended { get; private set; }

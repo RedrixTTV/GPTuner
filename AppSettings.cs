@@ -273,7 +273,7 @@ namespace GpuClocksmith
         /// <summary>Readings shown as their own icon in the notification area, by metric key.</summary>
         public List<string> TrayItems { get; set; } = new List<string>();
 
-        /// <summary>Sensors from HWiNFO (used before 1.7.0) that were on the overlay or graphs and had to be dropped.</summary>
+        /// <summary>Sensor keys from the HWiNFO reader used before 1.7.0 that were on the overlay or graphs and had to be dropped.</summary>
         [System.Text.Json.Serialization.JsonIgnore]
         public int LegacySensorsRemoved { get; private set; }
 

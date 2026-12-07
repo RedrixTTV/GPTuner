@@ -34,7 +34,7 @@
   "applicationCategory": "UtilitiesApplication",
   "applicationSubCategory": "GPU overclocking and monitoring",
   "operatingSystem": "Windows 10, Windows 11 (64-bit)",
-  "softwareVersion": "1.6.0",
+  "softwareVersion": "1.7.0",
   "description": "Free, open-source GPU tuner for Windows: overclocking, undervolting with a per-point V/F curve editor, fan control, sensor monitoring, an in-game FPS overlay, VRAM stability testing and benchmark comparison. Tuning for NVIDIA GeForce; AMD, Intel and integrated GPUs are monitor-only.",
   "url": "https://redrixttv.github.io/GPU-Clocksmith/",
   "downloadUrl": "https://github.com/RedrixTTV/GPU-Clocksmith/releases/latest",
@@ -111,6 +111,13 @@
   .nav.prev { left:14px; } .nav.next { right:14px; }
   .count { position:absolute; top:12px; right:14px; background:rgba(24,24,24,.85); border:1px solid var(--stroke); border-radius:20px; padding:3px 12px; font-size:13px; color:var(--text2); }
   .thumbs { display:flex; gap:10px; margin-top:14px; overflow-x:auto; padding-bottom:4px; }
+  .thumbs { scrollbar-width:thin; scrollbar-color:#3c3c3c transparent; }
+  .thumbs::-webkit-scrollbar { height:8px; }
+  .thumbs::-webkit-scrollbar-track { background:transparent; }
+  .thumbs::-webkit-scrollbar-thumb { background:#3c3c3c; border-radius:4px; }
+  .thumbs::-webkit-scrollbar-thumb:hover { background:#555; }
+  .thumbs::-webkit-scrollbar-button { display:none; width:0; height:0; }
+  html { color-scheme:dark; }
   .thumb { flex:0 0 auto; width:104px; aspect-ratio:1400/920; padding:0; border:2px solid transparent; border-radius:6px; background:#141414; cursor:pointer; overflow:hidden; opacity:.55; }
   .thumb img { width:100%; height:100%; object-fit:cover; object-position:top left; }
   .thumb:hover { opacity:.85; } .thumb.on { border-color:var(--accent); opacity:1; }
@@ -151,13 +158,13 @@
   <div class="hero">
     <div class="wrap">
       <h1>Free GPU tuner, monitor and <span>FPS overlay</span> for Windows</h1>
-      <p class="lead">GPU Clocksmith overclocks and undervolts NVIDIA GeForce graphics cards, edits the voltage/frequency curve point by point, controls fans and shows an in-game overlay. It's one compact, open-source app that does the job of MSI Afterburner and RivaTuner, with a VRAM stability test and benchmark comparison built in.</p>
+      <p class="lead">GPU Clocksmith overclocks and undervolts NVIDIA GeForce graphics cards, edits the voltage/frequency curve point by point, controls fans and shows an in-game overlay. It's one compact, open-source app that does the job of MSI Afterburner and RivaTuner, with case fan control, a VRAM stability test and benchmark comparison built in.</p>
       <div class="cta">
         <a class="btn primary" href="https://github.com/RedrixTTV/GPU-Clocksmith/releases/latest">Download for Windows</a>
         <a class="btn ghost" href="GUIDE.html">Read the guide</a>
         <a class="btn ghost" href="https://buymeacoffee.com/redrixgt">Buy me a coffee</a>
       </div>
-      <div class="meta">Version 1.6.0 · Windows 10 &amp; 11 (64-bit) · Free and open source (GPL-3.0)</div>
+      <div class="meta">Version 1.7.0 · Windows 10 &amp; 11 (64-bit) · Free and open source (GPL-3.0)</div>
       <img class="shot" src="images/tune.png" width="1400" height="920" alt="GPU Clocksmith Tune page: core and memory clock offsets, power limit, temperature limit, fan curve and profiles on an RTX 4080 SUPER">
     </div>
   </div>
@@ -170,10 +177,11 @@
         <div class="card"><h3>Overclocking</h3><p>Core and memory clock offsets, power limit in exact watts, temperature limit, core voltage and a one-click boost lock.</p></div>
         <div class="card"><h3>Undervolting &amp; V/F curve</h3><p>A per-point curve editor (Ctrl + F) with tilt, straighten, flatten and voltage-ceiling tools for clean undervolts.</p></div>
         <div class="card"><h3>Fan control</h3><p>Auto, fixed speed or your own fan curve with hysteresis, per fan channel. Fans return to auto when GPU Clocksmith closes.</p></div>
-        <div class="card"><h3>In-game FPS overlay</h3><p>FPS, 1% and 0.1% lows, frame time graph, temperatures, clocks and HWiNFO sensors. Nothing is injected into games.</p></div>
+        <div class="card"><h3>In-game FPS overlay</h3><p>FPS, 1% and 0.1% lows, frame time graph, temperatures, clocks and every system sensor. Nothing is injected into games.</p></div>
         <div class="card"><h3>VRAM stability test</h3><p>Test a memory overclock for errors, or let GPU Clocksmith find the highest stable memory offset automatically.</p></div>
         <div class="card"><h3>Benchmark compare</h3><p>Record two runs and compare FPS, lows, clocks, power and temperatures side by side.</p></div>
-        <div class="card"><h3>Monitoring &amp; logging</h3><p>Live graphs, every GPU sensor, CPU and RAM, plus HWiNFO sensors, with CSV logging.</p></div>
+        <div class="card"><h3>Monitoring &amp; logging</h3><p>Live graphs, every GPU sensor, plus CPU, motherboard, memory and drive sensors, with CSV logging. Pin any reading to the tray as its own icon.</p></div>
+        <div class="card"><h3>Case fan control</h3><p>Motherboard fan headers and fan hubs on auto, a fixed speed or a curve on any temperature, with quiet and full-speed modes in the tray.</p></div>
         <div class="card"><h3>Profiles &amp; safety</h3><p>Five profiles with hotkeys, apply at startup, crash guard that reverts unstable settings, and Afterburner profile import.</p></div>
       </div>
     </div>
@@ -189,8 +197,9 @@
           <figure class="slide" id="shot-curve-editor"><a href="images/curve-editor.png" target="_blank" rel="noopener"><img src="images/curve-editor.png" loading="lazy" alt="GPU Clocksmith voltage/frequency curve editor for GPU undervolting"></a><figcaption><strong>V/F curve editor</strong>Drag points, tilt, straighten or flatten the curve to undervolt (Ctrl + F).</figcaption></figure>
           <figure class="slide" id="shot-curve-limits"><a href="images/curve-limits.png" target="_blank" rel="noopener"><img src="images/curve-limits.png" loading="lazy" alt="GPU Clocksmith curve editor offset and clock limits tab"></a><figcaption><strong>Offset and limits</strong>One core offset, clock ranges and an undervolt helper.</figcaption></figure>
           <figure class="slide" id="shot-fan"><a href="images/fan.png" target="_blank" rel="noopener"><img src="images/fan.png" loading="lazy" alt="GPU Clocksmith custom GPU fan curve editor"></a><figcaption><strong>Fan curve</strong>Your own fan speed curve with hysteresis.</figcaption></figure>
+          <figure class="slide" id="shot-casefans"><a href="images/casefans.png" target="_blank" rel="noopener"><img src="images/casefans.png" loading="lazy" alt="GPU Clocksmith case fan control: motherboard fan headers on auto, fixed or a temperature curve"></a><figcaption><strong>Case fans</strong>Motherboard fan headers on auto, fixed or a curve, with quiet and full speed in the tray.</figcaption></figure>
           <figure class="slide" id="shot-monitor"><a href="images/monitor.png" target="_blank" rel="noopener"><img src="images/monitor.png" loading="lazy" alt="GPU Clocksmith GPU monitoring graphs"></a><figcaption><strong>Monitor</strong>Five minutes of history for any sensor, with CSV logging.</figcaption></figure>
-          <figure class="slide" id="shot-sensors"><a href="images/sensors.png" target="_blank" rel="noopener"><img src="images/sensors.png" loading="lazy" alt="GPU Clocksmith sensors list with GPU, CPU and HWiNFO readings"></a><figcaption><strong>Sensors</strong>Every reading, searchable: pick what goes on the overlay and the graphs.</figcaption></figure>
+          <figure class="slide" id="shot-sensors"><a href="images/sensors.png" target="_blank" rel="noopener"><img src="images/sensors.png" loading="lazy" alt="GPU Clocksmith sensors list with GPU, CPU and motherboard readings"></a><figcaption><strong>Sensors</strong>Every reading, searchable: pick what goes on the overlay, the graphs and the tray.</figcaption></figure>
           <figure class="slide" id="shot-memory"><a href="images/memory.png" target="_blank" rel="noopener"><img src="images/memory.png" loading="lazy" alt="GPU Clocksmith VRAM memory overclock stability test passing"></a><figcaption><strong>VRAM test</strong>Checks a memory overclock for errors and falling bandwidth.</figcaption></figure>
           <figure class="slide" id="shot-overlay"><a href="images/overlay.png" target="_blank" rel="noopener"><img src="images/overlay.png" loading="lazy" alt="GPU Clocksmith in-game FPS overlay settings with live preview"></a><figcaption><strong>In-game overlay</strong>Pick readings, position, size and colours with a live preview.</figcaption></figure>
           <figure class="slide" id="shot-compare"><a href="images/compare.png" target="_blank" rel="noopener"><img src="images/compare.png" loading="lazy" alt="GPU Clocksmith benchmark comparison of two recorded runs"></a><figcaption><strong>Benchmark compare</strong>See exactly what a settings change did to FPS and temperatures.</figcaption></figure>
@@ -199,13 +208,14 @@
         </div>
         <button class="nav prev" type="button" aria-label="Previous screenshot">&#8249;</button>
         <button class="nav next" type="button" aria-label="Next screenshot">&#8250;</button>
-        <div class="count" aria-live="polite">1 / 11</div>
+        <div class="count" aria-live="polite">1 / 12</div>
       </div>
       <div class="thumbs">
           <button class="thumb" type="button" aria-label="Show Tune page"><img src="images/tune.png" loading="lazy" alt=""></button>
           <button class="thumb" type="button" aria-label="Show V/F curve editor"><img src="images/curve-editor.png" loading="lazy" alt=""></button>
           <button class="thumb" type="button" aria-label="Show Offset and limits"><img src="images/curve-limits.png" loading="lazy" alt=""></button>
           <button class="thumb" type="button" aria-label="Show Fan curve"><img src="images/fan.png" loading="lazy" alt=""></button>
+          <button class="thumb" type="button" aria-label="Show Case fans"><img src="images/casefans.png" loading="lazy" alt=""></button>
           <button class="thumb" type="button" aria-label="Show Monitor"><img src="images/monitor.png" loading="lazy" alt=""></button>
           <button class="thumb" type="button" aria-label="Show Sensors"><img src="images/sensors.png" loading="lazy" alt=""></button>
           <button class="thumb" type="button" aria-label="Show VRAM test"><img src="images/memory.png" loading="lazy" alt=""></button>
@@ -249,7 +259,7 @@
 <footer>
   <div class="wrap">
     <p><a href="https://github.com/RedrixTTV/GPU-Clocksmith">Source code on GitHub</a> · <a href="https://github.com/RedrixTTV/GPU-Clocksmith/releases/latest">Download</a> · <a href="GUIDE.html">Guide</a> · <a href="https://github.com/RedrixTTV/GPU-Clocksmith/blob/main/CODE_SIGNING_POLICY.md#privacy">Privacy</a> · <a href="https://buymeacoffee.com/redrixgt">Buy me a coffee</a></p>
-    <p>GPU Clocksmith is free software under the GNU GPL v3.0. It is not affiliated with or endorsed by NVIDIA, MSI, Guru3D/RivaTuner or HWiNFO; product names are used only to describe compatibility.</p>
+    <p>GPU Clocksmith is free software under the GNU GPL v3.0. It is not affiliated with or endorsed by NVIDIA, MSI or Guru3D/RivaTuner; product names are used only to describe compatibility.</p>
   </div>
 </footer>
 
