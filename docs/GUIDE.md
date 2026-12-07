@@ -250,7 +250,7 @@ Also on this page: **Graphics cards** (a switch per card), **Import from MSI Aft
 
 Only NVIDIA's own driver libraries can change the GPU, and every value written is read back.
 
-![GPU Clocksmith architecture: interface, host and driver interfaces](architecture.png)
+![GPU Clocksmith architecture: interface, host, driver interfaces and LibreHardwareMonitor](architecture.png)
 
 | Setting | Route |
 | --- | --- |
