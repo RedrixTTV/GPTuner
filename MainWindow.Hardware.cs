@@ -50,7 +50,8 @@ namespace GpuClocksmith
             double? gpu = snap?.Temp;
             foreach (var r in hw.Where(r => r.Type == 1 && r.Group.StartsWith("GPU:", StringComparison.Ordinal) && r.Name == "GPU Core" && r.Value > 0 && r.Value < 125))
                 gpu = Math.Max(gpu ?? double.MinValue, r.Value);
-            var byKey = hw.ToDictionary(r => r.Key, r => r.Value);
+            var byKey = new Dictionary<string, double>();
+            foreach (var r in hw) byKey[r.Key] = r.Value;
             try
             {
                 caseFans.Tick(hardware, settings.CaseFans, chans, key => byKey.TryGetValue(key, out var v) ? v : null, cpu, gpu);
@@ -221,6 +222,12 @@ namespace GpuClocksmith
 
         /// <summary>UI thread, each full sample: the readings pinned to the notification area.</summary>
         private void UpdateTraySensors(Sample s)
+        {
+            try { UpdateTraySensorsCore(s); }
+            catch (Exception ex) { App.LogError(ex); }
+        }
+
+        private void UpdateTraySensorsCore(Sample s)
         {
             var keys = settings.TrayItems;
             if (keys.Count == 0)

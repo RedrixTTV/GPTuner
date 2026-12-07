@@ -182,6 +182,9 @@ namespace GpuClocksmith
             listener.Start();
         }
 
+        /// <summary>Records an error that was handled (the app keeps running).</summary>
+        public static void LogError(Exception ex) => Log(ex);
+
         private static void Log(Exception ex)
         {
             try

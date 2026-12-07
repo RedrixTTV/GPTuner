@@ -695,8 +695,10 @@ namespace GpuClocksmith
                         try { FillVoltageAndRpm(sel, snap, hw); }
                         catch { /* optional readings */ }
                     }
-                    RunFans(sel, snap);
-                    RunCaseFans(hw, snap, extra);
+                    try { RunFans(sel, snap); }
+                    catch (Exception ex) { App.LogError(ex); }
+                    try { RunCaseFans(hw, snap, extra); }
+                    catch (Exception ex) { App.LogError(ex); }
 
                     // One finished, read-only copy per full sample (system sensors + hardware sensors), shared by
                     // every sample until the next full one instead of copied four times a second.
