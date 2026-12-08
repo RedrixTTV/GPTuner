@@ -2,6 +2,9 @@
 
 GPU Clocksmith was called GPTuner up to version 1.5.0.
 
+## 1.7.2
+- Fixed the driver check reporting a fan mismatch (0 % set, 30 % in the driver) while fan stop is active. The fans are on the card's own control then, which reports its lowest speed as the target even while its zero-RPM mode keeps them still. The check now shows "card's own control (fan stop)", and no longer triggers an automatic re-apply.
+
 ## 1.7.1
 - **Fan stop** for the GPU fan curve: a tick box and slider next to "Edit curve" on the Tune page stop the fans while the GPU is below a temperature you choose (0–45 °C, default 30 °C). They start again once the GPU is the hysteresis amount warmer, and always at once if the GPU core, hot spot or memory passes 60 °C. On cards whose lowest manual fan speed is above 0 % (most GeForce cards), the fans are handed to the card's own control to stop, which stops them on cards with a zero-RPM mode. Saved with the fan settings in profiles. The Tune page shows "stopped (fan stop)" while it is active.
 - Fixed a crash a few seconds after start on some NVIDIA cards, where two sensors share the same id.

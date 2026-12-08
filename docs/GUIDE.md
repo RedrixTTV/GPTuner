@@ -1,6 +1,6 @@
 # GPU Clocksmith 1.7.0 — Complete Guide
 
-Guide for GPU Clocksmith 1.7.1 · [Download](https://github.com/RedrixTTV/GPU-Clocksmith/releases) · [Support the project](https://buymeacoffee.com/redrixgt)
+Guide for GPU Clocksmith 1.7.2 · [Download](https://github.com/RedrixTTV/GPU-Clocksmith/releases) · [Support the project](https://buymeacoffee.com/redrixgt)
 
 GPU Clocksmith is one Windows app for GPU tuning, fan control, live monitoring and an in-game overlay. It also tests VRAM overclocks, records and compares benchmark runs, and reads back every setting it applies.
 

@@ -224,8 +224,22 @@ namespace GpuClocksmith
                             c.Items.Add(new CheckItem { Key = "fan" + i, Name = name, Expected = "card's own curve", Actual = "card's own curve", State = CheckState.Ok });
                             continue;
                         }
-                        int? sent = ctl.Commanded;
                         int? target = n.ReadFanTarget(i);
+                        if (ctl.Stopped)
+                        {
+                            // Fan stop hands the fans to the card's own control, which reports its minimum
+                            // (often 30 %) as the target while its zero-RPM mode keeps the fans still.
+                            c.Items.Add(new CheckItem
+                            {
+                                Key = "fan" + i, Name = name,
+                                Expected = "card's own control (fan stop)",
+                                Actual = target.HasValue ? $"card's own control ({target} % target)" : "card's own control",
+                                State = CheckState.Ok,
+                                Note = "Fan stop is active. The card reports its lowest speed as the target, but its zero-RPM mode keeps the fans still; check the RPM reading."
+                            });
+                            continue;
+                        }
+                        int? sent = ctl.Commanded;
                         var item = new CheckItem
                         {
                             Key = "fan" + i, Name = name,

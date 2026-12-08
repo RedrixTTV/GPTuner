@@ -3084,7 +3084,7 @@ function createMockHost() {
     ? { available: true, tunable: true, error: null, key: g.key, vendor: g.vendor, name: g.name, integrated: g.integrated, driver: '566.36', vbios: '95.03.45.40.A7', pcie: 'PCIe 4.0 x16' }
     : { available: true, tunable: false, error: null, key: g.key, vendor: g.vendor, name: g.name, integrated: g.integrated, driver: null, vbios: null, pcie: null };
   const s = {
-    type: 'state', version: '1.7.1', admin: true, verifyIntervalSec: 30, autoReapply: false, accent: accents.nvidia, gpus, allGpus: allGpusState(),
+    type: 'state', version: '1.7.2', admin: true, verifyIntervalSec: 30, autoReapply: false, accent: accents.nvidia, gpus, allGpus: allGpusState(),
     details, clockLock: null, fanCount: 2, syncSimilar: true, similarCount: 0, reapplyOnResume: true, crashGuard: true, startupDelaySec: 10,
     gpu: gpuState(gpus[0]),
     limits: nvLimits,
