@@ -32,6 +32,18 @@ namespace GpuClocksmith.Monitoring
         public double Max { get; set; } = 100;
     }
 
+    /// <summary>Which devices a reading has to refresh. Devices left out keep their last readings for the
+    /// sensor list, but nothing reads them, so the library doesn't spend time asking the hardware.</summary>
+    public sealed class HardwareNeeds
+    {
+        /// <summary>Refresh everything (the Sensors or Case fans page is on screen).</summary>
+        public bool All { get; set; }
+        /// <summary>Refresh the CPU (its temperature is in use).</summary>
+        public bool Cpu { get; set; }
+        /// <summary>Readings in use ("hw:…"): the devices they come from are refreshed.</summary>
+        public ISet<string> Keys { get; set; } = new HashSet<string>();
+    }
+
     /// <summary>
     /// Every system sensor (CPU and motherboard temperatures, voltages, fans, drives, memory, GPU hot spot and
     /// memory junction…) and every case fan channel, through LibreHardwareMonitor (MPL-2.0).
@@ -48,7 +60,17 @@ namespace GpuClocksmith.Monitoring
         private Task? opening;
         private volatile bool ready;
         private string? openError;
-        private readonly Updater updater = new Updater();
+
+        /// <summary>The last readings, fan channels and controls of each top-level device.</summary>
+        private sealed class DeviceCache
+        {
+            public readonly List<HwReading> Readings = new List<HwReading>();
+            public readonly List<CaseFanChannel> Fans = new List<CaseFanChannel>();
+            public readonly Dictionary<string, IControl> Controls = new Dictionary<string, IControl>();
+        }
+        private readonly Dictionary<IHardware, DeviceCache> cache = new Dictionary<IHardware, DeviceCache>();
+        /// <summary>Reading key → the top-level device it comes from.</summary>
+        private readonly Dictionary<string, IHardware> ownerOf = new Dictionary<string, IHardware>();
 
         /// <summary>Channels GPU Clocksmith has put under software control (id → control).</summary>
         private readonly Dictionary<string, IControl> driven = new Dictionary<string, IControl>();
@@ -115,10 +137,11 @@ namespace GpuClocksmith.Monitoring
         }
 
         /// <summary>
-        /// Refreshes every sensor and returns the readings (null while starting or on failure), plus the case fan
-        /// channels found. Call from the sampler thread.
+        /// Refreshes the devices that are needed and returns their readings (null while starting or on failure),
+        /// plus every case fan channel found. GPUs are always refreshed (fan stop safety, fan speeds, voltage),
+        /// and so is any device not read yet. Call from the sampler thread.
         /// </summary>
-        public List<HwReading>? Read(out string status, out List<CaseFanChannel> fans)
+        public List<HwReading>? Read(HardwareNeeds needs, out string status, out List<CaseFanChannel> fans)
         {
             fans = new List<CaseFanChannel>();
             EnsureOpen();
@@ -131,13 +154,41 @@ namespace GpuClocksmith.Monitoring
                 if (c == null) { status = "System sensors are off."; return null; }
                 try
                 {
-                    c.Accept(updater);
-                    var list = new List<HwReading>(512);
+                    var wanted = new HashSet<IHardware>();
+                    if (!needs.All)
+                        foreach (var k in needs.Keys)
+                            if (ownerOf.TryGetValue(k, out var owner)) wanted.Add(owner);
+
+                    var list = new List<HwReading>(256);
                     var found = new Dictionary<string, IControl>();
-                    var seen = new HashSet<string>();
-                    foreach (var hw in c.Hardware) Collect(hw, null, list, fans, found, seen);
+                    var alive = new HashSet<IHardware>();
+                    int total = 0;
+                    foreach (var hw in c.Hardware)
+                    {
+                        alive.Add(hw);
+                        bool known = cache.TryGetValue(hw, out var dev);
+                        bool refresh = needs.All || !known || IsGpu(hw)
+                                    || (needs.Cpu && hw.HardwareType == HardwareType.Cpu)
+                                    || wanted.Contains(hw);
+                        if (refresh || dev == null)
+                        {
+                            UpdateTree(hw);
+                            dev = new DeviceCache();
+                            Collect(hw, null, dev.Readings, dev.Fans, dev.Controls, new HashSet<string>());
+                            cache[hw] = dev;
+                            foreach (var r in dev.Readings) ownerOf[r.Key] = hw;
+                            list.AddRange(dev.Readings);
+                        }
+                        fans.AddRange(dev.Fans);
+                        foreach (var kv in dev.Controls) found[kv.Key] = kv.Value;
+                        total += dev.Readings.Count;
+                    }
+                    // Devices that went away (a USB fan hub unplugged).
+                    foreach (var gone in cache.Keys.Where(h => !alive.Contains(h)).ToList()) cache.Remove(gone);
+                    foreach (var k in ownerOf.Where(kv => !alive.Contains(kv.Value)).Select(kv => kv.Key).ToList()) ownerOf.Remove(k);
+
                     controls = found;
-                    status = $"{list.Count} readings from {CountHardware(c)} devices"
+                    status = $"{total} readings from {CountHardware(c)} devices"
                         + (PawnIoInstalled ? "." : ". Install PawnIO for CPU and motherboard sensors and case fan control.");
                     return list;
                 }
@@ -353,22 +404,16 @@ namespace GpuClocksmith.Monitoring
                 try { computer?.Close(); } catch { /* closing */ }
                 computer = null;
                 ready = false;
+                cache.Clear();
+                ownerOf.Clear();
             }
         }
 
-        /// <summary>Updates every device and its sub-devices (the library's own update walk).</summary>
-        private sealed class Updater : IVisitor
+        /// <summary>Updates a device and its sub-devices (the library's own update walk, for one device).</summary>
+        private static void UpdateTree(IHardware hardware)
         {
-            public void VisitComputer(IComputer computer) => computer.Traverse(this);
-
-            public void VisitHardware(IHardware hardware)
-            {
-                hardware.Update();
-                foreach (var sub in hardware.SubHardware) sub.Accept(this);
-            }
-
-            public void VisitSensor(ISensor sensor) { }
-            public void VisitParameter(IParameter parameter) { }
+            hardware.Update();
+            foreach (var sub in hardware.SubHardware) UpdateTree(sub);
         }
     }
 }

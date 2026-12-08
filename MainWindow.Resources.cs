@@ -23,6 +23,9 @@ namespace GpuClocksmith
 
         private DispatcherTimer? trimTimer;
         private bool inBackground;
+        /// <summary>Minimised or in the tray, for the sampler thread. Starts true: a window that starts hidden
+        /// never raises a change, one that shows does.</summary>
+        private volatile bool backgroundNow = true;
 
         private void InitResourceSaving()
         {
@@ -35,6 +38,7 @@ namespace GpuClocksmith
         private async void UpdateBackgroundState()
         {
             bool background = !IsVisible || WindowState == WindowState.Minimized;
+            backgroundNow = background;
             // The web view is only needed on screen for the pages it still draws. Hidden (minimised, in the
             // tray, or a native page showing) it draws nothing and is suspended, unless the Memory test runs in it.
             bool webShown = !background && !IsNativePage(currentPage);

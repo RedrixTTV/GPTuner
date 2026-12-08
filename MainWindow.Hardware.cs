@@ -33,11 +33,50 @@ namespace GpuClocksmith
                 hardware.ReleaseFans();
                 return null;
             }
-            var list = hardware.Read(out string st, out var chans);
+            var list = hardware.Read(HardwareNeedsNow(), out string st, out var chans);
             hwStatus = st;
             if (list != null) caseChannels = chans;
             if (CaseFanController.CpuTemperature(list) is double cpuT) extra["cpuTemp"] = Math.Round(cpuT, 1);
             return list;
+        }
+
+        /// <summary>
+        /// Sampler thread: which devices this reading has to refresh. Everything while the Sensors or Case fans
+        /// page is on screen; otherwise the GPUs, the devices behind readings in the overlay, graphs, tray and
+        /// case fan curves, and the CPU while its temperature is in use (window open, logging, recording,
+        /// overlay, graphs, tray or case fans). Drives, network, memory and the rest are then left alone.
+        /// </summary>
+        private HardwareNeeds HardwareNeedsNow()
+        {
+            var n = new HardwareNeeds();
+            try
+            {
+                bool shown = !backgroundNow;
+                n.All = shown && (sensorsPageOpen || caseFansPageOpen);
+                if (n.All) return n;
+                var keys = new HashSet<string>(UsedExtraKeys());
+                var cf = settings.CaseFans;
+                bool caseCpu = false;
+                if (cf.Override != CaseFanSettings.Full)
+                {
+                    caseCpu = cf.Override == CaseFanSettings.Quiet; // quiet steps aside when the CPU is hot
+                    foreach (var ch in cf.Channels.Values.ToList())
+                    {
+                        if (ch.Mode != FanModes.Curve) continue;
+                        if (ch.Source is "cpu" or "max") caseCpu = true;
+                        else if (ch.Source.StartsWith("hw:", StringComparison.Ordinal)) keys.Add(ch.Source);
+                    }
+                }
+                n.Keys = keys;
+                n.Cpu = shown || caseCpu || settings.LogEnabled || perf != null
+                     || settings.Osd.Items.Contains("cpuTemp") || settings.Graphs.Contains("cpuTemp") || settings.TrayItems.Contains("cpuTemp");
+            }
+            catch
+            {
+                // A setting changed while it was read: refresh everything this once.
+                n.All = true;
+            }
+            return n;
         }
 
         /// <summary>Sampler thread: quiet / full-speed override, then each channel's own mode.</summary>
