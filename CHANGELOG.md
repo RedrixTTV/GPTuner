@@ -3,6 +3,7 @@
 GPU Clocksmith was called GPTuner up to version 1.5.0.
 
 ## 1.7.2
+- Tray readings in the thousands now fit the icon: a CPU clock of 4642 MHz shows as 4.6 (the tooltip still has the full value). Two- and three-digit readings are unchanged.
 - Lower CPU use: system sensors now refresh only the devices whose readings are in use. GPUs are always read; the CPU while its temperature is shown, logged, recorded or followed by a case fan; drives, network, memory and the rest only for readings in the overlay, graphs, tray or a case fan curve, or while the Sensors or Case fans page is on screen. Nothing is read for a page that's hidden in the tray.
 - Fixed the driver check reporting a fan mismatch (0 % set, 30 % in the driver) while fan stop is active. The fans are on the card's own control then, which reports its lowest speed as the target even while its zero-RPM mode keeps them still. The check now shows "card's own control (fan stop)", and no longer triggers an automatic re-apply.
 

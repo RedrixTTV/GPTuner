@@ -79,13 +79,20 @@ namespace GpuClocksmith.Shell
             }
         }
 
-        /// <summary>At most three characters: 61, 100, 1.2k, 9k. Percent and degrees drop their unit.</summary>
+        /// <summary>At most three characters, so they fit a tray icon: 61, 100, 4.6 (4642 MHz), 12k. Units are
+        /// left off; the tooltip has the full value.</summary>
         private static string Short(double? v, string unit)
         {
             if (v is not double d) return "–";
             double a = Math.Abs(d);
             if (a >= 10000) return Math.Round(d / 1000).ToString(CultureInfo.InvariantCulture) + "k";
-            if (a >= 1000) return (Math.Round(d / 100) / 10).ToString("0.#", CultureInfo.InvariantCulture) + "k";
+            // Thousands as one decimal without the "k" (4642 → 4.6): "4.6k" is four characters and didn't fit.
+            if (a >= 1000)
+            {
+                double k = Math.Round(d / 100) / 10;
+                return Math.Abs(k) >= 10 ? Math.Round(d / 1000).ToString(CultureInfo.InvariantCulture) + "k"
+                                         : k.ToString("0.0", CultureInfo.InvariantCulture);
+            }
             if (a < 10 && unit is "V" or "A" or "GB" or "x") return d.ToString("0.0", CultureInfo.InvariantCulture);
             return Math.Round(d).ToString(CultureInfo.InvariantCulture);
         }
