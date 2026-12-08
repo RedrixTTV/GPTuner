@@ -37,6 +37,10 @@ jobs:
         run: |
           $v = (Get-Content version.txt -Raw).Trim()
           "version=$v" >> $env:GITHUB_OUTPUT
+          # The website and guide should name the same version as version.txt.
+          foreach ($f in 'docs/index.html','docs/GUIDE.md') {
+            if (-not (Select-String -Path $f -SimpleMatch $v -Quiet)) { "::warning file=$f::$f doesn't mention version $v yet" }
+          }
 
       - name: Publish GPUClocksmith.exe
         shell: pwsh

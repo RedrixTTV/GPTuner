@@ -34,7 +34,7 @@
   "applicationCategory": "UtilitiesApplication",
   "applicationSubCategory": "GPU overclocking and monitoring",
   "operatingSystem": "Windows 10, Windows 11 (64-bit)",
-  "softwareVersion": "1.7.0",
+  "softwareVersion": "1.7.2",
   "description": "Free, open-source GPU tuner for Windows: overclocking, undervolting with a per-point V/F curve editor, fan control, sensor monitoring, an in-game FPS overlay, VRAM stability testing and benchmark comparison. Tuning for NVIDIA GeForce; AMD, Intel and integrated GPUs are monitor-only.",
   "url": "https://redrixttv.github.io/GPU-Clocksmith/",
   "downloadUrl": "https://github.com/RedrixTTV/GPU-Clocksmith/releases/latest",
@@ -164,7 +164,7 @@
         <a class="btn ghost" href="GUIDE.html">Read the guide</a>
         <a class="btn ghost" href="https://buymeacoffee.com/redrixgt">Buy me a coffee</a>
       </div>
-      <div class="meta">Version 1.7.0 · Windows 10 &amp; 11 (64-bit) · Free and open source (GPL-3.0)</div>
+      <div class="meta"><span id="ver">Version 1.7.2</span> · Windows 10 &amp; 11 (64-bit) · Free and open source (GPL-3.0)</div>
       <img class="shot" src="images/tune.png" width="1400" height="920" alt="GPU Clocksmith Tune page: core and memory clock offsets, power limit, temperature limit, fan curve and profiles on an RTX 4080 SUPER">
     </div>
   </div>
@@ -289,6 +289,13 @@
   });
   mark();
 })();
+</script>
+<script>
+// Keep the version line current: show the latest published release from GitHub (falls back to the text above).
+fetch('https://api.github.com/repos/RedrixTTV/GPU-Clocksmith/releases/latest')
+  .then(r => r.ok ? r.json() : null)
+  .then(j => { if (j && /^v?\d+(\.\d+)+$/.test(j.tag_name || '')) document.getElementById('ver').textContent = 'Version ' + j.tag_name.replace(/^v/, ''); })
+  .catch(() => {});
 </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-# GPU Clocksmith 1.7.0 — Complete Guide
+# GPU Clocksmith 1.7.2 — Complete Guide
 
 Guide for GPU Clocksmith 1.7.2 · [Download](https://github.com/RedrixTTV/GPU-Clocksmith/releases) · [Support the project](https://buymeacoffee.com/redrixgt)
 
