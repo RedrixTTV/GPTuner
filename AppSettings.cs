@@ -40,6 +40,12 @@ namespace GpuClocksmith
         public List<FanPoint> FanCurve { get; set; } = Gpu.FanCurve.Default();
         public int FanHysteresis { get; set; } = 3;
 
+        /// <summary>Curve mode only: stop the fans while the GPU is below FanStopBelow.</summary>
+        public bool FanStop { get; set; }
+
+        /// <summary>Fan stop temperature, 0–45 °C (capped for safety).</summary>
+        public int FanStopBelow { get; set; } = 30;
+
         /// <summary>True: every fan follows the settings above. False: fan 1 uses them, fans 2+ use FanExtra.</summary>
         public bool FanSync { get; set; } = true;
         public List<FanSetting> FanExtra { get; set; } = new List<FanSetting>();
@@ -51,6 +57,8 @@ namespace GpuClocksmith
             FanFixed = FanFixed,
             FanCurve = FanCurve.Select(p => new FanPoint(p.Temp, p.Speed)).ToList(),
             FanHysteresis = FanHysteresis,
+            FanStop = FanStop,
+            FanStopBelow = FanStopBelow,
             FanSync = FanSync,
             FanExtra = FanExtra.Select(f => f.Clone()).ToList()
         };
@@ -71,6 +79,7 @@ namespace GpuClocksmith
             FanFixed = Math.Clamp(FanFixed, 0, 100);
             FanCurve = Gpu.FanCurve.Sanitize(FanCurve);
             FanHysteresis = Math.Clamp(FanHysteresis, 0, 10);
+            FanStopBelow = Math.Clamp(FanStopBelow, 0, Gpu.FanController.MaxStopTemp);
             FanExtra = (FanExtra ?? new List<FanSetting>()).Where(f => f != null).Take(7).ToList();
             foreach (var f in FanExtra) f.Sanitize();
         }
@@ -116,6 +125,7 @@ namespace GpuClocksmith
             if (Has("fans"))
             {
                 r.FanMode = p.FanMode; r.FanFixed = p.FanFixed; r.FanHysteresis = p.FanHysteresis;
+                r.FanStop = p.FanStop; r.FanStopBelow = p.FanStopBelow;
                 r.FanCurve = p.FanCurve.Select(x => new FanPoint(x.Temp, x.Speed)).ToList();
                 r.FanSync = p.FanSync;
                 r.FanExtra = p.FanExtra.Select(f => f.Clone()).ToList();

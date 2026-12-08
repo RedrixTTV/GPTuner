@@ -242,10 +242,14 @@
           </div>
           <div class="fan-body" id="fanCurveBody" hidden>
             <svg class="mini-curve" id="miniCurve" viewBox="0 0 300 110" preserveAspectRatio="none"></svg>
-            <div class="row-between">
-              <small class="hint">GPU Clocksmith follows your curve while it runs, and gives the fans back to the card when it closes.</small>
+            <small class="hint">GPU Clocksmith follows your curve while it runs, and gives the fans back to the card when it closes.</small>
+            <div class="fan-stop-row">
               <button class="ghost-btn" data-goto="fan">Edit curve</button>
+              <label class="check" title="Stop the fans while the GPU is cool"><input type="checkbox" id="fanStopToggle"><span class="box"></span>Fan stop below</label>
+              <input type="range" class="slider" id="fanStopRange" min="0" max="45" step="1" aria-label="Fan stop temperature">
+              <span class="value" id="fanStopVal">30 °C</span>
             </div>
+            <small class="hint" id="fanStopHint"></small>
           </div>
 
           <div class="divider"></div>

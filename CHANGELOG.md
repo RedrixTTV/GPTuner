@@ -2,6 +2,11 @@
 
 GPU Clocksmith was called GPTuner up to version 1.5.0.
 
+## 1.7.1
+- **Fan stop** for the GPU fan curve: a tick box and slider next to "Edit curve" on the Tune page stop the fans while the GPU is below a temperature you choose (0–45 °C, default 30 °C). They start again once the GPU is the hysteresis amount warmer, and always at once if the GPU core, hot spot or memory passes 60 °C. On cards whose lowest manual fan speed is above 0 % (most GeForce cards), the fans are handed to the card's own control to stop, which stops them on cards with a zero-RPM mode. Saved with the fan settings in profiles. The Tune page shows "stopped (fan stop)" while it is active.
+- Fixed a crash a few seconds after start on some NVIDIA cards, where two sensors share the same id.
+- Fixed an error when closing pop-ups with a click.
+
 ## 1.7.0
 - **System sensors now come from LibreHardwareMonitor (MPL-2.0) instead of HWiNFO.** Nothing else needs to run: CPU, motherboard, memory, drive, power supply and fan hub sensors, plus GPU hot spot and memory junction, appear under the Sensors page's "Hardware" groups in the same units as before (°C, V, A, W, MHz, %, RPM, MB, GB, MB/s, Wh). The GPU core voltage and per-fan RPM fallbacks work as before. CPU and motherboard sensors need the free PawnIO driver; the installer offers to install it, and the Sensors and Case fans pages link to it. All HWiNFO code is gone. HWiNFO sensors that were on the overlay or graphs are removed (their keys can't be matched); the Sensors page says how many, so you can tick the new ones.
 - New reading: **CPU temperature** (the CPU package or Tctl/Tdie sensor), for the overlay, graphs, logs and tray.

@@ -964,3 +964,11 @@ body.monitor-only .only-monitor { display: flex; }
 #cfStatus { display: block; margin-top: 10px; }
 #page-casefans .card > .setting.tight + .setting.tight { margin-top: 12px; }
 #page-casefans .card > .segmented + .setting.tight { margin-top: 4px; }
+
+/* Fan stop row on the Tune page's fan card */
+.fan-stop-row { display: flex; align-items: center; gap: 14px; margin-top: 10px; flex-wrap: wrap; }
+.fan-stop-row .check { white-space: nowrap; }
+.fan-stop-row .slider { flex: 1; min-width: 120px; }
+.fan-stop-row .value { min-width: 44px; text-align: right; }
+.fan-stop-row .slider:disabled { opacity: .45; }
+#fanStopHint { display: block; margin-top: 6px; }

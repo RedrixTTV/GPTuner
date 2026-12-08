@@ -1,6 +1,6 @@
 # GPU Clocksmith 1.7.0 — Complete Guide
 
-Guide for GPU Clocksmith 1.7.0 · [Download](https://github.com/RedrixTTV/GPU-Clocksmith/releases) · [Support the project](https://buymeacoffee.com/redrixgt)
+Guide for GPU Clocksmith 1.7.1 · [Download](https://github.com/RedrixTTV/GPU-Clocksmith/releases) · [Support the project](https://buymeacoffee.com/redrixgt)
 
 GPU Clocksmith is one Windows app for GPU tuning, fan control, live monitoring and an in-game overlay. It also tests VRAM overclocks, records and compares benchmark runs, and reads back every setting it applies.
 
@@ -83,7 +83,7 @@ Set clocks, limits, voltage, fans and profiles here. Nothing reaches the card un
 
 ![Choosing a boost lock clock](images/boost-lock.png)
 
-**Fan card:** Auto (the card's own curve), Fixed (one speed) or Curve (your curve from the Fan curve page). "Set each fan separately" gives each fan channel its own setting. On many 3-fan cards two fans share one channel. Fans go back to Auto when GPU Clocksmith exits.
+**Fan card:** Auto (the card's own curve), Fixed (one speed) or Curve (your curve from the Fan curve page). In Curve mode, **Fan stop below** (next to Edit curve) stops the fans while the GPU is under a temperature you choose, 0–45 °C. They start again once the GPU is the hysteresis amount warmer, and always at once if the core, hot spot or memory passes 60 °C. Most GeForce cards can't be set below about 30 % by software, so for those the fans are handed to the card's own control to stop, which works on cards with a zero-RPM mode. "Set each fan separately" gives each fan channel its own setting. On many 3-fan cards two fans share one channel. Fans go back to Auto when GPU Clocksmith exits.
 
 **Profiles:** five slots. Click one to apply it (also Ctrl + Alt + 1–5 and the tray). To save, tick "Save current values to a slot", name it, choose what it includes (Core & curve, Memory, Power, Temperature, Voltage, Fans) and click a slot. Right-click a slot while saving to clear it. A partial profile only changes its own parts.
 

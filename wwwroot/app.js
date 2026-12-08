@@ -128,6 +128,8 @@ function fromApplied(a) {
     fanFixed: a.fanFixed,
     fanCurve: a.fanCurve.map(p => ({ temp: p.temp, speed: p.speed })),
     hysteresis: a.fanHysteresis,
+    fanStop: !!a.fanStop,
+    fanStopBelow: a.fanStopBelow == null ? 30 : a.fanStopBelow,
     curve: a.tune.curveDeltas ? a.tune.curveDeltas.map(d => ({ mv: d.mv, mhz: d.mhz })) : null,
     voltageBoost: a.tune.voltageBoost == null ? null : a.tune.voltageBoost,
     memMaxClock: a.tune.memMaxClock || 0,
@@ -293,6 +295,34 @@ $$('#fanMode button').forEach(b => b.addEventListener('click', () => {
   renderFan();
   renderDirty();
 }));
+
+// Fan stop (curve mode): no fans below a temperature, capped at 45 °C; they always start again above 60 °C.
+const fanStopRange = $('#fanStopRange');
+trackDrag(fanStopRange);
+function renderFanStopHint() {
+  const p = pending, l = state && state.limits;
+  if (!p) return;
+  const hyst = Math.max(1, p.hysteresis || 0);
+  const how = l && l.fanMin > 0
+    ? ` This card's lowest manual speed is ${l.fanMin}%, so the fans are handed to the card's own control to stop (cards with a zero-RPM mode stop them).`
+    : '';
+  $('#fanStopHint').textContent = p.fanStop
+    ? `Fans stop while the GPU is below ${p.fanStopBelow} °C and start again at ${p.fanStopBelow + hyst} °C, or at once if the GPU, hot spot or memory passes 60 °C.${how}`
+    : 'Off: the fans follow the curve all the way down.';
+}
+$('#fanStopToggle').addEventListener('change', e => {
+  if (!pending) return;
+  pending.fanStop = e.target.checked;
+  renderFan(); renderDirty();
+});
+fanStopRange.addEventListener('input', () => {
+  if (!pending) return;
+  pending.fanStopBelow = Number(fanStopRange.value);
+  $('#fanStopVal').textContent = fanStopRange.value + ' °C';
+  setFill(fanStopRange);
+  renderFanStopHint();
+  renderDirty();
+});
 
 const fanFixed = $('#fanFixedRange');
 trackDrag(fanFixed);
@@ -469,6 +499,12 @@ function renderFan() {
   drawMiniCurve();
   const using = state.applied.fanMode === 'curve';
   $('#curveStatus').textContent = using ? 'In use now: GPU Clocksmith is running this curve.' : 'Used when the fan mode is Curve.';
+  $('#fanStopToggle').checked = !!pending.fanStop;
+  if (!dragging.has(fanStopRange)) fanStopRange.value = pending.fanStopBelow;
+  fanStopRange.disabled = !pending.fanStop;
+  $('#fanStopVal').textContent = pending.fanStopBelow + ' °C';
+  setFill(fanStopRange);
+  renderFanStopHint();
   $('#useCurveBtn').disabled = f.mode === 'curve';
   $('#useCurveBtn').textContent = f.mode === 'curve' ? (using ? 'Curve in use' : 'Curve selected') : 'Use this curve';
 }
@@ -2463,7 +2499,7 @@ function renderSample(m) {
   setText($('#tempNow'), v.gpuTemp != null ? `GPU at ${fmt(v.gpuTemp)} °C` + (m.tempLimit != null ? ` · target ${m.tempLimit} °C` : '') : '');
   const rpms = (m.fanRpms || []).filter(r => r != null);
   setText($('#fanNow'), v.fan != null
-    ? `${fmt(v.fan)}% now` + (m.fanCommanded != null ? ` · set ${m.fanCommanded}%` : '') + (rpms.length ? ` · ${rpms.map(r => fmt(r)).join(' / ')} RPM` : '')
+    ? `${fmt(v.fan)}% now` + (m.fanStopped ? ' · stopped (fan stop)' : m.fanCommanded != null ? ` · set ${m.fanCommanded}%` : '') + (rpms.length ? ` · ${rpms.map(r => fmt(r)).join(' / ')} RPM` : '')
     : '–');
   setTitle($('#fanNow'), rpms.length ? `RPM from ${m.fanRpmSource}` : 'No fan RPM reported. Turn on system sensors on the Sensors page to read every fan.');
 
@@ -3048,7 +3084,7 @@ function createMockHost() {
     ? { available: true, tunable: true, error: null, key: g.key, vendor: g.vendor, name: g.name, integrated: g.integrated, driver: '566.36', vbios: '95.03.45.40.A7', pcie: 'PCIe 4.0 x16' }
     : { available: true, tunable: false, error: null, key: g.key, vendor: g.vendor, name: g.name, integrated: g.integrated, driver: null, vbios: null, pcie: null };
   const s = {
-    type: 'state', version: '1.7.0', admin: true, verifyIntervalSec: 30, autoReapply: false, accent: accents.nvidia, gpus, allGpus: allGpusState(),
+    type: 'state', version: '1.7.1', admin: true, verifyIntervalSec: 30, autoReapply: false, accent: accents.nvidia, gpus, allGpus: allGpusState(),
     details, clockLock: null, fanCount: 2, syncSimilar: true, similarCount: 0, reapplyOnResume: true, crashGuard: true, startupDelaySec: 10,
     gpu: gpuState(gpus[0]),
     limits: nvLimits,
@@ -3160,7 +3196,7 @@ function createMockHost() {
       apps: ['Cyberpunk2077', 'obs64']
     };
   };
-  const toState = st => ({ fanSync: st.fanSync, fanExtra: st.fanExtra, tune: { coreOffset: st.core, curveEnabled: st.curveOn !== false, powerW: st.powerW || 0, memOffset: st.mem, powerPct: st.power, tempLimit: st.temp, maxClock: st.maxClock, minClock: st.minClock, memMaxClock: st.memMaxClock, memMinClock: st.memMinClock, curveDeltas: st.curve, voltageBoost: st.voltageBoost }, fanMode: st.fanMode, fanFixed: st.fanFixed, fanCurve: st.fanCurve, fanHysteresis: st.hysteresis });
+  const toState = st => ({ fanSync: st.fanSync, fanExtra: st.fanExtra, tune: { coreOffset: st.core, curveEnabled: st.curveOn !== false, powerW: st.powerW || 0, memOffset: st.mem, powerPct: st.power, tempLimit: st.temp, maxClock: st.maxClock, minClock: st.minClock, memMaxClock: st.memMaxClock, memMinClock: st.memMinClock, curveDeltas: st.curve, voltageBoost: st.voltageBoost }, fanMode: st.fanMode, fanFixed: st.fanFixed, fanCurve: st.fanCurve, fanHysteresis: st.hysteresis, fanStop: !!st.fanStop, fanStopBelow: st.fanStopBelow == null ? 30 : st.fanStopBelow });
   let sensorsOpen = false;
   const sensorsMsg = () => {
     const v = sample().values;

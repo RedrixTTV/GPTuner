@@ -90,11 +90,28 @@ namespace GpuClocksmith.Gpu
         public List<FanPoint> Curve { get; private set; } = FanCurve.Default();
         public int Hysteresis { get; private set; } = 3;
 
-        /// <summary>The duty GPU Clocksmith last asked for, or null when the card is on its own curve.</summary>
-        public int? Commanded => appliedMode == FanModes.Auto || lastSpeed < 0 ? null : lastSpeed;
+        /// <summary>Highest fan stop temperature allowed, so a card is never left without airflow when warm.</summary>
+        public const int MaxStopTemp = 45;
 
-        public void Configure(string mode, int fixedSpeed, List<FanPoint> curve, int hysteresis)
+        /// <summary>Stopped fans always start again once any GPU sensor (core, hot spot, memory) is above this.</summary>
+        public const int StopSafetyTemp = 60;
+
+        private const string StoppedMode = "stopped";
+
+        /// <summary>Curve mode: stop the fans below StopBelow.</summary>
+        public bool StopFans { get; private set; }
+        public int StopBelow { get; private set; } = 30;
+
+        /// <summary>True while the fans are stopped by the fan stop setting.</summary>
+        public bool Stopped => appliedMode == StoppedMode;
+
+        /// <summary>The duty GPU Clocksmith last asked for (0 while stopped), or null when the card is on its own curve.</summary>
+        public int? Commanded => Stopped ? 0 : appliedMode == FanModes.Auto || lastSpeed < 0 ? null : lastSpeed;
+
+        public void Configure(string mode, int fixedSpeed, List<FanPoint> curve, int hysteresis, bool stopFans = false, int stopBelow = 30)
         {
+            StopFans = stopFans;
+            StopBelow = Math.Clamp(stopBelow, 0, MaxStopTemp);
             Mode = FanModes.IsValid(mode) ? mode : FanModes.Auto;
             FixedSpeed = Math.Clamp(fixedSpeed, 0, 100);
             Curve = FanCurve.Sanitize(curve);
@@ -105,9 +122,34 @@ namespace GpuClocksmith.Gpu
             tempAtLastChange = double.NaN;
         }
 
-        /// <summary>Called about once a second with the current GPU temperature. Returns an error or null.</summary>
-        public string? Tick(NvmlGpu gpu, double? temp)
+        /// <summary>
+        /// Called about once a second with the GPU temperature and the hottest GPU sensor (core, hot spot or
+        /// memory junction, when the system sensors read them). Returns an error or null.
+        /// </summary>
+        public string? Tick(NvmlGpu gpu, double? temp, double? hottest = null)
         {
+            // Fan stop (curve mode): stop below StopBelow; start again StopBelow + hysteresis (at least 1 °C)
+            // higher, or at once when any GPU sensor passes StopSafetyTemp. Cards whose lowest manual speed is
+            // above 0 % are handed back to their own control, which stops the fans on cards with a zero-RPM mode.
+            if (Mode == FanModes.Curve && StopFans && temp is double t0)
+            {
+                bool hot = Math.Max(t0, hottest ?? t0) > StopSafetyTemp;
+                if (Stopped)
+                {
+                    if (!hot && t0 < StopBelow + Math.Max(1, Hysteresis)) return null;
+                    appliedMode = "";
+                    lastSpeed = -1;
+                    tempAtLastChange = double.NaN;
+                }
+                else if (!hot && t0 < StopBelow)
+                {
+                    appliedMode = StoppedMode;
+                    lastSpeed = -1;
+                    tempAtLastChange = double.NaN;
+                    return gpu.Limits.FanMin <= 0 ? gpu.SetFan(0, FanIndex) : gpu.SetFanAuto(FanIndex);
+                }
+            }
+
             if (Mode == FanModes.Auto)
             {
                 if (appliedMode == FanModes.Auto) return null;

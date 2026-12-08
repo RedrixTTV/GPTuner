@@ -394,11 +394,11 @@ namespace GpuClocksmith
         {
             lock (fanLock)
             {
-                e.Fan.Configure(st.FanMode, st.FanFixed, st.FanCurve, st.FanHysteresis);
+                e.Fan.Configure(st.FanMode, st.FanFixed, st.FanCurve, st.FanHysteresis, st.FanStop, st.FanStopBelow);
                 for (int i = 0; i < e.PerFan.Count; i++)
                 {
                     var f = st.FanFor(i);
-                    e.PerFan[i].Configure(f.Mode, f.Fixed, f.Curve, f.Hysteresis);
+                    e.PerFan[i].Configure(f.Mode, f.Fixed, f.Curve, f.Hysteresis, st.FanStop, st.FanStopBelow);
                 }
             }
         }
@@ -695,7 +695,7 @@ namespace GpuClocksmith
                         try { FillVoltageAndRpm(sel, snap, hw); }
                         catch { /* optional readings */ }
                     }
-                    try { RunFans(sel, snap); }
+                    try { RunFans(sel, snap, hw); }
                     catch (Exception ex) { App.LogError(ex); }
                     try { RunCaseFans(hw, snap, extra); }
                     catch (Exception ex) { App.LogError(ex); }
@@ -814,19 +814,25 @@ namespace GpuClocksmith
         }
 
         /// <summary>Every NVIDIA card's fan mode keeps running, not just the one on screen.</summary>
-        private void RunFans(GpuEntry? sel, GpuSnapshot? snap)
+        private void RunFans(GpuEntry? sel, GpuSnapshot? snap, List<HwReading>? hw = null)
         {
             foreach (var g in gpus)
             {
                 if (g.Nvml == null || g.Ignored) continue;
                 double? temp = g == sel ? snap?.Temp : g.Nvml.ReadTemp();
+                // The hottest of this card's sensors (hot spot, memory junction…) for the fan stop safety.
+                double? hottest = null;
+                if (hw != null)
+                    foreach (var r in hw)
+                        if (r.Type == 1 && r.Value > 0 && r.Value < 150 && IsThisGpuGroup(r.Group, g))
+                            hottest = Math.Max(hottest ?? double.MinValue, r.Value);
                 bool linked = !settings.AppliedByGpu.TryGetValue(g.Key, out var st) || st.FanSync || g.PerFan.Count < 2;
                 string? err = null;
                 lock (fanLock)
                 {
                     if (g.Ignored) continue; // turned off while this loop ran: its fans were just released
-                    if (linked) err = g.Fan.Tick(g.Nvml, temp);
-                    else foreach (var f in g.PerFan) err = f.Tick(g.Nvml, temp) ?? err;
+                    if (linked) err = g.Fan.Tick(g.Nvml, temp, hottest);
+                    else foreach (var f in g.PerFan) err = f.Tick(g.Nvml, temp, hottest) ?? err;
                 }
                 if (err != null)
                 {
@@ -873,7 +879,13 @@ namespace GpuClocksmith
                 if (UiReady && IsVisible && WindowState != WindowState.Minimized)
                 {
                     int? commanded = null;
-                    if (forGpu != null) lock (fanLock) commanded = forGpu.Fan.Commanded ?? forGpu.PerFan.FirstOrDefault()?.Commanded;
+                    bool fanStopped = false;
+                    if (forGpu != null)
+                        lock (fanLock)
+                        {
+                            commanded = forGpu.Fan.Commanded ?? forGpu.PerFan.FirstOrDefault()?.Commanded;
+                            fanStopped = forGpu.Fan.Stopped || forGpu.PerFan.Any(f => f.Stopped);
+                        }
                     Post(new
                     {
                         type = "sample",
@@ -889,6 +901,7 @@ namespace GpuClocksmith
                         ramTotal = s.RamTotalMb,
                         fanTarget = s.Gpu?.FanTarget,
                         fanCommanded = commanded,
+                        fanStopped,
                         voltageSource = s.Gpu?.VoltageSource,
                         fanRpms = s.Gpu?.FanRpms,
                         fanRpmSource = s.Gpu?.FanRpmSource,
@@ -1213,7 +1226,9 @@ namespace GpuClocksmith
             FanCurve = m.GetProperty("fanCurve").EnumerateArray()
                         .Select(p => new FanPoint(Int(p.GetProperty("temp")), Int(p.GetProperty("speed"))))
                         .ToList(),
-            FanHysteresis = Int(m.GetProperty("hysteresis"))
+            FanHysteresis = Int(m.GetProperty("hysteresis")),
+            FanStop = m.TryGetProperty("fanStop", out var fst) && fst.ValueKind == JsonValueKind.True,
+            FanStopBelow = m.TryGetProperty("fanStopBelow", out var fsb) && fsb.ValueKind == JsonValueKind.Number ? Int(fsb) : 30
         };
 
         private void OnWebMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs e) => HandleMessage(e.WebMessageAsJson);
